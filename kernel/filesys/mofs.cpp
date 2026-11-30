@@ -1902,7 +1902,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     write_file_binary(_INOUT_ Handle& handle,
-                      _IN_    void* data,
+                      _IN_    const void* data,
                       _IN_    const uint32_t data_byte_size,
                       _IN_    const uint32_t offset,
                       _IN_    const uint32_t byte_length) noexcept {
@@ -2021,7 +2021,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     write_file_string(_INOUT_ Handle& handle,
-                      _IN_    char* data,
+                      _IN_    const char* data,
                       _IN_    const uint32_t data_byte_size,
                       _IN_    const uint32_t offset,
                       _IN_    const uint32_t byte_length) noexcept {
@@ -2288,7 +2288,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_binary(_INOUT_ Handle& handle,
-                            _IN_    void* const buffer,
+                            _OUT_   void* const buffer,
                             _IN_    const uint32_t buffer_byte_size) noexcept {
         status_t status = status::SUCCESS;
 
@@ -2342,7 +2342,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_string(_INOUT_ Handle& handle,
-                            _IN_    void* const string_buffer,
+                            _OUT_   void* const string_buffer,
                             _IN_    const uint32_t string_buffer_length) 
                             noexcept {
         status_t status = status::SUCCESS;

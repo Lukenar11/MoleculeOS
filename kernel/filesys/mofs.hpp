@@ -82,6 +82,7 @@ namespace kernel::filesys
      * @brief Describes file handle flags for access modes.
      */
     enum class Handle_Flags : uint8_t {
+        NONE     = 0x00,
         READ     = 0x01,
         WRITE    = 0x02,
         BINARY   = 0x04,
@@ -99,7 +100,7 @@ namespace kernel::filesys
      *       is't only for the filesystem!
      */
     struct Handle final {
-        Handle_Flags flags_     = Handle_Flags::WRITE | Handle_Flags::CREATE;
+        Handle_Flags flags_     = Handle_Flags::NONE;
         uint32_t buffer_size_   = 0;
         uint8_t* buffer_        = nullptr;
         uint8_t* resume_cursor_ = nullptr;
@@ -319,7 +320,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     write_file_binary(_INOUT_ Handle& handle,
-                      _IN_    void* data,
+                      _IN_    const void* data,
                       _IN_    const uint32_t data_byte_size,
                       _IN_    const uint32_t offset,
                       _IN_    const uint32_t byte_length) noexcept;
@@ -405,7 +406,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     write_file_string(_INOUT_ Handle& handle,
-                      _IN_    char* data,
+                      _IN_    const char* data,
                       _IN_    const uint32_t data_byte_size,
                       _IN_    const uint32_t offset,
                       _IN_    const uint32_t byte_length) noexcept;
@@ -524,7 +525,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_binary(_INOUT_ Handle& handle,
-                            _IN_    void* const buffer,
+                            _OUT_   void* const buffer,
                             _IN_    const uint32_t buffer_byte_size) noexcept;
 
 
@@ -563,7 +564,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_string(_INOUT_ Handle& handle,
-                            _IN_    void* const string_buffer,
+                            _OUT_   void* const string_buffer,
                             _IN_    const uint32_t string_buffer_length) 
                             noexcept;
 
