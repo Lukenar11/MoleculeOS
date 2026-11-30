@@ -1074,6 +1074,339 @@ namespace
     cleanup:
         return status;
     }
+
+
+        /**
+     * @brief Reads data from a file.
+     *
+     * @param handle         Handle of the file to read for.
+     * @param data           Pointer to a buffer for outputted file data.
+     * @param data_byte_size Byte size of the buffer for outputted file data.
+     * @param offset         File offset to read.
+     * @param byte_length    Bytes to read.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If the handle is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     *          If `data_byte_size` is to smal for `byte_length`.
+     *
+     * @retval `status::BUFFER_OVERFLOW`
+     *          If the range is outside the file buffer.
+     *
+     * @retval `status::FAIL`
+     *          Internal unexpected error.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    read_file(_INOUT_ Handle& handle,
+              _INOUT_ uint8_t* data,
+              _IN_    const uint32_t data_byte_size,
+              _IN_    const uint32_t offset,
+              _IN_    const uint32_t byte_length) noexcept {
+        File_Header* file_header = nullptr;
+        uint32_t cursor_offset   = 0;
+        status_t status          = prepare_file_stream(handle,
+                                                       file_header, 
+                                                       cursor_offset, 
+                                                       data, 
+                                                       data_byte_size, 
+                                                       offset, 
+                                                       byte_length);
+
+        if (status != status::SUCCESS) [[unlikely]] {
+            goto cleanup;
+        }
+
+        if (cursor_offset >= file_header->used_byte_size ||
+            offset > file_header->used_byte_size - cursor_offset ||
+            byte_length > file_header->used_byte_size - 
+                          cursor_offset - 
+                          offset) [[unlikely]] {
+            status = status::BUFFER_OVERFLOW;
+            goto cleanup;
+        }
+
+        status = stdlib::memory::copy_block(data,
+                                            handle.resume_cursor + offset,
+                                            byte_length);
+        if (status != status::SUCCESS) [[unlikely]] {
+            status = status::FAIL;
+            goto cleanup;
+        }
+
+        handle.resume_cursor = handle.resume_cursor + 
+                               offset + 
+                               byte_length;
+
+        file_header->resume_cursor = file_header->data + 
+                                     cursor_offset + 
+                                     offset + 
+                                     byte_length;
+
+    cleanup:
+        return status;
+    }
+
+
+    /**
+     * @brief Writes data to a file.
+     *
+     * @param handle         Handle of the file to write for.
+     * @param data           Pointer to a input buffer for new file data.
+     * @param data_byte_size Byte size of the buffer for new file data.
+     * @param offset         File offset to write.
+     * @param byte_length    Bytes to write.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If the handle is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     *          If `data_byte_size` is to smal for `byte_length`.
+     *
+     * @retval `status::BUFFER_OVERFLOW`
+     *          If the range is outside the file buffer.
+     *
+     * @retval `status::FAIL`
+     *          Internal unexpected error.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    write_file(_INOUT_ Handle& handle,
+               _IN_    const uint8_t* data,
+               _IN_    const uint32_t data_byte_size,
+               _IN_    const uint32_t offset,
+               _IN_    const uint32_t byte_length) noexcept {
+        File_Header* file_header = nullptr;
+        uint32_t cursor_offset   = 0;
+        status_t status          = prepare_file_stream(handle,
+                                                       file_header, 
+                                                       cursor_offset, 
+                                                       data, 
+                                                       data_byte_size, 
+                                                       offset, 
+                                                       byte_length);
+        
+        if (status != status::SUCCESS) [[unlikely]] {
+            goto cleanup;
+        }
+
+        status = stdlib::memory::copy_block(handle.resume_cursor + offset,
+                                            data,
+                                            byte_length);
+        if (status != status::SUCCESS) [[unlikely]] {
+            status = status::FAIL;
+            goto cleanup;
+        }
+
+        handle.resume_cursor = handle.resume_cursor + offset + byte_length;
+
+        if (cursor_offset + offset + byte_length > 
+            file_header->used_byte_size) {
+            file_header->used_byte_size = cursor_offset + offset + byte_length;
+        }
+
+        file_header->resume_cursor = file_header->data + 
+                                     cursor_offset + 
+                                     offset + 
+                                     byte_length;
+
+    cleanup:
+        return status;
+    }
+
+
+    /**
+     * @brief Sets the file content.
+     *
+     * @param handle         Handle for the file to set the content of.
+     * @param data           Pointer to the data for the new file content.
+     * @param data_byte_size Byte size of the data buffer for the 
+     *                       new file content.
+     *
+     * @retval `status::NOT_FOUND`
+     *          If `handle` is not registered as open.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If `handle` is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_C`
+     *          If the file buffer is too small.
+     *
+     * @retval `status::FAIL`
+     *          If an unexpected internal error occurred.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    set_file_content(_INOUT_ Handle& handle,
+                     _IN_    const uint8_t* data,
+                     _IN_    const uint32_t data_byte_size) noexcept {
+        status_t status                  = status::SUCCESS;
+        Handle_Metadata* handle_metadata = nullptr;
+
+        status = validate_file_content_access(handle_metadata, handle, data);
+        switch (status) {
+        case status::NULL_POINTER | status::flags::PARAM_B:
+            // The status flag `PARAM_B` is changed to `PARAM_A`, 
+            // so that the returned status code matches the method signature.
+            status = status::NULL_POINTER | status::flags::PARAM_A;
+            break;
+
+        case status::INVALID_PARAMETER | status::flags::PARAM_B:
+            // The status flag `PARAM_B` is changed to `PARAM_A`, 
+            // so that the returned status code matches the method signature.
+            status = status::INVALID_PARAMETER | status::flags::PARAM_A;
+            break;
+
+        case status::NULL_POINTER | status::flags::PARAM_C:
+            // The status flag `PARAM_C` is changed to `PARAM_B`, 
+            // so that the returned status code matches the method signature.
+            status = status::NULL_POINTER | status::flags::PARAM_B;
+            break;
+
+        case status::SUCCESS:
+            if (data_byte_size > handle.buffer_size) [[unlikely]] {
+                status = status::BUFFER_TOO_SMALL | status::flags::PARAM_C;
+                break;
+            }
+
+            status = stdlib::memory::set_block(handle.buffer, 
+                                               0x00, 
+                                               handle.buffer_size);
+            if (status != status::SUCCESS) [[unlikely]] {
+                status = status::FAIL;
+                break;
+            }
+
+            if (data_byte_size > 0) {
+                status = stdlib::memory::copy_block(handle.buffer, 
+                                                    data, 
+                                                    data_byte_size);
+                if (status != status::SUCCESS) [[unlikely]] {
+                    status = status::FAIL;
+                    break;
+                }
+            }
+
+            handle_metadata->header->used_byte_size = data_byte_size;
+            handle.resume_cursor                    = handle.buffer;
+            break;
+        }
+
+        return status;
+    }
+
+
+    /**
+     * @brief Gets the file content.
+     *
+     * @param handle           Handle for the file to get the content from.
+     * @param buffer           Pointer to a buffer for the file content.
+     * @param buffer_byte_size Byte size of the buffer for the file content.
+     *
+     * @retval `status::NOT_FOUND`
+     *          If `handle` is not registered as open.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If `handle` is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_C`
+     *          If the buffer is too small.
+     *
+     * @retval `status::FAIL`
+     *          If an unexpected internal error occurred.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    get_file_content(_INOUT_ Handle& handle,
+                     _INOUT_ uint8_t*& buffer,
+                     _IN_    const uint32_t buffer_byte_size) noexcept {
+        status_t status                  = status::SUCCESS;
+        Handle_Metadata* handle_metadata = nullptr;
+        uint32_t file_size               = 0;
+
+        status = validate_file_content_access(handle_metadata, handle, buffer);
+        switch (status) {
+        case status::NULL_POINTER | status::flags::PARAM_B:
+            // The status flag `PARAM_B` is changed to `PARAM_A`, 
+            // so that the returned status code matches the method signature.
+            status = status::NULL_POINTER | status::flags::PARAM_A;
+            break;
+
+        case status::INVALID_PARAMETER | status::flags::PARAM_B:
+            // The status flag `PARAM_B` is changed to `PARAM_A`, 
+            // so that the returned status code matches the method signature.
+            status = status::INVALID_PARAMETER | status::flags::PARAM_A;
+            break;
+
+        case status::NULL_POINTER | status::flags::PARAM_C:
+            // The status flag `PARAM_C` is changed to `PARAM_B`, 
+            // so that the returned status code matches the method signature.
+            status = status::NULL_POINTER | status::flags::PARAM_B;
+            break;
+
+        case status::SUCCESS:
+            file_size = handle_metadata->header->used_byte_size;
+            
+            if (buffer_byte_size < file_size) {
+                status = status::BUFFER_TOO_SMALL | status::flags::PARAM_C;
+                break;
+            }
+
+            status = stdlib::memory::copy_block(buffer, 
+                                                handle.buffer, 
+                                                file_size);
+            if (status != status::SUCCESS) [[unlikely]] {
+                status = status::FAIL;
+            }
+            break;
+
+        default:
+            break;
+        }
+
+        return status;
+    }
 } // namespace
 
 
@@ -1390,6 +1723,8 @@ namespace kernel::filesys
 
     /**
      * @brief Removes an opened file.
+     * 
+     * @note Closes the handle automatically.
      *
      * @param handle Handle for the opened file to remove.
      *
@@ -1470,7 +1805,7 @@ namespace kernel::filesys
 
 
     /**
-     * @brief Reads data from a file.
+     * @brief Reads binary data from a file.
      *
      * @param handle         Handle of the file to read for.
      * @param data           Pointer to a buffer for outputted file data.
@@ -1492,6 +1827,9 @@ namespace kernel::filesys
      *
      * @retval `status::BUFFER_OVERFLOW`
      *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          Internal unexpected error.
@@ -1502,64 +1840,38 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    read_file(_INOUT_ Handle& handle,
-              _OUT_   uint8_t* data,
-              _IN_    const uint32_t data_byte_size,
-              _IN_    const uint32_t offset,
-              _IN_    const uint32_t byte_length) noexcept {
-        File_Header* file_header = nullptr;
-        uint32_t cursor_offset   = 0;
-        status_t status          = prepare_file_stream(handle,
-                                                       file_header, 
-                                                       cursor_offset, 
-                                                       data, 
-                                                       data_byte_size, 
-                                                       offset, 
-                                                       byte_length);
+    read_file_binary(_INOUT_ Handle& handle,
+                     _OUT_   void* data,
+                     _IN_    const uint32_t data_byte_size,
+                     _IN_    const uint32_t offset,
+                     _IN_    const uint32_t byte_length) noexcept {
+        status_t status = status::SUCCESS;
 
-        if (status != status::SUCCESS) [[unlikely]] {
-            goto cleanup;
+        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ &&
+            (handle.flags & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
+            [[likely]] {
+            status = read_file(handle, 
+                               static_cast<uint8_t*>(data), 
+                               data_byte_size, 
+                               offset, 
+                               byte_length);
+        }
+        else [[unlikely]] {
+            status = status::UNSUPPORTED_OPERATION;
         }
 
-        if (cursor_offset >= file_header->used_byte_size ||
-            offset > file_header->used_byte_size - cursor_offset ||
-            byte_length > file_header->used_byte_size - 
-                          cursor_offset - 
-                          offset) [[unlikely]] {
-            status = status::BUFFER_OVERFLOW;
-            goto cleanup;
-        }
-
-        status = stdlib::memory::copy_block(data,
-                                            handle.resume_cursor + offset,
-                                            byte_length);
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-            goto cleanup;
-        }
-
-        handle.resume_cursor = handle.resume_cursor + 
-                               offset + 
-                               byte_length;
-
-        file_header->resume_cursor = file_header->data + 
-                                     cursor_offset + 
-                                     offset + 
-                                     byte_length;
-
-    cleanup:
         return status;
     }
 
 
     /**
-     * @brief Writes data to a file.
+     * @brief Writes binary data to a file.
      *
-     * @param handle         Handle of the file to write for.
-     * @param data           Pointer to a input buffer for new file data.
-     * @param data_byte_size Byte size of the buffer for new file data.
-     * @param offset         File offset to write.
-     * @param byte_length    Bytes to write.
+     * @param handle         Handle for the file to write to.
+     * @param data           Input data to write.
+     * @param data_byte_size Byte size of `data`.
+     * @param offset         Resume cursor offset.
+     * @param byte_length    Byte number to write.
      *
      * @retval `status::NULL_POINTER | status::flags::PARAM_A`
      *          If internal `handle` pointers are invalid.
@@ -1575,6 +1887,9 @@ namespace kernel::filesys
      *
      * @retval `status::BUFFER_OVERFLOW`
      *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          Internal unexpected error.
@@ -1585,46 +1900,144 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    write_file(_INOUT_ Handle& handle,
-               _IN_    const uint8_t* data,
-               _IN_    const uint32_t data_byte_size,
-               _IN_    const uint32_t offset,
-               _IN_    const uint32_t byte_length) noexcept {
-        File_Header* file_header = nullptr;
-        uint32_t cursor_offset   = 0;
-        status_t status          = prepare_file_stream(handle,
-                                                       file_header, 
-                                                       cursor_offset, 
-                                                       data, 
-                                                       data_byte_size, 
-                                                       offset, 
-                                                       byte_length);
-        
-        if (status != status::SUCCESS) [[unlikely]] {
-            goto cleanup;
+    write_file_binary(_INOUT_ Handle& handle,
+                      _IN_    void* data,
+                      _IN_    const uint32_t data_byte_size,
+                      _IN_    const uint32_t offset,
+                      _IN_    const uint32_t byte_length) noexcept {
+        status_t status = status::SUCCESS;
+
+        if ((handle.flags & Handle_Flags::WRITE) == Handle_Flags::WRITE &&
+            (handle.flags & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
+            [[likely]] {
+            status = write_file(handle, 
+                                static_cast<uint8_t*>(data), 
+                                data_byte_size, 
+                                offset, 
+                                byte_length);
+        }
+        else [[unlikely]] {
+            status = status::UNSUPPORTED_OPERATION;
         }
 
-        status = stdlib::memory::copy_block(handle.resume_cursor + offset,
-                                            data,
-                                            byte_length);
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-            goto cleanup;
+        return status;
+    }
+
+
+    /**
+     * @brief Reads data from a file as string.
+     *
+     * @param handle         Handle of the file to read for.
+     * @param data           Pointer to a buffer for outputted file data.
+     * @param data_byte_size Byte size of the buffer for outputted file data.
+     * @param offset         File offset to read.
+     * @param byte_length    Bytes to read.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If the handle is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     *          If `data_byte_size` is to smal for `byte_length`.
+     *
+     * @retval `status::BUFFER_OVERFLOW`
+     *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
+     *
+     * @retval `status::FAIL`
+     *          Internal unexpected error.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    read_file_string(_INOUT_ Handle& handle,
+                     _OUT_   char* data,
+                     _IN_    const uint32_t data_byte_size,
+                     _IN_    const uint32_t offset,
+                     _IN_    const uint32_t byte_length) noexcept {
+        status_t status = status::SUCCESS;
+
+        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ)
+            [[likely]] {
+            status = read_file(handle, 
+                               reinterpret_cast<uint8_t*>(data), 
+                               data_byte_size, 
+                               offset, 
+                               byte_length);
+        }
+        else [[unlikely]] {
+            status = status::UNSUPPORTED_OPERATION;
         }
 
-        handle.resume_cursor = handle.resume_cursor + offset + byte_length;
+        return status;
+    }
 
-        if (cursor_offset + offset + byte_length > 
-            file_header->used_byte_size) {
-            file_header->used_byte_size = cursor_offset + offset + byte_length;
+
+    /**
+     * @brief Writes string data to a file.
+     *
+     * @param handle         Handle for the file to write to.
+     * @param data           Input data to write.
+     * @param data_byte_size Byte size of `data`.
+     * @param offset         Resume cursor offset.
+     * @param byte_length    Byte number to write.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If the handle is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     *          If `data_byte_size` is to smal for `byte_length`.
+     *
+     * @retval `status::BUFFER_OVERFLOW`
+     *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
+     *
+     * @retval `status::FAIL`
+     *          Internal unexpected error.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    write_file_string(_INOUT_ Handle& handle,
+                      _IN_    char* data,
+                      _IN_    const uint32_t data_byte_size,
+                      _IN_    const uint32_t offset,
+                      _IN_    const uint32_t byte_length) noexcept {
+        status_t status = status::SUCCESS;
+
+        if ((handle.flags & Handle_Flags::WRITE) == Handle_Flags::WRITE) 
+            [[likely]] {
+            status = write_file(handle, 
+                                reinterpret_cast<uint8_t*>(data), 
+                                data_byte_size, 
+                                offset, 
+                                byte_length);
+        }
+        else [[unlikely]] {
+            status = status::UNSUPPORTED_OPERATION;
         }
 
-        file_header->resume_cursor = file_header->data + 
-                                     cursor_offset + 
-                                     offset + 
-                                     byte_length;
-
-    cleanup:
         return status;
     }
 
@@ -1840,37 +2253,7 @@ namespace kernel::filesys
 
 
     /**
-     * @brief Sets a new file size.
-     *
-     * @retval `status::NOT_FOUND`
-     *          If `handle` is not registered as open.
-     *
-     * @retval `status::SUCCESS`
-     *          Default case.
-     */
-    _API_
-    [[nodiscard]]
-    status_t
-    set_file_size(_IN_ Handle& handle,
-                  _IN_ const uint32_t new_byte_size) noexcept {
-        status_t status                  = status::SUCCESS;
-        Handle_Metadata* handle_metadata = nullptr;
-
-        status = get_open_handle(handle_metadata, handle);
-        if (status == status::SUCCESS) [[unlikely]] {
-            if (!handle_metadata->header) [[unlikely]] {
-                sys::panic("File-System 'set_file_size' invalid handle metadata!");
-            }
-
-            handle_metadata->header->byte_size = new_byte_size;
-        }
-
-        return status;
-    }
-
-
-    /**
-     * @brief Gets the file content.
+     * @brief Gets the file content in binary.
      *
      * @param handle           Handle for the file to get the content from.
      * @param buffer           Pointer to a buffer for the file content.
@@ -1880,7 +2263,7 @@ namespace kernel::filesys
      *          If `handle` is not registered as open.
      *
      * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If internal `handle` pointers are invalid.
+     *          If `handle` is invalid.
      *
      * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
      *          If `handle` is invalid.
@@ -1890,6 +2273,9 @@ namespace kernel::filesys
      *
      * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_C`
      *          If the buffer is too small.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          If an unexpected internal error occurred.
@@ -1900,51 +2286,20 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    get_file_content(_INOUT_ Handle& handle,
-                     _INOUT_ uint8_t*& buffer,
-                     _IN_    const uint32_t buffer_byte_size) noexcept {
-        status_t status                  = status::SUCCESS;
-        Handle_Metadata* handle_metadata = nullptr;
-        uint32_t file_size               = 0;
+    get_file_content_binary(_INOUT_ Handle& handle,
+                            _INOUT_ void*& buffer,
+                            _IN_    const uint32_t buffer_byte_size) noexcept {
+        status_t status = status::SUCCESS;
 
-        status = validate_file_content_access(handle_metadata, handle, buffer);
-        switch (status) {
-        case status::NULL_POINTER | status::flags::PARAM_B:
-            // The status flag `PARAM_B` is changed to `PARAM_A`, 
-            // so that the returned status code matches the method signature.
-            status = status::NULL_POINTER | status::flags::PARAM_A;
-            break;
-
-        case status::INVALID_PARAMETER | status::flags::PARAM_B:
-            // The status flag `PARAM_B` is changed to `PARAM_A`, 
-            // so that the returned status code matches the method signature.
-            status = status::INVALID_PARAMETER | status::flags::PARAM_A;
-            break;
-
-        case status::NULL_POINTER | status::flags::PARAM_C:
-            // The status flag `PARAM_C` is changed to `PARAM_B`, 
-            // so that the returned status code matches the method signature.
-            status = status::NULL_POINTER | status::flags::PARAM_B;
-            break;
-
-        case status::SUCCESS:
-            file_size = handle_metadata->header->used_byte_size;
-            
-            if (buffer_byte_size < file_size) {
-                status = status::BUFFER_TOO_SMALL | status::flags::PARAM_C;
-                break;
-            }
-
-            status = stdlib::memory::copy_block(buffer, 
-                                                handle.buffer, 
-                                                file_size);
-            if (status != status::SUCCESS) [[unlikely]] {
-                status = status::FAIL;
-            }
-            break;
-
-        default:
-            break;
+        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ && 
+            (handle.flags & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
+            [[likely]] {
+            status = get_file_content(handle, 
+                                      reinterpret_cast<uint8_t*&>(buffer), 
+                                      buffer_byte_size);
+        }
+        else [[unlikely]] {
+            status = status::UNSUPPORTED_OPERATION;
         }
 
         return status;
@@ -1952,18 +2307,17 @@ namespace kernel::filesys
 
 
     /**
-     * @brief Sets the file content.
+     * @brief Gets the file content as string.
      *
-     * @param handle         Handle for the file to set the content of.
-     * @param data           Pointer to the data for the new file content.
-     * @param data_byte_size Byte size of the data buffer for the 
-     *                       new file content.
+     * @param handle           Handle for the file to get the content from.
+     * @param buffer           Pointer to a buffer for the file content.
+     * @param buffer_byte_size Byte size of the buffer for the file content.
      *
      * @retval `status::NOT_FOUND`
      *          If `handle` is not registered as open.
      *
      * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If internal `handle` pointers are invalid.
+     *          If `handle` is invalid.
      *
      * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
      *          If `handle` is invalid.
@@ -1972,7 +2326,10 @@ namespace kernel::filesys
      *          If `data` is a `nullptr`.
      *
      * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_C`
-     *          If the file buffer is too small.
+     *          If the buffer is too small.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          If an unexpected internal error occurred.
@@ -1983,59 +2340,20 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    set_file_content(_INOUT_ Handle& handle,
-                     _IN_    const uint8_t* data,
-                     _IN_    const uint32_t data_byte_size) noexcept {
-        status_t status                  = status::SUCCESS;
-        Handle_Metadata* handle_metadata = nullptr;
+    get_file_content_string(_INOUT_ Handle& handle,
+                            _INOUT_ char*& string_buffer,
+                            _IN_    const uint32_t string_buffer_length) 
+                            noexcept {
+        status_t status = status::SUCCESS;
 
-        status = validate_file_content_access(handle_metadata, handle, data);
-        switch (status) {
-        case status::NULL_POINTER | status::flags::PARAM_B:
-            // The status flag `PARAM_B` is changed to `PARAM_A`, 
-            // so that the returned status code matches the method signature.
-            status = status::NULL_POINTER | status::flags::PARAM_A;
-            break;
-
-        case status::INVALID_PARAMETER | status::flags::PARAM_B:
-            // The status flag `PARAM_B` is changed to `PARAM_A`, 
-            // so that the returned status code matches the method signature.
-            status = status::INVALID_PARAMETER | status::flags::PARAM_A;
-            break;
-
-        case status::NULL_POINTER | status::flags::PARAM_C:
-            // The status flag `PARAM_C` is changed to `PARAM_B`, 
-            // so that the returned status code matches the method signature.
-            status = status::NULL_POINTER | status::flags::PARAM_B;
-            break;
-
-        case status::SUCCESS:
-            if (data_byte_size > handle.buffer_size) [[unlikely]] {
-                status = status::BUFFER_TOO_SMALL | status::flags::PARAM_C;
-                break;
-            }
-
-            status = stdlib::memory::set_block(handle.buffer, 
-                                               0x00, 
-                                               handle.buffer_size);
-            if (status != status::SUCCESS) [[unlikely]] {
-                status = status::FAIL;
-                break;
-            }
-
-            if (data_byte_size > 0) {
-                status = stdlib::memory::copy_block(handle.buffer, 
-                                                    data, 
-                                                    data_byte_size);
-                if (status != status::SUCCESS) [[unlikely]] {
-                    status = status::FAIL;
-                    break;
-                }
-            }
-
-            handle_metadata->header->used_byte_size = data_byte_size;
-            handle.resume_cursor                    = handle.buffer;
-            break;
+        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ) 
+        [[likely]] {
+            status = get_file_content(handle, 
+                                      reinterpret_cast<uint8_t*&>(string_buffer), 
+                                      string_buffer_length);
+        }
+        else [[unlikely]] {
+            status = status::UNSUPPORTED_OPERATION;
         }
 
         return status;

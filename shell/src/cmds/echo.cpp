@@ -150,13 +150,12 @@ namespace shell::commands
 
         uint32_t length;
         stdlib::string::get_length(length, file_instream.data());
-        const auto& instream = reinterpret_cast<const uint8_t*>(file_instream.data());
 
-        kernel::filesys::write_file(handle, 
-                                    instream, 
-                                    sizeof(file_instream.data()) / sizeof(char), 
-                                    0, 
-                                    length - 1);
+        kernel::filesys::write_file_string(handle, 
+                                           (char*)file_instream.data(), 
+                                           sizeof(file_instream.data()) / sizeof(char), 
+                                           0, 
+                                           length - 1);
 
         kernel::filesys::close_file(handle);
     }
@@ -192,7 +191,7 @@ namespace shell::commands
         size += 1;
 
         allocate(ptr, size);
-        uint8_t* buffer = static_cast<uint8_t*>(ptr);
+        char* buffer = static_cast<char*>(ptr);
         if (!buffer) {
             print_command_error(command_name);
             print_command_error("heap allocation failed\n");
@@ -201,7 +200,7 @@ namespace shell::commands
 
         kernel::filesys::seek_file(handle, 0);
 
-        status = kernel::filesys::read_file(handle, buffer, size, 0, size);
+        status = kernel::filesys::read_file_string(handle, buffer, size, 0, size);
         if (status != status::SUCCESS) [[unlikely]] {
             print_command_error(command_name);
             print_command_error("could not read file\n");

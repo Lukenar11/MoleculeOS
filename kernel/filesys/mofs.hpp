@@ -231,6 +231,8 @@ namespace kernel::filesys
 
     /**
      * @brief Removes an opened file.
+     * 
+     * @note Closes the handle automatically.
      *
      * @param handle Handle for the opened file to remove.
      *
@@ -247,7 +249,7 @@ namespace kernel::filesys
 
 
     /**
-     * @brief Reads data from a file.
+     * @brief Reads binary data from a file.
      *
      * @param handle         Handle of the file to read for.
      * @param data           Pointer to a buffer for outputted file data.
@@ -269,6 +271,9 @@ namespace kernel::filesys
      *
      * @retval `status::BUFFER_OVERFLOW`
      *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          Internal unexpected error.
@@ -279,15 +284,15 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    read_file(_INOUT_ Handle& handle,
-              _OUT_   uint8_t* buffer,
-              _IN_    const uint32_t buffer_byte_size,
-              _IN_    const uint32_t offset,
-              _IN_    const uint32_t byte_length) noexcept;
+    read_file_binary(_INOUT_ Handle& handle,
+                     _OUT_   void* data,
+                     _IN_    const uint32_t data_byte_size,
+                     _IN_    const uint32_t offset,
+                     _IN_    const uint32_t byte_length) noexcept;
 
 
     /**
-     * @brief Writes data to a file.
+     * @brief Writes binary data to a file.
      *
      * @param handle         Handle for the file to write to.
      * @param data           Input data to write.
@@ -309,6 +314,9 @@ namespace kernel::filesys
      *
      * @retval `status::BUFFER_OVERFLOW`
      *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          Internal unexpected error.
@@ -319,11 +327,97 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    write_file(_INOUT_ Handle& handle,
-               _IN_    const uint8_t* data,
-               _IN_    const uint32_t data_byte_size,
-               _IN_    const uint32_t offset,
-               _IN_    const uint32_t byte_length) noexcept;
+    write_file_binary(_INOUT_ Handle& handle,
+                      _IN_    void* data,
+                      _IN_    const uint32_t data_byte_size,
+                      _IN_    const uint32_t offset,
+                      _IN_    const uint32_t byte_length) noexcept;
+
+
+    /**
+     * @brief Reads data from a file as string.
+     *
+     * @param handle         Handle of the file to read for.
+     * @param data           Pointer to a buffer for outputted file data.
+     * @param data_byte_size Byte size of the buffer for outputted file data.
+     * @param offset         File offset to read.
+     * @param byte_length    Bytes to read.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If the handle is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     *          If `data_byte_size` is to smal for `byte_length`.
+     *
+     * @retval `status::BUFFER_OVERFLOW`
+     *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
+     *
+     * @retval `status::FAIL`
+     *          Internal unexpected error.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    read_file_string(_INOUT_ Handle& handle,
+                     _OUT_   char* data,
+                     _IN_    const uint32_t data_byte_size,
+                     _IN_    const uint32_t offset,
+                     _IN_    const uint32_t byte_length) noexcept;
+
+
+    /**
+     * @brief Writes string data to a file.
+     *
+     * @param handle         Handle for the file to write to.
+     * @param data           Input data to write.
+     * @param data_byte_size Byte size of `data`.
+     * @param offset         Resume cursor offset.
+     * @param byte_length    Byte number to write.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
+     *          If internal `handle` pointers are invalid.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     *          If the handle is invalid.
+     *
+     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
+     *          If `data` is a `nullptr`.
+     *
+     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     *          If `data_byte_size` is to smal for `byte_length`.
+     *
+     * @retval `status::BUFFER_OVERFLOW`
+     *          If the range is outside the file buffer.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
+     *
+     * @retval `status::FAIL`
+     *          Internal unexpected error.
+     *
+     * @retval `status::SUCCESS`
+     *          Default case.
+     */
+    _API_
+    [[nodiscard]]
+    status_t
+    write_file_string(_INOUT_ Handle& handle,
+                      _IN_    char* data,
+                      _IN_    const uint32_t data_byte_size,
+                      _IN_    const uint32_t offset,
+                      _IN_    const uint32_t byte_length) noexcept;
 
 
     /**
@@ -403,8 +497,9 @@ namespace kernel::filesys
     seek_file(_INOUT_ Handle& handle,
               _IN_    const uint32_t position) noexcept;
 
+
     /**
-     * @brief Gets the file content.
+     * @brief Gets the file content as binary data.
      *
      * @param handle           Handle for the file to get the content from.
      * @param buffer           Pointer to a buffer for the file content.
@@ -424,6 +519,9 @@ namespace kernel::filesys
      *
      * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_C`
      *          If the buffer is too small.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          If an unexpected internal error occurred.
@@ -434,18 +532,17 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    get_file_content(_INOUT_ Handle& handle,
-                     _INOUT_ uint8_t*& buffer,
-                     _IN_    const uint32_t buffer_byte_size) noexcept;
+    get_file_content_binary(_INOUT_ Handle& handle,
+                            _INOUT_ void*& buffer,
+                            _IN_    const uint32_t buffer_byte_size) noexcept;
 
 
     /**
-     * @brief Sets the file content.
+     * @brief Gets the file content as string.
      *
-     * @param handle         Handle for the file to set the content of.
-     * @param data           Pointer to the data for the new file content.
-     * @param data_byte_size Byte size of the data buffer for the 
-     *                       new file content.
+     * @param handle           Handle for the file to get the content from.
+     * @param buffer           Pointer to a buffer for the file content.
+     * @param buffer_byte_size Byte size of the buffer for the file content.
      *
      * @retval `status::NOT_FOUND`
      *          If `handle` is not registered as open.
@@ -460,7 +557,10 @@ namespace kernel::filesys
      *          If `data` is a `nullptr`.
      *
      * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_C`
-     *          If the file buffer is too small.
+     *          If the buffer is too small.
+     * 
+     * @retval `status::UNSUPPORTED_OPERATION`
+     *          If the necessary permissions are missing.
      *
      * @retval `status::FAIL`
      *          If an unexpected internal error occurred.
@@ -471,9 +571,10 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    set_file_content(_INOUT_ Handle& handle,
-                     _IN_    const uint8_t* buffer,
-                     _IN_    const uint32_t buffer_byte_size) noexcept;
+    get_file_content_string(_INOUT_ Handle& handle,
+                            _INOUT_ char*& string_buffer,
+                            _IN_    const uint32_t string_buffer_length) 
+                            noexcept;
 
 
     /**
@@ -490,22 +591,6 @@ namespace kernel::filesys
     status_t
     get_file_size(_OUT_ uint32_t& byte_size,
                   _IN_  const Handle& handle) noexcept;
-
-
-    /**
-     * @brief Sets a new file size.
-     *
-     * @retval `status::NOT_FOUND`
-     *          If `handle` is not registered as open.
-     *
-     * @retval `status::SUCCESS`
-     *          Default case.
-     */
-    _API_
-    [[nodiscard]]
-    status_t
-    set_file_size(_IN_ Handle& handle,
-                  _IN_ const uint32_t new_byte_size) noexcept;
 
 
     /**
