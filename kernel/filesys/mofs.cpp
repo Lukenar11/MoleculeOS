@@ -748,15 +748,15 @@ namespace
         status_t status        = status::SUCCESS;
         uint32_t cursor_offset = 0;
 
-        if (!file_handle.buffer || !file_handle.resume_cursor) [[unlikely]] {
+        if (!file_handle.buffer_ || !file_handle.resume_cursor_) [[unlikely]] {
             status = status::NULL_POINTER | status::flags::PARAM_A;
             goto cleanup;
         }
         
-        if (file_handle.buffer_size == 0 ||
-            file_handle.resume_cursor < file_handle.buffer ||
-            file_handle.resume_cursor > 
-            file_handle.buffer + file_handle.buffer_size) [[unlikely]] {
+        if (file_handle.buffer_size_ == 0 ||
+            file_handle.resume_cursor_ < file_handle.buffer_ ||
+            file_handle.resume_cursor_ > 
+            file_handle.buffer_ + file_handle.buffer_size_) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_A;
             goto cleanup;
         }
@@ -771,13 +771,13 @@ namespace
             goto cleanup;
         }
 
-        cursor_offset = static_cast<uint32_t>(file_handle.resume_cursor - 
-                                              file_handle.buffer);
+        cursor_offset = static_cast<uint32_t>(file_handle.resume_cursor_ - 
+                                              file_handle.buffer_);
 
-        if (cursor_offset >= file_handle.buffer_size ||
-            offset > file_handle.buffer_size - cursor_offset ||
+        if (cursor_offset >= file_handle.buffer_size_ ||
+            offset > file_handle.buffer_size_ - cursor_offset ||
             byte_length > 
-            file_handle.buffer_size - cursor_offset - offset) [[unlikely]] {
+            file_handle.buffer_size_ - cursor_offset - offset) [[unlikely]] {
             status = status::BUFFER_OVERFLOW;
         }
 
@@ -820,15 +820,15 @@ namespace
             sys::panic("File-System flush, invalid handle metadata!");
         }
 
-        if (!handle.buffer || !handle.resume_cursor) [[unlikely]] {
+        if (!handle.buffer_ || !handle.resume_cursor_) [[unlikely]] {
             status = status::NULL_POINTER;
             goto cleanup;
         }
 
-        if (handle.buffer_size == 0 ||
-            handle.resume_cursor < handle.buffer ||
-            handle.resume_cursor > 
-            handle.buffer + handle.buffer_size) [[unlikely]] {
+        if (handle.buffer_size_ == 0 ||
+            handle.resume_cursor_ < handle.buffer_ ||
+            handle.resume_cursor_ > 
+            handle.buffer_ + handle.buffer_size_) [[unlikely]] {
             status = status::INVALID_PARAMETER;
             goto cleanup;
         }
@@ -876,15 +876,15 @@ namespace
             sys::panic("File-System content, invalid handle metadata!");
         }
 
-        if (!handle.buffer || !handle.resume_cursor) [[unlikely]] {
+        if (!handle.buffer_ || !handle.resume_cursor_) [[unlikely]] {
             status = status::NULL_POINTER | status::flags::PARAM_B;
             goto cleanup;
         }
 
-        if (handle.buffer_size == 0 ||
-            handle.resume_cursor < handle.buffer ||
-            handle.resume_cursor > 
-            handle.buffer + handle.buffer_size) [[unlikely]] {
+        if (handle.buffer_size_ == 0 ||
+            handle.resume_cursor_ < handle.buffer_ ||
+            handle.resume_cursor_ > 
+            handle.buffer_ + handle.buffer_size_) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_B;
             goto cleanup;
         }
@@ -911,15 +911,15 @@ namespace
             sys::panic("File-System 'copy_file_content' invalid handle metadata!");
         }
 
-        if (!handle.buffer || !handle.resume_cursor) [[unlikely]] {
+        if (!handle.buffer_ || !handle.resume_cursor_) [[unlikely]] {
             status = status::NULL_POINTER | status::flags::PARAM_B;
             goto cleanup;
         }
 
-        if (handle.buffer_size == 0 ||
-            handle.resume_cursor < handle.buffer ||
-            handle.resume_cursor > handle.buffer + 
-            handle.buffer_size) [[unlikely]] {
+        if (handle.buffer_size_ == 0 ||
+            handle.resume_cursor_ < handle.buffer_ ||
+            handle.resume_cursor_ > handle.buffer_ + 
+            handle.buffer_size_) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_A;
             goto cleanup;
         }
@@ -996,29 +996,29 @@ namespace
             goto cleanup;
         }
 
-        if (handle.buffer &&
-            handle.resume_cursor &&
-            handle.buffer_size > 0 &&
-            handle.resume_cursor >= handle.buffer &&
-            handle.resume_cursor <= handle.buffer + handle.buffer_size) {
-            cursor_offset = static_cast<uint32_t>(handle.resume_cursor -
-                                                  handle.buffer);
+        if (handle.buffer_ &&
+            handle.resume_cursor_ &&
+            handle.buffer_size_ > 0 &&
+            handle.resume_cursor_ >= handle.buffer_ &&
+            handle.resume_cursor_ <= handle.buffer_ + handle.buffer_size_) {
+            cursor_offset = static_cast<uint32_t>(handle.resume_cursor_ -
+                                                  handle.buffer_);
         }
         else {
-            handle.buffer        = nullptr;
-            handle.resume_cursor = nullptr;
-            handle.buffer_size   = 0;
+            handle.buffer_        = nullptr;
+            handle.resume_cursor_ = nullptr;
+            handle.buffer_size_   = 0;
         }
 
-        if (!handle.buffer || handle.buffer_size == 0) {
+        if (!handle.buffer_ || handle.buffer_size_ == 0) {
             target_size = file_header->byte_size;
 
-            status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer),
+            status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer_),
                                           target_size);
             if (status != status::SUCCESS) [[unlikely]] {
                 target_size = file_header->used_byte_size;
 
-                status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer),
+                status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer_),
                                               target_size);
                 if (status != status::SUCCESS) [[unlikely]] {
                     status = status::FAIL;
@@ -1026,11 +1026,11 @@ namespace
                 }
             }
 
-            handle.buffer_size   = target_size;
-            handle.resume_cursor = handle.buffer;
+            handle.buffer_size_   = target_size;
+            handle.resume_cursor_ = handle.buffer_;
 
             if (file_header->used_byte_size > 0) {
-                status = stdlib::memory::copy_block(handle.buffer,
+                status = stdlib::memory::copy_block(handle.buffer_,
                                                     file_header->data,
                                                     file_header->used_byte_size);
                 if (status != status::SUCCESS) [[unlikely]] {
@@ -1039,15 +1039,15 @@ namespace
                 }
             }
         }
-        else if (handle.buffer_size < file_header->byte_size) {
+        else if (handle.buffer_size_ < file_header->byte_size) {
             target_size = file_header->byte_size;
 
-            status = heap::reallocate(reinterpret_cast<void*&>(handle.buffer),
+            status = heap::reallocate(reinterpret_cast<void*&>(handle.buffer_),
                                       target_size);
             if (status != status::SUCCESS) [[unlikely]] {
                 target_size = file_header->used_byte_size;
 
-                status = heap::reallocate(reinterpret_cast<void*&>(handle.buffer),
+                status = heap::reallocate(reinterpret_cast<void*&>(handle.buffer_),
                                           target_size);
                 if (status != status::SUCCESS) [[unlikely]] {
                     status = status::FAIL;
@@ -1055,8 +1055,8 @@ namespace
                 }
             }
 
-            handle.buffer_size   = target_size;
-            handle.resume_cursor = handle.buffer + cursor_offset;
+            handle.buffer_size_   = target_size;
+            handle.resume_cursor_ = handle.buffer_ + cursor_offset;
         }
 
         status = validate_file_stream_access(handle,
@@ -1068,15 +1068,15 @@ namespace
             goto cleanup;
         }
 
-        cursor_offset = static_cast<uint32_t>(handle.resume_cursor -
-                                              handle.buffer);
+        cursor_offset = static_cast<uint32_t>(handle.resume_cursor_ -
+                                              handle.buffer_);
 
     cleanup:
         return status;
     }
 
 
-        /**
+    /**
      * @brief Reads data from a file.
      *
      * @param handle         Handle of the file to read for.
@@ -1138,16 +1138,16 @@ namespace
         }
 
         status = stdlib::memory::copy_block(data,
-                                            handle.resume_cursor + offset,
+                                            handle.resume_cursor_ + offset,
                                             byte_length);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
         }
 
-        handle.resume_cursor = handle.resume_cursor + 
-                               offset + 
-                               byte_length;
+        handle.resume_cursor_ = handle.resume_cursor_ + 
+                                offset + 
+                                byte_length;
 
         file_header->resume_cursor = file_header->data + 
                                      cursor_offset + 
@@ -1211,7 +1211,7 @@ namespace
             goto cleanup;
         }
 
-        status = stdlib::memory::copy_block(handle.resume_cursor + offset,
+        status = stdlib::memory::copy_block(handle.resume_cursor_ + offset,
                                             data,
                                             byte_length);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -1219,7 +1219,7 @@ namespace
             goto cleanup;
         }
 
-        handle.resume_cursor = handle.resume_cursor + offset + byte_length;
+        handle.resume_cursor_ = handle.resume_cursor_ + offset + byte_length;
 
         if (cursor_offset + offset + byte_length > 
             file_header->used_byte_size) {
@@ -1295,21 +1295,21 @@ namespace
             break;
 
         case status::SUCCESS:
-            if (data_byte_size > handle.buffer_size) [[unlikely]] {
+            if (data_byte_size > handle.buffer_size_) [[unlikely]] {
                 status = status::BUFFER_TOO_SMALL | status::flags::PARAM_C;
                 break;
             }
 
-            status = stdlib::memory::set_block(handle.buffer, 
+            status = stdlib::memory::set_block(handle.buffer_, 
                                                0x00, 
-                                               handle.buffer_size);
+                                               handle.buffer_size_);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
                 break;
             }
 
             if (data_byte_size > 0) {
-                status = stdlib::memory::copy_block(handle.buffer, 
+                status = stdlib::memory::copy_block(handle.buffer_, 
                                                     data, 
                                                     data_byte_size);
                 if (status != status::SUCCESS) [[unlikely]] {
@@ -1319,7 +1319,8 @@ namespace
             }
 
             handle_metadata->header->used_byte_size = data_byte_size;
-            handle.resume_cursor                    = handle.buffer;
+            handle.resume_cursor_                   = handle.buffer_;
+
             break;
         }
 
@@ -1359,7 +1360,7 @@ namespace
     [[nodiscard]]
     status_t
     get_file_content(_INOUT_ Handle& handle,
-                     _INOUT_ uint8_t*& buffer,
+                     _IN_    uint8_t* const buffer,
                      _IN_    const uint32_t buffer_byte_size) noexcept {
         status_t status                  = status::SUCCESS;
         Handle_Metadata* handle_metadata = nullptr;
@@ -1394,7 +1395,7 @@ namespace
             }
 
             status = stdlib::memory::copy_block(buffer, 
-                                                handle.buffer, 
+                                                handle.buffer_, 
                                                 file_size);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
@@ -1501,16 +1502,16 @@ namespace kernel::filesys
 
         handle_metadata->header = file_header;
 
-        handle.flags       = flags;
-        handle.buffer_size = file_header->byte_size;
+        handle.flags_       = flags;
+        handle.buffer_size_ = file_header->byte_size;
 
-        status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer),
-                                      handle.buffer_size);
+        status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer_),
+                                      handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
-            handle.buffer_size = file_header->used_byte_size;
+            handle.buffer_size_ = file_header->used_byte_size;
 
-            status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer),
-                                          handle.buffer_size);
+            status = heap::clear_allocate(reinterpret_cast<void*&>(handle.buffer_),
+                                          handle.buffer_size_);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
                 goto cleanup;
@@ -1520,7 +1521,7 @@ namespace kernel::filesys
         buffer_allocated = true;
 
         if (file_header->used_byte_size > 0) {
-            status = stdlib::memory::copy_block(handle.buffer,
+            status = stdlib::memory::copy_block(handle.buffer_,
                                                 file_header->data,
                                                 file_header->used_byte_size);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -1528,7 +1529,7 @@ namespace kernel::filesys
             }
         }
 
-        handle.resume_cursor = handle.buffer;
+        handle.resume_cursor_ = handle.buffer_;
 
     cleanup:
         if (status != status::SUCCESS) [[unlikely]] {
@@ -1540,8 +1541,8 @@ namespace kernel::filesys
                 handle_registered = false;
             }
 
-            if (buffer_allocated && handle.buffer) {
-                cleanup_status = heap::deallocate(reinterpret_cast<void*&>(handle.buffer));
+            if (buffer_allocated && handle.buffer_) {
+                cleanup_status = heap::deallocate(reinterpret_cast<void*&>(handle.buffer_));
             }
 
             if (handle_registered) {
@@ -1592,8 +1593,8 @@ namespace kernel::filesys
             goto cleanup;
         }
 
-        if (handle.buffer) {
-            status = heap::deallocate(reinterpret_cast<void*&>(handle.buffer));
+        if (handle.buffer_) {
+            status = heap::deallocate(reinterpret_cast<void*&>(handle.buffer_));
             if (status == status::POINTER_OUT_OF_RANGE) [[unlikely]] {
                 status = status::FAIL;
             }
@@ -1754,8 +1755,8 @@ namespace kernel::filesys
             sys::panic("File-System 'remove_file' invalid handle metadata!");
         }
 
-        if (handle.buffer) {
-            status = heap::deallocate(reinterpret_cast<void*&>(handle.buffer));
+        if (handle.buffer_) {
+            status = heap::deallocate(reinterpret_cast<void*&>(handle.buffer_));
             if (status != status::SUCCESS) [[unlikely]] {
                 goto cleanup;
             }
@@ -1847,8 +1848,8 @@ namespace kernel::filesys
                      _IN_    const uint32_t byte_length) noexcept {
         status_t status = status::SUCCESS;
 
-        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ &&
-            (handle.flags & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
+        if ((handle.flags_ & Handle_Flags::READ) == Handle_Flags::READ &&
+            (handle.flags_ & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
             [[likely]] {
             status = read_file(handle, 
                                static_cast<uint8_t*>(data), 
@@ -1907,8 +1908,8 @@ namespace kernel::filesys
                       _IN_    const uint32_t byte_length) noexcept {
         status_t status = status::SUCCESS;
 
-        if ((handle.flags & Handle_Flags::WRITE) == Handle_Flags::WRITE &&
-            (handle.flags & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
+        if ((handle.flags_ & Handle_Flags::WRITE) == Handle_Flags::WRITE &&
+            (handle.flags_ & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
             [[likely]] {
             status = write_file(handle, 
                                 static_cast<uint8_t*>(data), 
@@ -1967,7 +1968,7 @@ namespace kernel::filesys
                      _IN_    const uint32_t byte_length) noexcept {
         status_t status = status::SUCCESS;
 
-        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ)
+        if ((handle.flags_ & Handle_Flags::READ) == Handle_Flags::READ)
             [[likely]] {
             status = read_file(handle, 
                                reinterpret_cast<uint8_t*>(data), 
@@ -2026,7 +2027,7 @@ namespace kernel::filesys
                       _IN_    const uint32_t byte_length) noexcept {
         status_t status = status::SUCCESS;
 
-        if ((handle.flags & Handle_Flags::WRITE) == Handle_Flags::WRITE) 
+        if ((handle.flags_ & Handle_Flags::WRITE) == Handle_Flags::WRITE) 
             [[likely]] {
             status = write_file(handle, 
                                 reinterpret_cast<uint8_t*>(data), 
@@ -2072,15 +2073,15 @@ namespace kernel::filesys
             goto cleanup;
         }
 
-        status = stdlib::memory::set_block(handle.buffer,
+        status = stdlib::memory::set_block(handle.buffer_,
                                            0x00,
-                                           handle.buffer_size);
+                                           handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
         }
 
-        handle.resume_cursor = handle.buffer;
+        handle.resume_cursor_ = handle.buffer_;
 
     cleanup:
         return status;
@@ -2140,7 +2141,7 @@ namespace kernel::filesys
     
         if (content_size > 0) {
             status = stdlib::memory::copy_block(file_header->data,
-                                                handle.buffer,
+                                                handle.buffer_,
                                                 content_size);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
@@ -2148,8 +2149,8 @@ namespace kernel::filesys
             }
         }
     
-        cursor_offset = static_cast<uint32_t>(handle.resume_cursor - 
-                                              handle.buffer);
+        cursor_offset = static_cast<uint32_t>(handle.resume_cursor_ - 
+                                              handle.buffer_);
         
         file_header->resume_cursor = file_header->data + cursor_offset;
     
@@ -2197,18 +2198,18 @@ namespace kernel::filesys
             sys::panic("File-System 'seek_file' invalid handle metadata!");
         }
 
-        if (!handle.buffer || !handle.resume_cursor) [[unlikely]] {
+        if (!handle.buffer_ || !handle.resume_cursor_) [[unlikely]] {
             status = status::NULL_POINTER | status::flags::PARAM_A;
             goto cleanup;
         }
 
-        if (handle.buffer_size == 0 ||
-            position > handle.buffer_size) [[unlikely]] {
+        if (handle.buffer_size_ == 0 ||
+            position > handle.buffer_size_) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_A;
             goto cleanup;
         }
 
-        handle.resume_cursor = handle.buffer + position;
+        handle.resume_cursor_ = handle.buffer_ + position;
 
         if (handle_metadata->header->data) {
             handle_metadata->header->resume_cursor = handle_metadata->header->data + 
@@ -2287,15 +2288,15 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_binary(_INOUT_ Handle& handle,
-                            _INOUT_ void*& buffer,
+                            _IN_    void* const buffer,
                             _IN_    const uint32_t buffer_byte_size) noexcept {
         status_t status = status::SUCCESS;
 
-        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ && 
-            (handle.flags & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
+        if ((handle.flags_ & Handle_Flags::READ) == Handle_Flags::READ && 
+            (handle.flags_ & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
             [[likely]] {
             status = get_file_content(handle, 
-                                      reinterpret_cast<uint8_t*&>(buffer), 
+                                      reinterpret_cast<uint8_t*>(buffer), 
                                       buffer_byte_size);
         }
         else [[unlikely]] {
@@ -2341,15 +2342,15 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_string(_INOUT_ Handle& handle,
-                            _INOUT_ char*& string_buffer,
+                            _IN_    void* const string_buffer,
                             _IN_    const uint32_t string_buffer_length) 
                             noexcept {
         status_t status = status::SUCCESS;
 
-        if ((handle.flags & Handle_Flags::READ) == Handle_Flags::READ) 
+        if ((handle.flags_ & Handle_Flags::READ) == Handle_Flags::READ) 
         [[likely]] {
             status = get_file_content(handle, 
-                                      reinterpret_cast<uint8_t*&>(string_buffer), 
+                                      reinterpret_cast<uint8_t*>(string_buffer), 
                                       string_buffer_length);
         }
         else [[unlikely]] {
@@ -2396,22 +2397,22 @@ namespace kernel::filesys
             sys::panic("File-System 'clear_file_content' invalid handle metadata!");
         }
 
-        if (!handle.buffer || !handle.resume_cursor) [[unlikely]] {
+        if (!handle.buffer_ || !handle.resume_cursor_) [[unlikely]] {
             status = status::NULL_POINTER | status::flags::PARAM_A;
             goto cleanup;
         }
 
-        if (handle.buffer_size == 0 ||
-            handle.resume_cursor < handle.buffer ||
-            handle.resume_cursor > 
-            handle.buffer + handle.buffer_size) [[unlikely]] {
+        if (handle.buffer_size_ == 0 ||
+            handle.resume_cursor_ < handle.buffer_ ||
+            handle.resume_cursor_ > 
+            handle.buffer_ + handle.buffer_size_) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_A;
             goto cleanup;
         }
 
-        status = stdlib::memory::set_block(handle.buffer, 
+        status = stdlib::memory::set_block(handle.buffer_, 
                                            0x00, 
-                                           handle.buffer_size);
+                                           handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
@@ -2419,14 +2420,14 @@ namespace kernel::filesys
 
         status = stdlib::memory::set_block(handle_metadata->header->data, 
                                            0x00, 
-                                           handle.buffer_size);
+                                           handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
         }
 
         handle_metadata->header->used_byte_size = 0;
-        handle.resume_cursor                    = handle.buffer;
+        handle.resume_cursor_                   = handle.buffer_;
 
     cleanup:
         return status;
@@ -2494,31 +2495,31 @@ namespace kernel::filesys
             goto cleanup;
         }
 
-        source_cursor_offset = static_cast<uint32_t>(source_handle.resume_cursor -
-                                                     source_handle.buffer);
+        source_cursor_offset = static_cast<uint32_t>(source_handle.resume_cursor_ -
+                                                     source_handle.buffer_);
 
-        if (source_cursor_offset >= source_handle.buffer_size ||
-            offset > source_handle.buffer_size - source_cursor_offset ||
+        if (source_cursor_offset >= source_handle.buffer_size_ ||
+            offset > source_handle.buffer_size_ - source_cursor_offset ||
             byte_length > 
-            source_handle.buffer_size - source_cursor_offset - offset) 
+            source_handle.buffer_size_ - source_cursor_offset - offset) 
             [[unlikely]] {
             status = status::BUFFER_OVERFLOW;
             goto cleanup;
         }
 
-        destination_cursor_offset = static_cast<uint32_t>(destination_handle.resume_cursor -
-                                                          destination_handle.buffer);
+        destination_cursor_offset = static_cast<uint32_t>(destination_handle.resume_cursor_ -
+                                                          destination_handle.buffer_);
 
-        if (destination_cursor_offset >= destination_handle.buffer_size ||
+        if (destination_cursor_offset >= destination_handle.buffer_size_ ||
             byte_length > 
-            destination_handle.buffer_size - destination_cursor_offset) 
+            destination_handle.buffer_size_ - destination_cursor_offset) 
             [[unlikely]] {
             status = status::BUFFER_TOO_SMALL;
             goto cleanup;
         }
 
-        status = stdlib::memory::copy_block(destination_handle.resume_cursor,
-                                            source_handle.resume_cursor + offset,
+        status = stdlib::memory::copy_block(destination_handle.resume_cursor_,
+                                            source_handle.resume_cursor_ + offset,
                                             byte_length);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
@@ -2528,7 +2529,7 @@ namespace kernel::filesys
         destination_metadata->header->used_byte_size = destination_cursor_offset + 
                                                        byte_length;
 
-        destination_handle.resume_cursor = destination_handle.resume_cursor + 
+        destination_handle.resume_cursor_ = destination_handle.resume_cursor_ + 
                                            byte_length;
 
         source_metadata->header->resume_cursor = source_metadata->header->resume_cursor + 

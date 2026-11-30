@@ -95,23 +95,14 @@ namespace kernel::filesys
     /**
      * @brief Stores the handle state of an opened file.
      * 
-     * @note `flags` 
-     *        is set to `Handle_Flags::WRITE | Handle_Flags::CREATE` by default.
-     * 
-     * @note `buffer_size` 
-     *        is set to `0` by default.
-     * 
-     * @note `buffer` 
-     *        is set to `nullptr` by default.
-     * 
-     * @note `resume_cursor` 
-     *        is set to `nullptr` by default.
+     * @note Do not manipulate the values in the handle, 
+     *       is't only for the filesystem!
      */
     struct Handle final {
-        Handle_Flags flags     = Handle_Flags::WRITE | Handle_Flags::CREATE;
-        uint32_t buffer_size   = 0;
-        uint8_t* buffer        = nullptr;
-        uint8_t* resume_cursor = nullptr;
+        Handle_Flags flags_     = Handle_Flags::WRITE | Handle_Flags::CREATE;
+        uint32_t buffer_size_   = 0;
+        uint8_t* buffer_        = nullptr;
+        uint8_t* resume_cursor_ = nullptr;
     };
 
 
@@ -533,7 +524,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_binary(_INOUT_ Handle& handle,
-                            _INOUT_ void*& buffer,
+                            _IN_    void* const buffer,
                             _IN_    const uint32_t buffer_byte_size) noexcept;
 
 
@@ -572,7 +563,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_string(_INOUT_ Handle& handle,
-                            _INOUT_ char*& string_buffer,
+                            _IN_    void* const string_buffer,
                             _IN_    const uint32_t string_buffer_length) 
                             noexcept;
 
