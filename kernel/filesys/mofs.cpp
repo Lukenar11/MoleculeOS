@@ -1912,7 +1912,7 @@ namespace kernel::filesys
             (handle.flags_ & Handle_Flags::BINARY) == Handle_Flags::BINARY) 
             [[likely]] {
             status = write_file(handle, 
-                                static_cast<uint8_t*>(data), 
+                                static_cast<const uint8_t*>(data), 
                                 data_byte_size, 
                                 offset, 
                                 byte_length);
@@ -2030,7 +2030,7 @@ namespace kernel::filesys
         if ((handle.flags_ & Handle_Flags::WRITE) == Handle_Flags::WRITE) 
             [[likely]] {
             status = write_file(handle, 
-                                reinterpret_cast<uint8_t*>(data), 
+                                reinterpret_cast<const uint8_t*>(data), 
                                 data_byte_size, 
                                 offset, 
                                 byte_length);
