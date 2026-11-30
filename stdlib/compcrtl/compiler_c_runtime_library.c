@@ -11,11 +11,7 @@
 
 #include "compiler_c_runtime_library.h"
 
-#ifdef __cplusplus
-#   define NULL 0
-#else
-#   define NULL ((void*)0)
-#endif
+#define NULL ((void*)0)
 
 
 /**

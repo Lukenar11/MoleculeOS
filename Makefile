@@ -7,17 +7,23 @@
 
 .DEFAULT_GOAL := all
 
-ARCHITECTURE	   := i386
-ARCHITECTURE_MACRO := _ARCHITECTURE_I386_
 
-LINKER_SCRIPT    := arch/i386/tools/linker-config.ld
-GRUB_CONFIG_FILE := arch/i386/iso/boot/grub/grub.cfg
+ARCHITECTURE ?= i386
+
+CPP_COMPILER ?= clang++
+C_COMPILER   ?= clang
+ASM_COMPILER ?= nasm
+
+LINKER ?= ld.lld
+
+CPP_COMPILER_FLAGS :=
+C_COMPILER_FLAGS   :=
+ASM_COMPILER_FLAGS := 
+
+LINKER_FLAGS :=
 
 GENERAL_COMPILER_FLAGS :=
-GENERAL_COMPILER_FLAGS += -target $(ARCHITECTURE)-pc-none-elf
 GENERAL_COMPILER_FLAGS += -I.
-GENERAL_COMPILER_FLAGS += -march=$(ARCHITECTURE)
-GENERAL_COMPILER_FLAGS += -m32
 GENERAL_COMPILER_FLAGS += -Wlogical-op-parentheses
 GENERAL_COMPILER_FLAGS += -ffreestanding
 GENERAL_COMPILER_FLAGS += -fno-builtin
@@ -37,28 +43,40 @@ GENERAL_COMPILER_FLAGS += -flto
 GENERAL_COMPILER_FLAGS += -Os
 GENERAL_COMPILER_FLAGS += -fno-omit-frame-pointer
 
-CPP_COMPILER := clang++
+ARCHITECTURE_MACRO :=
+LINKER_SCRIPT      :=
+BOOT_CONFIG_FILE   :=
 
-CPP_COMPILER_FLAGS :=
+ifeq ($(ARCHITECTURE), i386)
+
+ARCHITECTURE_MACRO := _ARCHITECTURE_I386_
+
+LINKER_SCRIPT    := arch/i386/tools/linker-config.ld
+BOOT_CONFIG_FILE := arch/i386/iso/boot/grub/grub.cfg
+
+GENERAL_COMPILER_FLAGS += -target i386-pc-none-elf
+GENERAL_COMPILER_FLAGS += -march=i386
+GENERAL_COMPILER_FLAGS += -m32
+
+ASM_COMPILER_FLAGS += -f elf32
+
+LINKER_FLAGS += -m elf_i386
+
+else
+
+$(error Architecture '$(ARCHITECTURE)' is not supported!)
+
+endif
+
 CPP_COMPILER_FLAGS += $(GENERAL_COMPILER_FLAGS)
 CPP_COMPILER_FLAGS += -std=c++20
 CPP_COMPILER_FLAGS += -D$(ARCHITECTURE_MACRO)
 
-C_COMPILER := clang
-
-C_COMPILER_FLAGS :=
 C_COMPILER_FLAGS += $(GENERAL_COMPILER_FLAGS)
 C_COMPILER_FLAGS += -std=c17
 C_COMPILER_FLAGS += -D$(ARCHITECTURE_MACRO)
 
-ASM_COMPILER       := nasm
-ASM_COMPILER_FLAGS := -f elf32
-
-LINKER := ld.lld
-
-LINKER_FLAGS :=
 LINKER_FLAGS += -T $(LINKER_SCRIPT)
-LINKER_FLAGS += -m elf_i386
 LINKER_FLAGS += -nostdlib
 LINKER_FLAGS += -static
 
@@ -144,13 +162,15 @@ $(HDD_IMAGE):
 	@mkdir -p "$(dir $@)"
 	dd if=/dev/zero of="$@" bs=512 count=$(HDD_IMAGE_SECTOR_SIZE)
 
+ifeq ($(ARCHITECTURE), i386)
+
 # Builds a ISO-image with `GRUB` if `make iso` is entered.
-iso: $(BUILD_TARGET) $(GRUB_CONFIG_FILE)
+iso: $(BUILD_TARGET) $(BOOT_CONFIG_FILE)
 	rm -rf "$(ISO_BUILD_FOLDER)"
 	@mkdir -p "$(dir $(COMPILED_SYSTEM))"
 	@mkdir -p "$(dir $(ISO_CONFIG_PATH))"
 	cp "$(BUILD_TARGET)" "$(COMPILED_SYSTEM)"
-	cp "$(GRUB_CONFIG_FILE)" "$(ISO_CONFIG_PATH)"
+	cp "$(BOOT_CONFIG_FILE)" "$(ISO_CONFIG_PATH)"
 	grub-mkrescue -o "$(ISO_IMAGE)" "$(ISO_BUILD_FOLDER)"
 	rm -rf "$(ISO_BUILD_FOLDER)"
 
@@ -159,3 +179,5 @@ run: iso $(HDD_IMAGE)
 	qemu-system-i386 -drive file="$(HDD_IMAGE)",format=raw \
 					 -cdrom "$(ISO_IMAGE)" \
 					 -boot order=d
+
+endif
