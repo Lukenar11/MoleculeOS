@@ -9,7 +9,7 @@
  */
 
 
-#include "console.hpp"
+#include "include/stdlib/console.hpp"
 
 #include <include/drivers/vga.hpp>
 #include <include/stdlib/array.hpp>

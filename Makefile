@@ -24,24 +24,80 @@ LINKER_FLAGS :=
 
 GENERAL_COMPILER_FLAGS :=
 GENERAL_COMPILER_FLAGS += -I.
-GENERAL_COMPILER_FLAGS += -Wlogical-op-parentheses
 GENERAL_COMPILER_FLAGS += -ffreestanding
 GENERAL_COMPILER_FLAGS += -fno-builtin
 GENERAL_COMPILER_FLAGS += -fno-stack-protector
-GENERAL_COMPILER_FLAGS += -fno-rtti
-GENERAL_COMPILER_FLAGS += -fno-exceptions
 GENERAL_COMPILER_FLAGS += -fno-pie
-GENERAL_COMPILER_FLAGS += -no-pie
 GENERAL_COMPILER_FLAGS += -fvisibility=hidden
 GENERAL_COMPILER_FLAGS += -fdata-sections
 GENERAL_COMPILER_FLAGS += -ffunction-sections
 GENERAL_COMPILER_FLAGS += -Wall
 GENERAL_COMPILER_FLAGS += -Wextra
 GENERAL_COMPILER_FLAGS += -Wignored-qualifiers
-GENERAL_COMPILER_FLAGS += -fno-threadsafe-statics
-GENERAL_COMPILER_FLAGS += -flto
 GENERAL_COMPILER_FLAGS += -Os
 GENERAL_COMPILER_FLAGS += -fno-omit-frame-pointer
+
+
+ifeq ($(C_COMPILER), clang)
+
+C_COMPILER_FLAGS += -Wconstant-logical-operand
+
+else ifeq ($(C_COMPILER), gcc)
+
+C_COMPILER_FLAGS += -Wlogical-op
+
+else ifneq ($(filter gcc i686-elf-gcc, $(C_COMPILER)),)
+
+C_COMPILER_FLAGS += -Wlogical-op
+
+else
+
+$(error C-Compiler '$(C_COMPILER)' is not supported!)
+
+endif
+
+
+ifeq ($(CPP_COMPILER), clang++)
+
+CPP_COMPILER_FLAGS += -Wconstant-logical-operand
+
+else ifeq ($(CPP_COMPILER), g++)
+
+CPP_COMPILER_FLAGS += -Wlogical-op
+
+else ifneq ($(filter g++ i686-elf-g++, $(CPP_COMPILER)),)
+
+CPP_COMPILER_FLAGS += -Wlogical-op
+
+else
+
+$(error C++-Compiler '$(CPP_COMPILER)' is not supported!)
+
+endif
+
+
+ifeq ($(notdir $(LINKER)), ld.lld)
+
+ifeq ($(C_COMPILER), clang)
+
+C_COMPILER_FLAGS += -flto
+
+endif
+
+ifeq ($(CPP_COMPILER), clang++)
+
+CPP_COMPILER_FLAGS += -flto
+
+endif
+
+else ifneq ($(filter ld ld.bfd i686-elf-ld i686-elf-ld.bfd, $(notdir $(LINKER))),)
+
+else
+
+$(error Linker '$(LINKER)' is not supported!)
+
+endif
+
 
 ARCHITECTURE_MACRO :=
 LINKER_SCRIPT      :=
@@ -54,7 +110,6 @@ ARCHITECTURE_MACRO := _ARCHITECTURE_I386_
 LINKER_SCRIPT    := arch/i386/tools/linker-config.ld
 BOOT_CONFIG_FILE := arch/i386/iso/boot/grub/grub.cfg
 
-GENERAL_COMPILER_FLAGS += -target i386-pc-none-elf
 GENERAL_COMPILER_FLAGS += -march=i386
 GENERAL_COMPILER_FLAGS += -m32
 
@@ -62,12 +117,50 @@ ASM_COMPILER_FLAGS += -f elf32
 
 LINKER_FLAGS += -m elf_i386
 
+
+ifeq ($(C_COMPILER), clang)
+
+C_COMPILER_FLAGS += -target i386-pc-none-elf
+
+else ifneq ($(filter gcc i686-elf-gcc, $(C_COMPILER)),)
+
+C_COMPILER_TARGET := $(shell $(C_COMPILER) -dumpmachine 2>/dev/null)
+
+ifneq ($(strip $(C_COMPILER_TARGET)),i686-elf)
+
+$(error GCC target '$(C_COMPILER_TARGET)' is unsupported!)
+
+endif
+
+endif
+
+
+ifeq ($(CPP_COMPILER), clang++)
+
+CPP_COMPILER_FLAGS += -target i386-pc-none-elf
+
+else ifneq ($(filter g++ i686-elf-g++, $(CPP_COMPILER)),)
+
+CPP_COMPILER_TARGET := $(shell $(CPP_COMPILER) -dumpmachine 2>/dev/null)
+
+ifneq ($(strip $(CPP_COMPILER_TARGET)),i686-elf)
+
+$(error g++ target '$(CPP_COMPILER_TARGET)' is unsupported!)
+
+endif
+
+endif
+
 else
 
 $(error Architecture '$(ARCHITECTURE)' is not supported!)
 
 endif
 
+
+CPP_COMPILER_FLAGS += -fno-rtti
+CPP_COMPILER_FLAGS += -fno-exceptions
+CPP_COMPILER_FLAGS += -fno-threadsafe-statics
 CPP_COMPILER_FLAGS += $(GENERAL_COMPILER_FLAGS)
 CPP_COMPILER_FLAGS += -std=c++20
 CPP_COMPILER_FLAGS += -D$(ARCHITECTURE_MACRO)
@@ -77,7 +170,6 @@ C_COMPILER_FLAGS += -std=c17
 C_COMPILER_FLAGS += -D$(ARCHITECTURE_MACRO)
 
 LINKER_FLAGS += -T $(LINKER_SCRIPT)
-LINKER_FLAGS += -nostdlib
 LINKER_FLAGS += -static
 
 BUILD_DIRECTORY := $(CURDIR)/build

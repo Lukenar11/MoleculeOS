@@ -21,11 +21,14 @@
         "allocinfo",
         "AMNF",
         "Bochs",
+        "cdrom",
         "compcrtl",
         "DRDY",
+        "dumpmachine",
         "eflags",
         "endmacro",
         "endrep",
+        "ffreestanding",
         "filesys",
         "IDNF",
         "INOUT",
@@ -47,9 +50,15 @@
         "redict",
         "resb",
         "rodata",
+        "rtti",
         "SCANCODE",
         "SRST",
         "storemgr",
-        "testsuit"
+        "testsuit",
+        "threadsafe",
+        "Wconstant",
+        "Wextra",
+        "Wignored",
+        "Wlogical"
     ]
 }
