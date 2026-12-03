@@ -36,6 +36,7 @@ GENERAL_COMPILER_FLAGS += -Wextra
 GENERAL_COMPILER_FLAGS += -Wignored-qualifiers
 GENERAL_COMPILER_FLAGS += -Os
 GENERAL_COMPILER_FLAGS += -fno-omit-frame-pointer
+GENERAL_COMPILER_FLAGS += -flto
 
 
 ifeq ($(C_COMPILER), clang)
@@ -77,18 +78,6 @@ endif
 
 
 ifeq ($(notdir $(LINKER)), ld.lld)
-
-ifeq ($(C_COMPILER), clang)
-
-C_COMPILER_FLAGS += -flto
-
-endif
-
-ifeq ($(CPP_COMPILER), clang++)
-
-CPP_COMPILER_FLAGS += -flto
-
-endif
 
 else ifneq ($(filter ld ld.bfd i686-elf-ld i686-elf-ld.bfd, $(notdir $(LINKER))),)
 

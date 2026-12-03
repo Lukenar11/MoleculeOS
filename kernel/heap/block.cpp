@@ -10,7 +10,7 @@
  */
 
 
-#include "block.hpp"
+#include "kernel/include/heap.hpp"
 
 #include <include/kernel/sys.hpp>
 #include <include/stdlib/memory.hpp>

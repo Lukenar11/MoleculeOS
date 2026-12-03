@@ -9,7 +9,7 @@
  */
 
 
-#include "mofs.hpp"
+#include "kernel/include/filesys.hpp"
 
 #include <include/stdlib/array.hpp>
 #include <include/kernel/heap.hpp>
