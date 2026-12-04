@@ -1,3 +1,9 @@
+<!-- 
+    copyright: Copyright (c) 2026 Lukenar11 (Luke Matthes)
+    license:   https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
+    author:    Lukenar11 (Luke Matthes)
+-->
+
 # MoleculeOS
 
 **MoleculeOS** is a minimalist, text-based *i386* monolithic operating system, developed in C++ as a hobby project.
@@ -14,7 +20,7 @@ modular learning and experimentation system that makes the fundamental building 
 - Basic hardware initialization
 - Interrupt Descriptor Table (IDT)
 - Global Descriptor Table (GDT)
-- Simple endless-loop scheduling
+- Simple endless-loop
 - simple ATA-PIO-driver
 - block-allocator System Heap
 - PS/2 Keyboard input
@@ -56,38 +62,10 @@ Below is the current state of MoleculeOS running in QEMU (deliberately triggered
 
 ---
 
-## Requirements
-
-To build and run MoleculeOS, the following software is required:
-
-- **Grub** (for the Boot setup and configurations)
-- **NASM** (Netwide Assembler for assembling the Bootloader and Assembly Files in the Kernel)
-- **Clang++** (for compiling the 32‑bit kernel and the C++ runtime, requires i386 target support)
-- **Clang** (for compiling the C Runtime and C components in the Kernel, requires i386 target support)
-- **Make** (for Building and running the Project)
-- **ld.lld** (for the linking)
-- **QEMU** (for running the OS in a virtual machine)
-- **WSL** (Windows Subsystem for Linux, if you work under Windows) (for using Grub and run Shell Scripts)
-
----
-
 ## Build & Run
 
-## if you using VS Code and WSL
-``` txt
-    CTRL + SHIFT + B
-```
+For build **instructions**, supported **toolchains**, **compiler/linker** selection, **target architectures**, and available **build targets**,<br>
+please read the [documentation](docs/MoleculeOS/build/01-building-moleculeos.md).
 
-## if you using the shell
-``` bash
-    chmod +x build.sh
-    ./tools/build.sh
-```
-
-This will:
-
-- assemble the bootloader
-- compile the kernel
-- compile the runtime
-- build a `.iso` File
-- launch QEMU
+The **README** only provides a short overview of the project.<br>
+The complete and build instructions are contained in the **documentation ([**`docs/`**](docs/))**.
