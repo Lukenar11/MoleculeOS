@@ -1,4 +1,5 @@
-{- brief: Implements a simple tool, to calculate alignment with integers.
+{- 
+ - brief: Implements a simple tool, to calculate alignment with integers.
  -
  - copyright: Copyright (c) 2026 Lukenar11 (Luke Matthes)
  - license:   https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
