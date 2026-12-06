@@ -56,7 +56,6 @@ namespace kernel::filesys
      */
     _API_
     [[nodiscard]]
-    const
     Handle_Flags
     operator&(_IN_ Handle_Flags flags, 
               _IN_ Handle_Flags additional_flag) noexcept;
@@ -72,7 +71,6 @@ namespace kernel::filesys
      */
     _API_
     [[nodiscard]]
-    const
     Handle_Flags
     operator|(_IN_ Handle_Flags flags, 
               _IN_ Handle_Flags additional_flag) noexcept;
@@ -88,7 +86,6 @@ namespace kernel::filesys
      */
     _API_
     [[nodiscard]]
-    const
     Handle_Flags
     operator^(_IN_ Handle_Flags flags, 
               _IN_ Handle_Flags additional_flag) noexcept;
