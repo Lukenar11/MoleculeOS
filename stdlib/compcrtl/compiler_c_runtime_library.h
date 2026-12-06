@@ -63,6 +63,7 @@ typedef unsigned int  uint32_t;
 typedef signed int    int32_t;
 
 typedef char char_t;
+typedef void any_t;
 
 
 /**
@@ -75,9 +76,9 @@ typedef char char_t;
  * @return pointer to the destination memory block
  */
 _API_ 
-void* 
-memcpy(_IN_ void* destination, 
-       _IN_ const void* source, 
+any_t* 
+memcpy(_IN_ any_t* destination, 
+       _IN_ const any_t* source, 
        _IN_ uint32_t byte_size);
 
 
@@ -92,9 +93,9 @@ memcpy(_IN_ void* destination,
  * @return pointer to the destination memory block
  */
 _API_ 
-void* 
-memmove(_IN_ void* destination,
-        _IN_ const void* source, 
+any_t* 
+memmove(_IN_ any_t* destination,
+        _IN_ const any_t* source, 
         _IN_ uint32_t byte_size);
 
 
@@ -110,8 +111,8 @@ memmove(_IN_ void* destination,
  * @return pointer to the memory block
  */
 _API_ 
-void* 
-memset(_IN_ void* destination, 
+any_t* 
+memset(_IN_ any_t* destination, 
        _IN_ int32_t value, 
        _IN_ uint32_t byte_size);
 
@@ -128,8 +129,8 @@ memset(_IN_ void* destination,
  */
 _API_ 
 int32_t 
-memcmp(_IN_ const void* a, 
-       _IN_ const void* b, 
+memcmp(_IN_ const any_t* a, 
+       _IN_ const any_t* b, 
        _IN_ uint32_t byte_size);
 
 

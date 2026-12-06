@@ -97,7 +97,7 @@ namespace shell::commands
                                    kernel::filesys::Handle_Flags::TRUNCATE);
 
         uint32_t size;
-        void* buffer;
+        any_t* buffer;
 
         kernel::filesys::get_file_size(size, src_handle);
         kernel::heap::allocate(buffer, size);

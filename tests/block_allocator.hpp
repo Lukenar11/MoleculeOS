@@ -12,7 +12,7 @@ namespace tests
         stdlib::console::put_string("=== reallocate basic test ===\n");
 
         status_t s;
-        void* p = nullptr;
+        any_t* p = nullptr;
 
         // 1) allocate 16 bytes
         s = kernel::heap::allocate(p, 16);
@@ -70,7 +70,7 @@ namespace tests
         stdlib::console::put_string("=== reallocate special cases ===\n");
 
         // realloc(nullptr, size) → allocate(size)
-        void* p = nullptr;
+        any_t* p = nullptr;
         kernel::heap::reallocate(p, 32);
         stdlib::console::put_string("realloc(nullptr, 32) → ");
         stdlib::console::put_ptr(reinterpret_cast<uint32_t>(p));
@@ -90,7 +90,7 @@ namespace tests
     //     stdlib::console::put_string("=== deallocate checks ===\n");
 // 
     //     // 1) normal free
-    //     void* p = kernel::heap::allocate(32);
+    //     any_t* p = kernel::heap::allocate(32);
     //     kernel::heap::deallocate(p);
     //     stdlib::console::put_string("Normal free OK\n");
 // 
@@ -102,7 +102,7 @@ namespace tests
     //     kernel::heap::deallocate(bad);
 // 
     //     // 4) pointer outside the heap
-    //     kernel::heap::deallocate(reinterpret_cast<void*>(0x12345678));
+    //     kernel::heap::deallocate(reinterpret_cast<any_t*>(0x12345678));
 // 
     //     kernel::sys::hang();
     // }
@@ -115,7 +115,7 @@ namespace tests
     //     uint32_t blocks = 0;
 // 
     //     // 1) allocate 32 bytes → should be 3 blocks (with a block size of 16 bytes)
-    //     void* p = kernel::heap::allocate(40);
+    //     any_t* p = kernel::heap::allocate(40);
     //     stdlib::console::put_string("Allocated pointer: ");
     //     stdlib::console::put_ptr(reinterpret_cast<uint32_t>(p));
     //     stdlib::console::put_char('\n');
@@ -141,7 +141,7 @@ namespace tests
     //     stdlib::console::put_string(ok ? "yes\n" : "no\n");
 // 
     //     // 3) pointer outside the heap
-    //     void* outside = reinterpret_cast<void*>(0x12345678);
+    //     any_t* outside = reinterpret_cast<any_t*>(0x12345678);
     //     ok = kernel::heap::get_allocation_info(outside, index, blocks);
 // 
     //     stdlib::console::put_string("Outside pointer valid: ");

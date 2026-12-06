@@ -185,7 +185,7 @@ namespace shell::commands
         }
     
         uint32_t size;
-        void* ptr;
+        any_t* ptr;
 
         kernel::filesys::get_file_size(size, handle);
         size += 1;

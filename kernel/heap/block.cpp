@@ -234,11 +234,11 @@ namespace
      *
      * @return Pointer to the first block.
      */ 
-    void*
+    any_t*
     set_allocation_sizes_entry(_IN_ const uint32_t needed_memory_blocks,
                                _IN_ const uint32_t memory_pool_index) 
                                noexcept {
-        void* used_memory_marker = nullptr;
+        any_t* used_memory_marker = nullptr;
 
         if (needed_memory_blocks == 0 ||
             needed_memory_blocks > stdlib::UINT16_MAX ||
@@ -426,7 +426,7 @@ namespace
     status_t 
     get_allocation_info(_OUT_ uint32_t& memory_poll_index,
                         _OUT_ uint32_t& memory_block_count,
-                        _IN_  void* memory_block) noexcept {
+                        _IN_  any_t* memory_block) noexcept {
         status_t status                  = status::SUCCESS;
         uint8_t* allocated_memory_block  = nullptr;
         uint32_t allocated_memory_offset = 0;
@@ -512,14 +512,14 @@ namespace
      */
     [[nodiscard]]
     status_t 
-    perform_reallocate(_INOUT_ void*& memory_block,
+    perform_reallocate(_INOUT_ any_t*& memory_block,
                        _IN_    const uint32_t new_byte_size) noexcept {
         using namespace stdlib;
 
         status_t status                 = status::SUCCESS;
         uint32_t old_memory_block_index = 0;
         uint32_t old_memory_block_size  = 0;
-        void* new_memory_block          = nullptr;
+        any_t* new_memory_block         = nullptr;
         uint32_t old_block_byte_size    = 0;
         uint32_t memory_block_byte_size = 0;
 
@@ -631,7 +631,7 @@ namespace kernel::heap
     _API_ 
     [[nodiscard]]
     status_t 
-    allocate(_OUT_ void*& memory_block, 
+    allocate(_OUT_ any_t*& memory_block, 
              _IN_  const uint32_t byte_size) noexcept {
         status_t status                  = status::SUCCESS;
         uint32_t needed_memory_blocks    = 0;
@@ -695,7 +695,7 @@ namespace kernel::heap
     _API_ 
     [[nodiscard]]
     status_t
-    clear_allocate(_OUT_ void*& memory_block, 
+    clear_allocate(_OUT_ any_t*& memory_block, 
                    _IN_  const uint32_t byte_size) noexcept {
         status_t status                 = status::SUCCESS;
         uint32_t memory_block_byte_size = 0; 
@@ -777,7 +777,7 @@ namespace kernel::heap
     _API_ 
     [[nodiscard]]
     status_t
-    reallocate(_INOUT_ void*& memory_block,
+    reallocate(_INOUT_ any_t*& memory_block,
                _IN_    const uint32_t byte_size) noexcept {
         status_t status = status::SUCCESS;
 
@@ -828,7 +828,7 @@ namespace kernel::heap
     _API_
     [[nodiscard]]
     status_t
-    deallocate(_INOUT_ void*& memory_block) noexcept {
+    deallocate(_INOUT_ any_t*& memory_block) noexcept {
         status_t status               = status::SUCCESS;
         uint32_t memory_block_index   = 0;
         uint32_t needed_memory_blocks = 0;

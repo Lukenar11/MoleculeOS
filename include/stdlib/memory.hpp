@@ -37,8 +37,8 @@ namespace stdlib::memory
     _API_  
     [[nodiscard]]
     status_t 
-    copy_block(_IN_ void* const destination, 
-               _IN_ const void* const source, 
+    copy_block(_IN_ any_t* const destination, 
+               _IN_ const any_t* const source, 
                _IN_ const uint32_t byte_size) noexcept;
 
 
@@ -62,8 +62,8 @@ namespace stdlib::memory
     _API_  
     [[nodiscard]]
     status_t 
-    move_block(_IN_ void* const destination,
-               _IN_ const void* const source,
+    move_block(_IN_ any_t* const destination,
+               _IN_ const any_t* const source,
                _IN_ const uint32_t byte_size) noexcept;
 
 
@@ -85,7 +85,7 @@ namespace stdlib::memory
     _API_  
     [[nodiscard]]
     status_t 
-    set_block(_IN_ void* const destination, 
+    set_block(_IN_ any_t* const destination, 
               _IN_ const int32_t value, 
               _IN_ const uint32_t byte_size) noexcept;
 
@@ -121,7 +121,7 @@ namespace stdlib::memory
     _API_  
     [[nodiscard]]
     status_t 
-    compare_block(_IN_ const void* const a, 
-                  _IN_ const void* const b,
+    compare_block(_IN_ const any_t* const a, 
+                  _IN_ const any_t* const b,
                   _IN_ uint32_t byte_size) noexcept;
 } // namespace stdlib::memory
