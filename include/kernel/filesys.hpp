@@ -28,7 +28,7 @@ namespace kernel::filesys
         BINARY   = 0x04,
         CREATE   = 0x08,
         APPEND   = 0x10,
-        TRUNCATE = 0x20,
+        TRUNCATE = 0x20
     };
 
 

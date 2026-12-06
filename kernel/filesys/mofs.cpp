@@ -773,7 +773,7 @@ namespace
         cursor_offset = static_cast<uint32_t>(file_handle.resume_cursor_ - 
                                               file_handle.buffer_);
 
-        if (cursor_offset >= file_handle.buffer_size_ ||
+        if (cursor_offset > file_handle.buffer_size_ ||
             offset > file_handle.buffer_size_ - cursor_offset ||
             byte_length > 
             file_handle.buffer_size_ - cursor_offset - offset) [[unlikely]] {
@@ -971,10 +971,13 @@ namespace
                         _IN_    const uint8_t* data,
                         _IN_    const uint32_t data_byte_size,
                         _IN_    const uint32_t offset,
-                        _IN_    const uint32_t byte_length) noexcept {
+                        _IN_    const uint32_t byte_length,
+                        _IN_    const bool append_to_file_content) noexcept {
         status_t status                  = status::SUCCESS;
         Handle_Metadata* handle_metadata = nullptr;
         uint32_t target_size             = 0;
+        uint8_t* previous_resume_cursor  = nullptr;
+        uint32_t file_access_offset      = offset;
 
         file_header   = nullptr;
         cursor_offset = 0;
@@ -1058,12 +1061,31 @@ namespace
             handle.resume_cursor_ = handle.buffer_ + cursor_offset;
         }
 
+        previous_resume_cursor = handle.resume_cursor_;
+
+        if (append_to_file_content) {
+            if (file_header->used_byte_size > 
+                handle.buffer_size_) [[unlikely]] {
+                status = status::BUFFER_OVERFLOW;
+                goto cleanup;
+            }
+        
+            file_access_offset    = 0;
+            handle.resume_cursor_ = handle.buffer_ + 
+                                    file_header->used_byte_size;
+        }
+
         status = validate_file_stream_access(handle,
-                                             data,
-                                             data_byte_size,
-                                             offset,
-                                             byte_length);
+                                              data,
+                                              data_byte_size,
+                                              file_access_offset,
+                                              byte_length);
+        
         if (status != status::SUCCESS) [[unlikely]] {
+            if (append_to_file_content) {
+                handle.resume_cursor_ = previous_resume_cursor;
+            }
+        
             goto cleanup;
         }
 
@@ -1121,7 +1143,8 @@ namespace
                                                        data, 
                                                        data_byte_size, 
                                                        offset, 
-                                                       byte_length);
+                                                       byte_length,
+                                                       false);
 
         if (status != status::SUCCESS) [[unlikely]] {
             goto cleanup;
@@ -1196,21 +1219,37 @@ namespace
                _IN_    const uint32_t data_byte_size,
                _IN_    const uint32_t offset,
                _IN_    const uint32_t byte_length) noexcept {
-        File_Header* file_header = nullptr;
-        uint32_t cursor_offset   = 0;
-        status_t status          = prepare_file_stream(handle,
-                                                       file_header, 
-                                                       cursor_offset, 
-                                                       data, 
-                                                       data_byte_size, 
-                                                       offset, 
-                                                       byte_length);
+        File_Header* file_header    = nullptr;
+        uint32_t cursor_offset      = 0;
+        status_t status             = status::SUCCESS;
+        bool append_to_file_content = false;
+        uint32_t file_write_offset  = 0;
+
+        if ((handle.flags_ & Handle_Flags::APPEND) == Handle_Flags::APPEND) {
+            append_to_file_content = true;
+        }
         
+        status = prepare_file_stream(handle,
+                                     file_header, 
+                                     cursor_offset, 
+                                     data, 
+                                     data_byte_size, 
+                                     offset, 
+                                     byte_length,
+                                     append_to_file_content);
         if (status != status::SUCCESS) [[unlikely]] {
             goto cleanup;
         }
 
-        status = stdlib::memory::copy_block(handle.resume_cursor_ + offset,
+        if (append_to_file_content) {
+            file_write_offset = 0;
+        }
+        else {
+            file_write_offset = offset;
+        }
+
+        status = stdlib::memory::copy_block(handle.resume_cursor_ + 
+                                            file_write_offset,
                                             data,
                                             byte_length);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -1218,16 +1257,18 @@ namespace
             goto cleanup;
         }
 
-        handle.resume_cursor_ = handle.resume_cursor_ + offset + byte_length;
+        handle.resume_cursor_ += file_write_offset + byte_length;
 
-        if (cursor_offset + offset + byte_length > 
+        if (cursor_offset + file_write_offset + byte_length >
             file_header->used_byte_size) {
-            file_header->used_byte_size = cursor_offset + offset + byte_length;
+            file_header->used_byte_size = cursor_offset +
+                                          file_write_offset +
+                                          byte_length;
         }
 
-        file_header->resume_cursor = file_header->data + 
-                                     cursor_offset + 
-                                     offset + 
+        file_header->resume_cursor = file_header->data +
+                                     cursor_offset +
+                                     file_write_offset +
                                      byte_length;
 
     cleanup:
@@ -1573,7 +1614,11 @@ namespace kernel::filesys
 
         buffer_allocated = true;
 
-        if (file_header->used_byte_size > 0) {
+        if ((flags & Handle_Flags::TRUNCATE) == Handle_Flags::TRUNCATE) {
+            file_header->used_byte_size = 0;
+            file_header->resume_cursor  = file_header->data;
+        }
+        else if (file_header->used_byte_size > 0) {
             status = stdlib::memory::copy_block(handle.buffer_,
                                                 file_header->data,
                                                 file_header->used_byte_size);
