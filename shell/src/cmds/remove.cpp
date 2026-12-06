@@ -22,7 +22,7 @@ NOTES:
 
 namespace shell::commands
 {
-    void remove(const stdlib::Array<char, 64>& args) noexcept {
+    void remove(const stdlib::Array<char_t, 64>& args) noexcept {
         using namespace kernel::filesys;
         
         static const char_t* command_name = "remove: ";

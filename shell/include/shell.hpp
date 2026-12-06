@@ -33,7 +33,7 @@ namespace
         const uint32_t mul_32 = 5;
         uint32_t hash         = 0;
         while (*command) [[likely]] {
-            hash = (hash << mul_32) - hash + static_cast<char>(*command);
+            hash = (hash << mul_32) - hash + static_cast<char_t>(*command);
             command++;
         }
 
@@ -60,9 +60,9 @@ namespace shell
 {
     class Shell final {
     private:
-        stdlib::Array<char, 128> input_buffer;
-        stdlib::Array<char, 64> commands;
-        stdlib::Array<char, 64> args;
+        stdlib::Array<char_t, 128> input_buffer;
+        stdlib::Array<char_t, 64> commands;
+        stdlib::Array<char_t, 64> args;
 
         uint32_t input_buffer_index = 0;
         uint32_t commands_index = 0;
@@ -89,7 +89,7 @@ namespace shell
         constexpr void flush_pipeline() noexcept;
 
     public:
-        void step(const char& key);
+        void step(const char_t& key);
 
         Shell() noexcept  = default;
         ~Shell() noexcept = default;

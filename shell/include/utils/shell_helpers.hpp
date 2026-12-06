@@ -27,6 +27,6 @@ namespace shell
 {
     struct Command_Entry final {
         uint32_t hash = 0;
-        void (*function)(const stdlib::Array<char, 64>& args);
+        void (*function)(const stdlib::Array<char_t, 64>& args);
     };
 } // namespace shell

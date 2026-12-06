@@ -169,7 +169,7 @@ strcpy(_IN_ char_t* destination,
  * 
  * @param destination pointer to destination string
  * @param source      pointer to source string
- * @param byte_size   string part char size
+ * @param byte_size   string part char_t size
  */
 _API_
 void 
@@ -177,7 +177,7 @@ strncpy(_IN_ char_t* destination,
         _IN_ const char_t* source, 
         _IN_ uint32_t byte_size) 
 {
-    const char null_char = '\0';
+    const char_t null_char = '\0';
 
     for (uint32_t byte = 0; byte < byte_size; byte++) {
         if (source[byte] == null_char) {
@@ -271,7 +271,7 @@ char_t*
 strchr(_IN_ const char_t* string, 
        _IN_ int32_t symbol) 
 {
-    const char null_char = '\0';
+    const char_t null_char = '\0';
     const char_t* result   = NULL;
 
     while (*string != (char)symbol) {

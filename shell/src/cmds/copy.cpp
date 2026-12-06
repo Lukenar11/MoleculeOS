@@ -24,7 +24,7 @@ NOTES:
 
 namespace shell::commands
 {
-    void copy(const stdlib::Array<char, 64>& args) noexcept {
+    void copy(const stdlib::Array<char_t, 64>& args) noexcept {
         using namespace kernel::filesys;
 
         static const char_t* command_name = "copy: ";
@@ -47,13 +47,13 @@ namespace shell::commands
             return;
         }
 
-        static stdlib::Array<char, 64> src_filename;
+        static stdlib::Array<char_t, 64> src_filename;
         src_filename.fill('\0');
 
         for (uint32_t i = 0; i < split_index; i++)
             src_filename[i] = args[i];
 
-        static stdlib::Array<char, 64> dest_filename;
+        static stdlib::Array<char_t, 64> dest_filename;
         dest_filename.fill('\0');
 
         uint32_t dest_index = 0;

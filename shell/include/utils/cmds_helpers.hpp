@@ -26,9 +26,9 @@ NOTES:
 namespace shell::commands
 {
     struct Parsed_File_Name final {
-        stdlib::Array<char, kernel::filesys::max_name_length() + 1> name;
-        stdlib::Array<char, kernel::filesys::max_format_length() + 1> format;
-        stdlib::Array<char, 32> error;
+        stdlib::Array<char_t, kernel::filesys::max_name_length() + 1> name;
+        stdlib::Array<char_t, kernel::filesys::max_format_length() + 1> format;
+        stdlib::Array<char_t, 32> error;
     };
 
     inline void print_command_error(const char_t* error_message) noexcept {
@@ -46,5 +46,5 @@ namespace shell::commands
         stdlib::console::put_char('\n');
     }
 
-    Parsed_File_Name& parse_filename(const stdlib::Array<char, 64>& args) noexcept;
+    Parsed_File_Name& parse_filename(const stdlib::Array<char_t, 64>& args) noexcept;
 } // namespace shell::commands

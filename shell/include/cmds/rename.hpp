@@ -26,5 +26,5 @@ NOTES:
 
 namespace shell::commands
 {
-    void rename(const stdlib::Array<char, 64>& args) noexcept;
+    void rename(const stdlib::Array<char_t, 64>& args) noexcept;
 } // namespace shell::commands

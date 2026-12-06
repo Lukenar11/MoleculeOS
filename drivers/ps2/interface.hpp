@@ -42,7 +42,7 @@ namespace drivers::ps2
         [[nodiscard]]
         static
         status_t
-        pop_scancode_key(_OUT_ char& item) noexcept {
+        pop_scancode_key(_OUT_ char_t& item) noexcept {
             return Func::pop_scancode_key(item);
         };
 

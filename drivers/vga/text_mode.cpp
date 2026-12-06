@@ -196,10 +196,10 @@ namespace drivers::vga
 
 
     /**
-     * @brief Get the char and his color that was output at the 
+     * @brief Get the char_t and his color that was output at the 
      *        entered coordinate.
      * 
-     * @param symbol outputted char with the colors
+     * @param symbol outputted char_t with the colors
      * @param x      x coordinate of the outputted symbol
      * @param y      y coordinate of the outputted symbol
      * 

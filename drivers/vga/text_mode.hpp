@@ -61,7 +61,7 @@ namespace drivers::vga
         Text_Mode_Color background_color = Text_Mode_Color::BLACK;
         Text_Mode_Color foreground_color = Text_Mode_Color::LIGHT_GREY;
         bool blink_mode                  = false;
-        char symbol                      = ' ';
+        char_t symbol                    = ' ';
     };
 
 
@@ -197,10 +197,10 @@ namespace drivers::vga
 
 
         /**
-         * @brief Get the char and his color that was output at the 
+         * @brief Get the char_t and his color that was output at the 
          *        entered coordinate.
          * 
-         * @param symbol outputted char with the color
+         * @param symbol outputted char_t with the color
          * @param x      x coordinate of the outputted symbol
          * @param y      y coordinate of the outputted symbol
          * 

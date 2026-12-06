@@ -68,7 +68,7 @@ namespace stdlib::string
      * 
      * @param destination pointer to destination string
      * @param source      pointer to source string
-     * @param byte_size   string part char size
+     * @param byte_size   string part char_t size
      * 
      * @retval `status::NULL_POINTER | status::flags::PARAM_A`
      *          If `destination` is `nullptr`.

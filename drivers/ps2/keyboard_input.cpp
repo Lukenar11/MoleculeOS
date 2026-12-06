@@ -25,7 +25,7 @@ NOTES:
 
 namespace drivers::ps2
 {
-    const char Keyboard_Input::qwerty_std_key_mapping[128] = {
+    const char_t Keyboard_Input::qwerty_std_key_mapping[128] = {
         0, 27, '1','2','3','4','5','6','7','8','9','0', '-','=', '\b',
         '\t','q','w','e','r','t','y','u','i','o','p','[',']','\n', 0,
         'a','s','d','f','g','h','j','k','l',';','\'','`', 0, '\\',
@@ -33,7 +33,7 @@ namespace drivers::ps2
     };
 
     
-    const char Keyboard_Input::qwerty_shift_key_mapping[128] = {
+    const char_t Keyboard_Input::qwerty_shift_key_mapping[128] = {
         0, 27, '!','@','#','$','%','^','&','*','(',')','_','+', '\b',
         '\t','Q','W','E','R','T','Y','U','I','O','P','{','}','\n', 0,
         'A','S','D','F','G','H','J','K','L',':','\"','~', 0, '|',
@@ -81,7 +81,7 @@ namespace drivers::ps2
      */
     [[nodiscard]] 
     status_t 
-    Keyboard_Input::get_key(_OUT_ char& key) noexcept {
+    Keyboard_Input::get_key(_OUT_ char_t& key) noexcept {
         status_t status;
         uint8_t scancode;
 
@@ -167,7 +167,7 @@ namespace drivers::ps2
     _API_
     [[nodiscard]]
     status_t
-    Keyboard_Input::pop_scancode_key(_OUT_ char& item) noexcept {
+    Keyboard_Input::pop_scancode_key(_OUT_ char_t& item) noexcept {
         return scancode_buffer.pop(item);
     }
 
@@ -192,7 +192,7 @@ namespace drivers::ps2
             goto cleanup;
         }
 
-        char symbol;
+        char_t symbol;
         if (get_key(symbol) == status::SUCCESS) {
             scancode_buffer.push(symbol);
         }

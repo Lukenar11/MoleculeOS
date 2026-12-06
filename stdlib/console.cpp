@@ -71,14 +71,14 @@ namespace
      */
     [[nodiscard]]
     status_t 
-    convert_base_to_digits(_OUT_ stdlib::Array<char, 32>& buffer,
+    convert_base_to_digits(_OUT_ stdlib::Array<char_t, 32>& buffer,
                            _OUT_ uint32_t& chars_written,
                            _IN_  uint32_t value,
                            _IN_  const uint32_t base) noexcept {
         status_t status          = status::SUCCESS;
         uint8_t converted_number = 0;
-        const char null_char     = '0';
-        const char a             = 'A';
+        const char_t null_char     = '0';
+        const char_t a             = 'A';
         const uint32_t ten       = 10;
 
         chars_written = 0;
@@ -193,11 +193,11 @@ namespace
      */
     [[nodiscard]]
     status_t 
-    convert_uint_to_digits(_OUT_ stdlib::Array<char, 12>& buffer,
+    convert_uint_to_digits(_OUT_ stdlib::Array<char_t, 12>& buffer,
                            _OUT_ uint32_t& buffer_count,
                            _IN_  uint32_t value) noexcept {
         status_t status       = status::SUCCESS;
-        const char null_char  = '0';
+        const char_t null_char  = '0';
         const uint32_t ten    = 10;
 
         buffer_count = 0;
@@ -228,7 +228,7 @@ namespace
      * @param symbol character output
      * 
      * @retval `status::FAIL`
-     *          If the char handling fails.
+     *          If the char_t handling fails.
      * 
      * @retval `status::SUCCESS`
      *          Default Case.
@@ -262,7 +262,7 @@ namespace
      * @param symbol character output
      * 
      * @retval `status::FAIL`
-     *          If the char handling fails.
+     *          If the char_t handling fails.
      * 
      * @retval `status::SUCCESS`
      *          Default Case.
@@ -303,14 +303,14 @@ namespace
      * @param symbol character output
      * 
      * @retval `status::FAIL`
-     *          If the char handling fails.
+     *          If the char_t handling fails.
      * 
      * @retval `status::SUCCESS` 
      *          Default Case.
      */
     [[nodiscard]]
     status_t 
-    handle_normal_char(_IN_ const char symbol) noexcept {
+    handle_normal_char(_IN_ const char_t symbol) noexcept {
         cursor_cell.symbol = symbol;
 
         status_t status = driver.set_symbol_at(cursor_x, 
@@ -355,8 +355,8 @@ namespace
                            _IN_  const char_t* const text) noexcept {
         status_t status     = status::SUCCESS;
         uint32_t x          = cursor_x;
-        char symbol         = '\0';
-        const char new_line = '\n';
+        char_t symbol         = '\0';
+        const char_t new_line = '\n';
 
         needed_lines = 1;
 
@@ -666,14 +666,14 @@ namespace stdlib::console
      * @note - `\\"` -> Allows `"` as character output.
      * 
      * @retval `status::FAIL`
-     *          If the char puting fails.
+     *          If the char_t puting fails.
      * 
      * @retval `status::SUCCESS`
      *          Default case.
      */
     _API_ 
     status_t 
-    put_char(_IN_ const char symbol) noexcept {
+    put_char(_IN_ const char_t symbol) noexcept {
         status_t status = status::SUCCESS;
 
         switch (symbol) {

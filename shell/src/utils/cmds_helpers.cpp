@@ -17,7 +17,7 @@ NOTES:
 
 namespace shell::commands
 {
-    Parsed_File_Name& parse_filename(const stdlib::Array<char, 64>& args) noexcept {
+    Parsed_File_Name& parse_filename(const stdlib::Array<char_t, 64>& args) noexcept {
         static Parsed_File_Name parsed_filename;
 
         parsed_filename.name.fill('\0');

@@ -197,14 +197,14 @@ namespace stdlib::console
      * @note - `\\"` -> Allows `"` as character output.
      * 
      * @retval `status::FAIL`
-     *          If the char puting fails.
+     *          If the char_t puting fails.
      * 
      * @retval `status::SUCCESS`
      *          Default case.
      */
     _API_  
     status_t 
-    put_char(_IN_ const char symbol) noexcept;
+    put_char(_IN_ const char_t symbol) noexcept;
 
 
     /** 

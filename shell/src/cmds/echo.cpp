@@ -25,7 +25,7 @@ NOTES:
 
 namespace shell::commands
 {
-    stdlib::Array<char,64>& extract_echo_text(const stdlib::Array<char,64>& args,
+    stdlib::Array<char_t,64>& extract_echo_text(const stdlib::Array<char_t,64>& args,
                                               const char_t* redirect_pos) 
                                               noexcept {
         static stdlib::Array<char,64> text;
@@ -52,12 +52,12 @@ namespace shell::commands
     }
 
     auto& extract_filename_after_input_redirect(const char_t* redict_operator_pos,
-                                                const stdlib::Array<char,64>& args)
+                                                const stdlib::Array<char_t,64>& args)
                                                 noexcept {
-        const char null_char  = '\0';
-        const char space_char = ' ';
+        const char_t null_char  = '\0';
+        const char_t space_char = ' ';
 
-        static stdlib::Array<char,64> filename;
+        static stdlib::Array<char_t,64> filename;
         filename.fill(null_char);
 
         if (!redict_operator_pos) [[unlikely]]
@@ -75,7 +75,7 @@ namespace shell::commands
 
         uint32_t j = 0;
         for (; i < args.size(); i++) {
-            char argument = args[i];
+            char_t argument = args[i];
             if ((argument == space_char) || (argument == null_char))
                 break;
         
@@ -89,8 +89,8 @@ namespace shell::commands
     auto& extract_text_after_redict_operator(const char_t* redict_operator_pos, 
                                              const stdlib::Array<char, 64>& args)
                                              noexcept {
-        const char null_char  = '\0';
-        const char space_char = ' ';
+        const char_t null_char  = '\0';
+        const char_t space_char = ' ';
 
         static stdlib::Array<char, 64> filename;
         filename.fill(null_char);
@@ -111,7 +111,7 @@ namespace shell::commands
 
         uint32_t j = 0;
         for (; i < args.size(); i++) {
-            const char argument = args[i];
+            const char_t argument = args[i];
             if ((argument == space_char) || (argument == null_char)) [[unlikely]]
                 break;
 
@@ -122,8 +122,8 @@ namespace shell::commands
         return filename;
     }
 
-    void handle_file_instream(const stdlib::Array<char, 64>& filename,
-                              const stdlib::Array<char, 64>& file_instream) 
+    void handle_file_instream(const stdlib::Array<char_t, 64>& filename,
+                              const stdlib::Array<char_t, 64>& file_instream) 
                               noexcept {
         using namespace kernel::filesys;
         using namespace stdlib;
@@ -160,7 +160,7 @@ namespace shell::commands
         kernel::filesys::close_file(handle);
     }
 
-    void handle_file_outstream(const stdlib::Array<char,64>& filename) noexcept {
+    void handle_file_outstream(const stdlib::Array<char_t,64>& filename) noexcept {
         using namespace kernel::filesys;
         using namespace kernel::heap;
 
@@ -218,7 +218,7 @@ namespace shell::commands
         kernel::filesys::close_file(handle);
     }
 
-    void echo(const stdlib::Array<char, 64>& args) noexcept {
+    void echo(const stdlib::Array<char_t, 64>& args) noexcept {
         const char_t* command_name = "echo: ";
 
         if (args[0] == '\0') [[unlikely]] {
@@ -229,9 +229,9 @@ namespace shell::commands
             return;
         }
 
-        static stdlib::Array<char, 64> file_stream;
-        static stdlib::Array<char, 64> filename;
-        const char null_char = '\0';
+        static stdlib::Array<char_t, 64> file_stream;
+        static stdlib::Array<char_t, 64> filename;
+        const char_t null_char = '\0';
 
         const char_t* file_outstrem_redict_operator_pos;
         stdlib::string::find_char(file_outstrem_redict_operator_pos, args.begin(), '<');

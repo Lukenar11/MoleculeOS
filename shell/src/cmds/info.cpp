@@ -23,7 +23,7 @@ NOTES:
 namespace shell::commands
 {
     void info() noexcept {
-        static const char info_message[] = {
+        static const char_t info_message[] = {
             "__   __       _                 _         ____   _____ \n"
             "|  \\/  |     | |               | |       / __ \\ / ____|\n"
             "| \\  / | ___ | | ___  ___ _   _| | ___  | |  | | (___  \n"

@@ -44,7 +44,7 @@ namespace shell
     bool Shell::tokenize_input_buffer() {
         bool tokenize_commands = true;
         for (uint32_t i = 0; i < input_buffer_index; ++i) [[likely]] {
-            const char key = input_buffer[i];
+            const char_t key = input_buffer[i];
 
             if (key == '\0') [[unlikely]]
                 break;
@@ -107,7 +107,7 @@ namespace shell
                 return;
             }
 
-        static const char error_messages[] = {
+        static const char_t error_messages[] = {
             "COMMAND ERROR:\n"
             "\tThe command was either misspelled or does not exist!\n"
             "\tType \"help\" to see a list of commands.\n\n"
@@ -128,7 +128,7 @@ namespace shell
         args_index    = 0;
     }
 
-    void Shell::step(const char& key) {
+    void Shell::step(const char_t& key) {
         if (key == '\b') {
             if (input_buffer_index > 0) {
                 --input_buffer_index;

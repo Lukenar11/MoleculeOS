@@ -122,8 +122,8 @@ namespace
      *        is set to `File_Properties::NONE` by default.
      */
     struct File_Header final {
-        stdlib::Array<char, max_name_length() + 1> name;
-        stdlib::Array<char, max_format_length() + 1> format;
+        stdlib::Array<char_t, max_name_length() + 1> name;
+        stdlib::Array<char_t, max_format_length() + 1> format;
         uint32_t name_hash         = 0;
         uint32_t format_hash       = 0;
         uint32_t byte_size         = 0;

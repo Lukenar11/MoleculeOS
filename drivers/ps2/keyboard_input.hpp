@@ -49,8 +49,8 @@ namespace drivers::ps2
         static inline constexpr uint16_t KEYBOARD_STATUS_PORT = 0x64;
         static inline constexpr uint16_t KEYBOARD_DATA_PORT   = 0x60;
 
-        static const char qwerty_std_key_mapping[128];
-        static const char qwerty_shift_key_mapping[128];
+        static const char_t qwerty_std_key_mapping[128];
+        static const char_t qwerty_shift_key_mapping[128];
 
         static inline bool shift_is_pressed = false;
         static inline bool caps_is_enabled  = false;
@@ -100,7 +100,7 @@ namespace drivers::ps2
         [[nodiscard]] 
         static 
         status_t 
-        get_key(_OUT_ char& key) noexcept;
+        get_key(_OUT_ char_t& key) noexcept;
 
 
     public:
@@ -137,7 +137,7 @@ namespace drivers::ps2
         [[nodiscard]]
         static
         status_t
-        pop_scancode_key(_OUT_ char& item) noexcept;
+        pop_scancode_key(_OUT_ char_t& item) noexcept;
 
 
         /** 
