@@ -23,7 +23,6 @@ namespace kernel::sys
 } // namespace kernel::sys
 
 
-
 namespace
 {
     using namespace kernel::filesys;
@@ -1421,6 +1420,64 @@ namespace kernel::filesys
     init() noexcept {
         file_header_table.fill({});
         open_handle_table.fill({});
+    }
+
+
+    /**
+     * @brief Performs a bitwise AND on two handle flags.
+     * 
+     * @param flags           First handle flag.
+     * @param additional_flag Second handle flag.
+     * 
+     * @return Bitwise AND result.
+     */
+    _API_
+    [[nodiscard]]
+    const
+    Handle_Flags
+    operator&(_IN_ Handle_Flags flags, 
+              _IN_ Handle_Flags additional_flag) noexcept {
+        return static_cast<Handle_Flags>(static_cast<uint8_t>(flags) &
+                                         static_cast<uint8_t>(additional_flag));
+    }
+
+
+    /**
+     * @brief Performs a bitwise OR on two handle flags.
+     * 
+     * @param flags           First handle flag.
+     * @param additional_flag Second handle flag.
+     * 
+     * @return Bitwise OR result.
+     */
+    _API_
+    [[nodiscard]]
+    const
+    Handle_Flags
+    operator|(_IN_ Handle_Flags flags, 
+              _IN_ Handle_Flags additional_flag) noexcept {
+        return static_cast<Handle_Flags>(static_cast<uint8_t>(flags) |
+                                         static_cast<uint8_t>(additional_flag));
+    }
+
+
+    /**
+     * @brief Performs a bitwise XOR on two handle flags.
+     * 
+     * @param flags           First handle flag.
+     * @param additional_flag Second handle flag.
+     * 
+     * @return Bitwise XOR result.
+     */
+    _API_
+    [[nodiscard]]
+
+    const
+    Handle_Flags
+    operator^(_IN_ Handle_Flags flags, 
+              _IN_ Handle_Flags additional_flag) noexcept {
+        return static_cast<Handle_Flags>(static_cast<uint8_t>(flags) ^
+                                         static_cast<uint8_t>(additional_flag));
     }
 
 
