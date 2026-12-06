@@ -13,6 +13,7 @@
 
 #include <include/drivers/vga.hpp>
 #include <include/stdlib/array.hpp>
+#include <include/stdlib/string.hpp>
 
 
 namespace
@@ -71,19 +72,20 @@ namespace
      */
     [[nodiscard]]
     status_t 
-    convert_base_to_digits(_OUT_ stdlib::Array<char_t, 32>& buffer,
-                           _OUT_ uint32_t& chars_written,
-                           _IN_  uint32_t value,
-                           _IN_  const uint32_t base) noexcept {
+    convert_base_to_digits(_INOUT_ char_t* buffer,
+                           _OUT_   uint32_t& chars_written,
+                           _IN_    uint32_t value,
+                           _IN_    const uint32_t base) noexcept {
         status_t status          = status::SUCCESS;
         uint8_t converted_number = 0;
-        const char_t null_char     = '0';
-        const char_t a             = 'A';
+        uint32_t buffer_length   = 0;
+        const char_t null_char   = '0';
+        const char_t a           = 'A';
         const uint32_t ten       = 10;
 
         chars_written = 0;
 
-        if (!buffer.data()) [[unlikely]] {
+        if (!buffer) [[unlikely]] {
             status = status::NULL_POINTER | status::flags::PARAM_A;
             goto cleanup;
         }
@@ -98,8 +100,15 @@ namespace
             goto cleanup;
         }
 
+        status = stdlib::string::get_length(buffer_length, buffer);
+        if (status != status::SUCCESS) [[unlikely]] {
+            status = status::FAIL;
+
+            goto cleanup;
+        }
+
         while (value) [[likely]] {
-            if (chars_written >= buffer.size()) {
+            if (chars_written >= buffer_length) {
                 break;
             }
 
@@ -155,7 +164,10 @@ namespace
             goto cleanup;
         }
 
-        status = convert_base_to_digits(buffer, buffer_count, value, base);
+        status = convert_base_to_digits(buffer.data(), 
+                                        buffer_count, 
+                                        value, 
+                                        base);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
@@ -193,22 +205,30 @@ namespace
      */
     [[nodiscard]]
     status_t 
-    convert_uint_to_digits(_OUT_ stdlib::Array<char_t, 12>& buffer,
-                           _OUT_ uint32_t& buffer_count,
-                           _IN_  uint32_t value) noexcept {
-        status_t status       = status::SUCCESS;
-        const char_t null_char  = '0';
-        const uint32_t ten    = 10;
+    convert_uint_to_digits(_INOUT_ char_t* buffer,
+                           _OUT_   uint32_t& buffer_count,
+                           _IN_    uint32_t value) noexcept {
+        status_t status        = status::SUCCESS;
+        uint32_t buffer_length = 0;
+        const char_t null_char = '0';
+        const uint32_t ten     = 10;
 
         buffer_count = 0;
 
-        if (!buffer.data()) [[unlikely]] {
+        if (!buffer) [[unlikely]] {
             status = status::NULL_POINTER | status::flags::PARAM_A;
             goto cleanup;
         }
 
+        status = stdlib::string::get_length(buffer_length, buffer);
+        if (status != status::SUCCESS) [[unlikely]] {
+            status = status::FAIL;
+
+            goto cleanup;
+        }
+
         while (value) [[likely]] {
-            if (buffer_count >= buffer.size()) {
+            if (buffer_count >= buffer_length) {
                 break;
             }
 
@@ -537,7 +557,7 @@ namespace stdlib::console
             goto cleanup;
         }
 
-        status = convert_uint_to_digits(buffer, char_count, value);
+        status = convert_uint_to_digits(buffer.data(), char_count, value);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
