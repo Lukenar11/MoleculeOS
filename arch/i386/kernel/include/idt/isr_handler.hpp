@@ -27,7 +27,7 @@ NOTES:
 
 namespace
 {
-    inline constexpr void print_reg_dump(const char* label, 
+    inline constexpr void print_reg_dump(const char_t* label, 
                                          const uint32_t value) noexcept {
         stdlib::console::put_string(label);
         stdlib::console::put_hex(value);

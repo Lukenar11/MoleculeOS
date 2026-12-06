@@ -26,7 +26,7 @@ NOTES:
 namespace shell::commands
 {
     stdlib::Array<char,64>& extract_echo_text(const stdlib::Array<char,64>& args,
-                                              const char* redirect_pos) 
+                                              const char_t* redirect_pos) 
                                               noexcept {
         static stdlib::Array<char,64> text;
         text.fill('\0');
@@ -51,7 +51,7 @@ namespace shell::commands
         return text;
     }
 
-    auto& extract_filename_after_input_redirect(const char* redict_operator_pos,
+    auto& extract_filename_after_input_redirect(const char_t* redict_operator_pos,
                                                 const stdlib::Array<char,64>& args)
                                                 noexcept {
         const char null_char  = '\0';
@@ -86,7 +86,7 @@ namespace shell::commands
         return filename;
     }
 
-    auto& extract_text_after_redict_operator(const char* redict_operator_pos, 
+    auto& extract_text_after_redict_operator(const char_t* redict_operator_pos, 
                                              const stdlib::Array<char, 64>& args)
                                              noexcept {
         const char null_char  = '\0';
@@ -152,7 +152,7 @@ namespace shell::commands
         stdlib::string::get_length(length, file_instream.data());
 
         kernel::filesys::write_file_string(handle, 
-                                           (char*)file_instream.data(), 
+                                           (char_t*)file_instream.data(), 
                                            sizeof(file_instream.data()) / sizeof(char), 
                                            0, 
                                            length - 1);
@@ -164,7 +164,7 @@ namespace shell::commands
         using namespace kernel::filesys;
         using namespace kernel::heap;
 
-        const char* command_name = "echo: ";
+        const char_t* command_name = "echo: ";
 
         Parsed_File_Name parsed_filename = parse_filename(filename);
         if (parsed_filename.error[0] != '\0') {
@@ -191,7 +191,7 @@ namespace shell::commands
         size += 1;
 
         allocate(ptr, size);
-        char* buffer = static_cast<char*>(ptr);
+        char_t* buffer = static_cast<char_t*>(ptr);
         if (!buffer) {
             print_command_error(command_name);
             print_command_error("heap allocation failed\n");
@@ -219,7 +219,7 @@ namespace shell::commands
     }
 
     void echo(const stdlib::Array<char, 64>& args) noexcept {
-        const char* command_name = "echo: ";
+        const char_t* command_name = "echo: ";
 
         if (args[0] == '\0') [[unlikely]] {
             print_command_error(command_name);
@@ -233,11 +233,11 @@ namespace shell::commands
         static stdlib::Array<char, 64> filename;
         const char null_char = '\0';
 
-        const char* file_outstrem_redict_operator_pos;
+        const char_t* file_outstrem_redict_operator_pos;
         stdlib::string::find_char(file_outstrem_redict_operator_pos, args.begin(), '<');
 
         if (file_outstrem_redict_operator_pos != nullptr) {
-            const char* pos;
+            const char_t* pos;
             stdlib::string::find_char(pos, file_outstrem_redict_operator_pos + 1, '<');
 
             if (pos != nullptr) [[unlikely]] {
@@ -260,10 +260,10 @@ namespace shell::commands
             return;
         }
 
-        const char* file_intstrem_redict_operator_pos;
+        const char_t* file_intstrem_redict_operator_pos;
         stdlib::string::find_char(file_intstrem_redict_operator_pos, args.begin(), '>');
         if (file_intstrem_redict_operator_pos != nullptr) {
-            const char* pos;
+            const char_t* pos;
             stdlib::string::find_char(pos, file_intstrem_redict_operator_pos + 1, '>');
             if (pos != nullptr) [[unlikely]] {
                 print_command_error(command_name);

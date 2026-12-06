@@ -35,7 +35,7 @@ namespace shell::commands
         new_parsed_filename.name.fill('\0');
         new_parsed_filename.format.fill('\0');
 
-        static const char* command_name = "rename: ";
+        static const char_t* command_name = "rename: ";
 
         if (args[0] == '\0') {
             print_command_error(command_name);

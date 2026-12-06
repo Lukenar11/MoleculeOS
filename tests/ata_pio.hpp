@@ -112,7 +112,7 @@ namespace tests
 
         stdlib::Array<uint16_t, 256> buffer;
 
-        const char* message_to_write = "Dawn of Ashes!";
+        const char_t* message_to_write = "Dawn of Ashes!";
         uint32_t length;
         stdlib::string::get_length(length, message_to_write);
         

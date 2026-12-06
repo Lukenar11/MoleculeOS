@@ -29,7 +29,7 @@ NOTES:
 namespace
 {
     [[nodiscard]]
-    inline constexpr uint32_t make_hash(const char* command) noexcept {
+    inline constexpr uint32_t make_hash(const char_t* command) noexcept {
         const uint32_t mul_32 = 5;
         uint32_t hash         = 0;
         while (*command) [[likely]] {
@@ -78,7 +78,7 @@ namespace shell
                                             drivers::vga::Text_Mode_Color::LIGHT_GREY);
         }
 
-        void print_overflow_error(const char* error_message_for, 
+        void print_overflow_error(const char_t* error_message_for, 
                                   const uint32_t max_buffer_size) const noexcept;
 
         bool validate_tokens() noexcept;

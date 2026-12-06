@@ -37,7 +37,7 @@ namespace shell::commands
         //     }
 
         //     if (file_entry.file_name[0] == '\0') [[unlikely]] {
-        //         static const char* error_message = "\t- [INVALID FILE]\n";
+        //         static const char_t* error_message = "\t- [INVALID FILE]\n";
         //         stdlib::console::put_string(error_message);
         //         continue;
         //     }

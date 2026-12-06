@@ -31,7 +31,7 @@ namespace shell::commands
         stdlib::Array<char, 32> error;
     };
 
-    inline void print_command_error(const char* error_message) noexcept {
+    inline void print_command_error(const char_t* error_message) noexcept {
         stdlib::console::set_text_color(drivers::vga::Text_Mode_Color::BLACK,
                                         drivers::vga::Text_Mode_Color::YELLOW);
 

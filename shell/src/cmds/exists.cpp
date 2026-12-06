@@ -23,7 +23,7 @@ NOTES:
 namespace shell::commands
 {
     void exists(const stdlib::Array<char, 64>& args) noexcept {
-        static const char* command_name = "exists: ";
+        static const char_t* command_name = "exists: ";
 
         Parsed_File_Name& parsed_filename = parse_filename(args);
         if (parsed_filename.error.data()[0] != '\0') {

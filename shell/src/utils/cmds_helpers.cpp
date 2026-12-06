@@ -29,7 +29,7 @@ namespace shell::commands
         bool is_file_name          = true;
 
         if (args[0] == '\0') [[unlikely]] {
-            static const char* error_message = "missing argument";
+            static const char_t* error_message = "missing argument";
             stdlib::string::copy(parsed_filename.error.data(), error_message);
             return parsed_filename;
         }
@@ -47,7 +47,7 @@ namespace shell::commands
                                               file_name_index, 
                                               args[i])) ||
                 (file_name_index >= kernel::filesys::max_name_length())) {
-                static const char* error_message = "filename too long";
+                static const char_t* error_message = "filename too long";
                 stdlib::string::copy(parsed_filename.error.data(), error_message);
 
                 return parsed_filename;
@@ -57,7 +57,7 @@ namespace shell::commands
                                               file_format_index, 
                                               args[i])) || 
                 (file_format_index >= kernel::filesys::max_format_length())) {
-                static const char* error_message = "format too long";
+                static const char_t* error_message = "format too long";
                 stdlib::string::copy(parsed_filename.error.data(), error_message);
                 return parsed_filename;
             }
@@ -67,13 +67,13 @@ namespace shell::commands
         parsed_filename.format[file_format_index] = '\0';
 
         if (parsed_filename.name[0] == '\0') {
-            static const char* error_message = "no File Name entered";
+            static const char_t* error_message = "no File Name entered";
             stdlib::string::copy(parsed_filename.error.data(), error_message);
             return parsed_filename;
         }
 
         if (parsed_filename.format[0] == '\0') {
-            static const char* error_message = "no File Format entered";
+            static const char_t* error_message = "no File Format entered";
             stdlib::string::copy(parsed_filename.error.data(), error_message);
             return parsed_filename;
         }
@@ -81,7 +81,7 @@ namespace shell::commands
         for (uint32_t i = 0; parsed_filename.name[i] != '\0'; i++)
             // if (!kernel::filesys::
             //      is_valid_name_or_format_char(parsed_filename.name[i])) {
-            //     static const char* error_message = "not a valid File Name";
+            //     static const char_t* error_message = "not a valid File Name";
             //     stdlib::string::copy(parsed_filename.error.data(), error_message);
             //     return parsed_filename;
             // }
@@ -89,7 +89,7 @@ namespace shell::commands
         for (uint32_t i = 0; parsed_filename.format[i] != '\0'; i++)
             // if (!kernel::filesys::
             //      is_valid_name_or_format_char(parsed_filename.format[i])) {
-            //     static const char* error_message = "not a valid File Format";
+            //     static const char_t* error_message = "not a valid File Format";
             //     stdlib::string::copy(parsed_filename.error.data(), error_message);
             //     return parsed_filename;
             // }

@@ -154,8 +154,8 @@ cleanup:
  */
 _API_
 void 
-strcpy(_IN_ char* destination, 
-       _IN_ const char* source) 
+strcpy(_IN_ char_t* destination, 
+       _IN_ const char_t* source) 
 {
     while ((*destination++ = *source++)) {
     }
@@ -173,8 +173,8 @@ strcpy(_IN_ char* destination,
  */
 _API_
 void 
-strncpy(_IN_ char* destination, 
-        _IN_ const char* source, 
+strncpy(_IN_ char_t* destination, 
+        _IN_ const char_t* source, 
         _IN_ uint32_t byte_size) 
 {
     const char null_char = '\0';
@@ -205,7 +205,7 @@ cleanup:
  */
 _API_
 uint32_t 
-strlen(_IN_ const char* string) 
+strlen(_IN_ const char_t* string) 
 {
     uint32_t length = 0;
 
@@ -235,8 +235,8 @@ strlen(_IN_ const char* string)
  */
 _API_
 int32_t 
-strcmp(_IN_ const char* string_a, 
-       _IN_ const char* string_b) 
+strcmp(_IN_ const char_t* string_a, 
+       _IN_ const char_t* string_b) 
 {
     int32_t status = 0;
 
@@ -267,12 +267,12 @@ strcmp(_IN_ const char* string_a,
  */
 _API_
 const 
-char* 
-strchr(_IN_ const char* string, 
+char_t* 
+strchr(_IN_ const char_t* string, 
        _IN_ int32_t symbol) 
 {
     const char null_char = '\0';
-    const char* result   = NULL;
+    const char_t* result   = NULL;
 
     while (*string != (char)symbol) {
         if (*string == null_char) {

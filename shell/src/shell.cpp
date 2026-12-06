@@ -21,10 +21,10 @@ NOTES:
 
 namespace shell
 {
-    void Shell::print_overflow_error(const char* error_message_for, 
+    void Shell::print_overflow_error(const char_t* error_message_for, 
                                      const uint32_t max_buffer_size)
                                      const noexcept {
-        static const char* error_messages[] = {
+        static const char_t* error_messages[] = {
             "SHELL ERROR:\n\t",
             " overflow. Max size: ",
             " symbols\n\n"
@@ -60,10 +60,10 @@ namespace shell
             auto& target_buffer = (tokenize_commands) ? commands : args;
             auto& target_index  = (tokenize_commands) ? commands_index : args_index;
             if (!append_char(target_buffer, target_index, key)) [[unlikely]] {
-                static const char* command_buffer_error_message  = "Command buffer";
-                static const char* argument_buffer_error_message = "Argument buffer";
+                static const char_t* command_buffer_error_message  = "Command buffer";
+                static const char_t* argument_buffer_error_message = "Argument buffer";
 
-                const char* overflow_error_message = (tokenize_commands) 
+                const char_t* overflow_error_message = (tokenize_commands) 
                                                      ? command_buffer_error_message
                                                      : argument_buffer_error_message;
                     
@@ -82,7 +82,7 @@ namespace shell
         if (commands_index == 0 && args_index > 0) [[unlikely]] {
             set_error_message_text_color();
 
-            static const char* error_message = "Error: args without command.\n\n";
+            static const char_t* error_message = "Error: args without command.\n\n";
             stdlib::console::put_string(error_message);
         
             set_default_text_color();
@@ -90,7 +90,7 @@ namespace shell
         }
 
         if (commands_index == 0 || commands[0] == '\0') [[unlikely]] {
-            static const char* error_message = "No command entered.\n\n";
+            static const char_t* error_message = "No command entered.\n\n";
             stdlib::console::put_string(error_message);
 
             return false;

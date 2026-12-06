@@ -25,7 +25,7 @@ namespace shell::commands
     void remove(const stdlib::Array<char, 64>& args) noexcept {
         using namespace kernel::filesys;
         
-        static const char* command_name = "remove: ";
+        static const char_t* command_name = "remove: ";
 
         Parsed_File_Name& parsed_filename = parse_filename(args);
         if (parsed_filename.error.data()[0] != '\0') [[unlikely]] {
@@ -43,7 +43,7 @@ namespace shell::commands
                                    kernel::filesys::Handle_Flags::WRITE);
   
         if (kernel::filesys::remove_file(handle) == status::NOT_FOUND) [[unlikely]] {
-            static const char* error_message = "file does not exist";
+            static const char_t* error_message = "file does not exist";
 
             print_command_error(command_name);
             print_command_error(error_message);

@@ -27,7 +27,7 @@ namespace shell::commands
     void copy(const stdlib::Array<char, 64>& args) noexcept {
         using namespace kernel::filesys;
 
-        static const char* command_name = "copy: ";
+        static const char_t* command_name = "copy: ";
 
         if (args[0] == '\0') {
             print_command_error(command_name);

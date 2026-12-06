@@ -35,8 +35,8 @@ namespace
      */
     [[nodiscard]]
     status_t
-    validate_destination_and_source(_IN_ const char* const destination,
-                                    _IN_ const char* const source) noexcept {
+    validate_destination_and_source(_IN_ const char_t* const destination,
+                                    _IN_ const char_t* const source) noexcept {
         status_t status = status::SUCCESS;
 
         if (!destination) [[unlikely]] {
@@ -88,8 +88,8 @@ namespace stdlib::string
     _API_ 
     [[nodiscard]] 
     status_t
-    copy_part(_IN_ char* const destination,
-              _IN_ const char* const source,
+    copy_part(_IN_ char_t* const destination,
+              _IN_ const char_t* const source,
               _IN_ const uint32_t byte_size) noexcept {
         status_t status = status::SUCCESS;
         uint32_t index  = 0;
@@ -146,8 +146,8 @@ namespace stdlib::string
     _API_  
     [[nodiscard]]
     status_t 
-    copy(_IN_ char* const destination, 
-         _IN_ const char* const source) noexcept {
+    copy(_IN_ char_t* const destination, 
+         _IN_ const char_t* const source) noexcept {
         status_t status = status::SUCCESS;
         uint32_t index  = 0;
 
@@ -192,8 +192,8 @@ namespace stdlib::string
     _API_ 
     [[nodiscard]] 
     status_t 
-    find_char(_OUT_ const char*& found_char,
-              _IN_  const char* const string, 
+    find_char(_OUT_ const char_t*& found_char,
+              _IN_  const char_t* const string, 
               _IN_  const int32_t symbol) noexcept {
         status_t status = status::NOT_FOUND;
 
@@ -234,7 +234,7 @@ namespace stdlib::string
     [[nodiscard]]
     status_t 
     get_length(_OUT_ uint32_t& length,
-               _IN_  const char* const string) noexcept {
+               _IN_  const char_t* const string) noexcept {
         status_t status = status::SUCCESS;
 
         length = 0;
@@ -279,8 +279,8 @@ namespace stdlib::string
     _API_  
     [[nodiscard]]
     status_t 
-    compare(_IN_ const char* const string_a, 
-            _IN_ const char* const string_b) noexcept {
+    compare(_IN_ const char_t* const string_a, 
+            _IN_ const char_t* const string_b) noexcept {
         status_t status = status::EQUAL_TO;
         uint32_t index  = 0;
 
@@ -347,7 +347,7 @@ namespace stdlib::string
     [[nodiscard]]
     status_t
     to_int(_OUT_ int32_t& value,
-           _IN_  const char* string) noexcept {
+           _IN_  const char_t* string) noexcept {
         status_t status              = status::SUCCESS;
         uint32_t string_length       = 0;
         bool is_negative             = false;

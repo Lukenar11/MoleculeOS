@@ -42,7 +42,7 @@ namespace
         {.port=0x4004, .value=0x3400, .is_8bit_mode=false}    // VirtualBox shutdown
     };
 
-    const char* message_if_hardware_shutdown_not_success[] = {
+    const char_t* message_if_hardware_shutdown_not_success[] = {
         "##############################################################",
         "#                                                            #",
         "#                The system has shut down;                   #",

@@ -19,7 +19,7 @@
 
 namespace kernel::sys
 {
-    void panic(const char* message) noexcept;
+    void panic(const char_t* message) noexcept;
 } // namespace kernel::sys
 
 
@@ -167,7 +167,7 @@ namespace
      */
     [[nodiscard]]
     uint32_t
-    to_fnv1a_hash(_IN_ const char* text) noexcept {
+    to_fnv1a_hash(_IN_ const char_t* text) noexcept {
         uint32_t hash               = 0;
         const uint32_t prime_offset = 0x01000193;
 
@@ -324,8 +324,8 @@ namespace
      */
     [[nodiscard]]
     status_t
-    validate_name_and_format(_IN_ const char* const name, 
-                             _IN_ const char* const format) noexcept {
+    validate_name_and_format(_IN_ const char_t* const name, 
+                             _IN_ const char_t* const format) noexcept {
         status_t status        = status::SUCCESS;
         uint32_t name_length   = 0;
         uint32_t format_length = 0;
@@ -425,8 +425,8 @@ namespace
     [[nodiscard]]
     bool
     filename_and_format_matches(_IN_ const File_Header& file_header,
-                                _IN_ const char* const name,
-                                _IN_ const char* const format,
+                                _IN_ const char_t* const name,
+                                _IN_ const char_t* const format,
                                 _IN_ const uint32_t name_hash,
                                 _IN_ const uint32_t format_hash) noexcept {
         bool is_match = false;
@@ -477,8 +477,8 @@ namespace
     [[nodiscard]]
     status_t
     find_file(_OUT_ File_Header*& header,
-              _IN_  const char* const name,
-              _IN_  const char* const format) noexcept {
+              _IN_  const char_t* const name,
+              _IN_  const char_t* const format) noexcept {
         status_t status        = validate_name_and_format(name, format);
         uint32_t name_hash     = 0;
         uint32_t format_hash   = 0;
@@ -619,8 +619,8 @@ namespace
     [[nodiscard]]
     status_t 
     make_file(_OUT_ File_Header*& header,
-              _IN_  const char* const name,
-              _IN_  const char* const format,
+              _IN_  const char_t* const name,
+              _IN_  const char_t* const format,
               _IN_  const uint32_t byte_size) noexcept {
         status_t status        = status::SUCCESS;
         status_t repair_status = status::SUCCESS;
@@ -1519,8 +1519,8 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     open_file(_OUT_ Handle& handle,
-              _IN_  const char* const name,
-              _IN_  const char* const format,
+              _IN_  const char_t* const name,
+              _IN_  const char_t* const format,
               _IN_  const Handle_Flags flags) noexcept {
         status_t status                  = status::SUCCESS;
         Handle_Metadata* handle_metadata = nullptr;
@@ -1696,8 +1696,8 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    rename_file(_IN_ const char* const new_name,
-                _IN_ const char* const new_format,
+    rename_file(_IN_ const char_t* const new_name,
+                _IN_ const char_t* const new_format,
                 _IN_ const Handle& handle) noexcept {
         status_t status                  = status::NOT_FOUND;
         File_Header* file_header         = nullptr;
@@ -2015,7 +2015,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     read_file_string(_INOUT_ Handle& handle,
-                     _OUT_   char* data,
+                     _OUT_   char_t* data,
                      _IN_    const uint32_t data_byte_size,
                      _IN_    const uint32_t offset,
                      _IN_    const uint32_t byte_length) noexcept {
@@ -2074,7 +2074,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     write_file_string(_INOUT_ Handle& handle,
-                      _IN_    const char* data,
+                      _IN_    const char_t* data,
                       _IN_    const uint32_t data_byte_size,
                       _IN_    const uint32_t offset,
                       _IN_    const uint32_t byte_length) noexcept {

@@ -30,7 +30,7 @@ static void split_file_name_and_size(const stdlib::Array<char, 64>& args,
 
     stdlib::string::copy(filename.data(), args.data());
 
-    char* filename_ptr = filename.data();
+    char_t* filename_ptr = filename.data();
 
     while (*filename_ptr == ' ') 
         ++filename_ptr;
@@ -38,20 +38,20 @@ static void split_file_name_and_size(const stdlib::Array<char, 64>& args,
     if (filename_ptr != filename.data())
         stdlib::string::copy(filename.data(), filename_ptr);
 
-    char* last_space = nullptr;
+    char_t* last_space = nullptr;
 
-    for (char* filename_ptr = filename.data(); *filename_ptr != '\0'; ++filename_ptr)
+    for (char_t* filename_ptr = filename.data(); *filename_ptr != '\0'; ++filename_ptr)
         if (*filename_ptr == ' ')
             last_space = filename_ptr;
 
     if (last_space == nullptr)
         return;
 
-    char* size_ptr = last_space + 1;
+    char_t* size_ptr = last_space + 1;
     if (*size_ptr == '\0')
         return;
 
-    for (char* i_ptr = size_ptr; *i_ptr != '\0'; ++i_ptr)
+    for (char_t* i_ptr = size_ptr; *i_ptr != '\0'; ++i_ptr)
         if (!stdlib::string::is_digit(*i_ptr))
             return;
 
@@ -70,7 +70,7 @@ namespace shell::commands
         using namespace kernel::filesys;
         using namespace stdlib;
 
-        static const char* command_name = "create: ";
+        static const char_t* command_name = "create: ";
 
         Array<char, 64> filename_args;
         uint32_t file_size;

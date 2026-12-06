@@ -23,8 +23,8 @@ NOTES:
 
 namespace kernel::sys
 {
-    void panic(const char* message) noexcept {
-        idt::isr::exception_names[CUSTOM_PANIC_INTERRUPT] = const_cast<char*>(message);
+    void panic(const char_t* message) noexcept {
+        idt::isr::exception_names[CUSTOM_PANIC_INTERRUPT] = const_cast<char_t*>(message);
         trigger_interrupt(CUSTOM_PANIC_INTERRUPT);
     }
 } // namespace kernel::sys

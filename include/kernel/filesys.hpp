@@ -133,8 +133,8 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     open_file(_OUT_ Handle& handle,
-              _IN_  const char* const name,
-              _IN_  const char* const format,
+              _IN_  const char_t* const name,
+              _IN_  const char_t* const format,
               _IN_  const Handle_Flags flags) noexcept;
 
 
@@ -192,8 +192,8 @@ namespace kernel::filesys
     _API_
     [[nodiscard]]
     status_t
-    rename_file(_IN_ const char* const new_name,
-                _IN_ const char* const new_format,
+    rename_file(_IN_ const char_t* const new_name,
+                _IN_ const char_t* const new_format,
                 _IN_ const Handle& handle) noexcept;
 
 
@@ -339,7 +339,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     read_file_string(_INOUT_ Handle& handle,
-                     _OUT_   char* data,
+                     _OUT_   char_t* data,
                      _IN_    const uint32_t data_byte_size,
                      _IN_    const uint32_t offset,
                      _IN_    const uint32_t byte_length) noexcept;
@@ -382,7 +382,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     write_file_string(_INOUT_ Handle& handle,
-                      _IN_    const char* data,
+                      _IN_    const char_t* data,
                       _IN_    const uint32_t data_byte_size,
                       _IN_    const uint32_t offset,
                       _IN_    const uint32_t byte_length) noexcept;

@@ -31,7 +31,7 @@ namespace kernel::idt::isr
                                         drivers::vga::Text_Mode_Color::RED);
 
         const uint32_t all_available_expectations = 0x6A;
-        const char* exception = (reg_dump->interrupt_number < all_available_expectations)
+        const char_t* exception = (reg_dump->interrupt_number < all_available_expectations)
                                 ? exception_names[reg_dump->interrupt_number]
                                 : "Unknown Exception";
     

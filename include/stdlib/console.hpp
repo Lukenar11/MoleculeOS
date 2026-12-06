@@ -233,5 +233,5 @@ namespace stdlib::console
      */
     _API_  
     status_t
-    put_string(_IN_ const char* const message) noexcept;
+    put_string(_IN_ const char_t* const message) noexcept;
 } // namespace stdlib::console

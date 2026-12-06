@@ -45,8 +45,8 @@ namespace stdlib::string
     _API_ 
     [[nodiscard]]
     status_t
-    copy_part(_IN_ char* const destination_ptr,
-              _IN_ const char* const source_ptr,
+    copy_part(_IN_ char_t* const destination_ptr,
+              _IN_ const char_t* const source_ptr,
               _IN_ const uint32_t byte_size) noexcept;
 
 
@@ -71,8 +71,8 @@ namespace stdlib::string
     _API_ 
     [[nodiscard]]
     status_t 
-    copy(_IN_ char* const destination_ptr, 
-         _IN_ const char* const source_ptr) noexcept;
+    copy(_IN_ char_t* const destination_ptr, 
+         _IN_ const char_t* const source_ptr) noexcept;
 
 
     /**
@@ -94,8 +94,8 @@ namespace stdlib::string
     _API_ 
     [[nodiscard]]
     status_t 
-    find_char(_OUT_ const char*& found_char,
-              _IN_  const char* const string, 
+    find_char(_OUT_ const char_t*& found_char,
+              _IN_  const char_t* const string, 
               _IN_  const int32_t symbol) noexcept;
 
 
@@ -115,7 +115,7 @@ namespace stdlib::string
     [[nodiscard]]
     status_t 
     get_length(_OUT_ uint32_t& length,
-               _IN_  const char* const string) noexcept;
+               _IN_  const char_t* const string) noexcept;
 
 
     /**
@@ -142,8 +142,8 @@ namespace stdlib::string
     _API_ 
     [[nodiscard]]
     status_t 
-    compare(_IN_ const char* const string_a, 
-            _IN_ const char* const string_b) noexcept;
+    compare(_IN_ const char_t* const string_a, 
+            _IN_ const char_t* const string_b) noexcept;
 
 
     /**
@@ -174,7 +174,7 @@ namespace stdlib::string
     [[nodiscard]]
     status_t 
     to_int(_OUT_ int32_t& value,
-           _IN_  const char* string) noexcept;
+           _IN_  const char_t* string) noexcept;
 
 
     /**

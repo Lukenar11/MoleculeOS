@@ -4,7 +4,7 @@
 #include <include/stdlib/types.hpp>
 #include <include/kernel/filesys.hpp>
 
-static void fs_print(bool ok, const char* message) noexcept {
+static void fs_print(bool ok, const char_t* message) noexcept {
     if (ok)
         stdlib::console::put_string("[ OK ] ");
     else

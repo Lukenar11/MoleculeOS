@@ -27,5 +27,5 @@ namespace
 
 namespace kernel::sys
 {
-    void panic(const char* message) noexcept;
+    void panic(const char_t* message) noexcept;
 } // namespace kernel::sys
