@@ -55,17 +55,13 @@ namespace hal
         /**
          * @brief Converts the high-level character representation into the
          *        low-level 16-bit VGA text-mode format.
-         *
+         * 
          * @param buffer_entry Output VGA buffer entry.
          * @param symbol       Text-mode character representation with
-         *                     foreground color, background color,
-         *                     blink mode and symbol.
+         *                     foreground color, background color and symbol.
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::BACKGROUND_COLOR`
-         *          If the background color value is out of range.
-         * 
-         * @retval `status::INVALID_PARAMETER | status::flags::FOREGROUND_COLOR`
-         *          If the foreground color value is out of range.
+         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
+         *          If the foreground or background color value is out of range.
          * 
          * @retval `status::SUCCESS`
          *          Default case.
@@ -81,9 +77,9 @@ namespace hal
          *        high-level character representation.
          *
          * @param symbol VGA buffer entry.
-         * 
+         *
          * @return Text-mode character representation with foreground color,
-         *         background color, blink mode and symbol.
+         *         background color and symbol.
          */
         [[nodiscard]]
         const
@@ -149,14 +145,13 @@ namespace hal
 
 
         /**
-         * @brief Get the char_t and his color that was output at the 
+         * @brief Get the character and his color that was output at the 
          *        entered coordinate.
          * 
-         * @param symbol 
-         * @param x      x coordinate of the outputted symbol
-         * @param y      y coordinate of the outputted symbol
+         * @param x x coordinate of the outputted symbol
+         * @param y y coordinate of the outputted symbol
          *          
-         * @retval outputted char_t with the colors
+         * @retval outputted character with the colors
          */
         _API_
         [[nodiscard]]

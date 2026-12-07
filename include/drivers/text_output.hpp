@@ -60,7 +60,6 @@ namespace drivers::textout
     struct Text_Output_Cell final {
         Text_Output_Color background_color = Text_Output_Color::BLACK;
         Text_Output_Color foreground_color = Text_Output_Color::LIGHT_GREY;
-        bool blink_mode                    = false;
         char_t symbol                      = ' ';
     };
     
@@ -111,10 +110,10 @@ namespace drivers::textout
 
 
     /**
-     * @brief Get the char_t and his color that was output at the 
+     * @brief Get the character and his color that was output at the 
      *        entered coordinate.
      * 
-     * @param symbol outputted char_t with the color
+     * @param symbol outputted character with the color
      * @param x      x coordinate of the outputted symbol
      * @param y      y coordinate of the outputted symbol
      * 

@@ -24,8 +24,7 @@ namespace hal
      * 
      * @param buffer_entry Output VGA buffer entry.
      * @param symbol       Text-mode character representation with
-     *                     foreground color, background color,
-     *                     blink mode and symbol.
+     *                     foreground color, background color and symbol.
      * 
      * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
      *          If the foreground or background color value is out of range.
@@ -54,9 +53,7 @@ namespace hal
             goto cleanup;
         }
 
-        buffer_entry = (static_cast<uint16_t>(symbol.blink_mode) << 
-                        BLINK_MODE_SHIFT) | 
-                       (static_cast<uint16_t>(symbol.background_color) << 
+        buffer_entry = (static_cast<uint16_t>(symbol.background_color) << 
                         BACKGROUND_SHIFT) |
                        (static_cast<uint16_t>(symbol.foreground_color) << 
                         FOREGROUND_SHIFT) | 
@@ -74,7 +71,7 @@ namespace hal
      * @param symbol VGA buffer entry.
      *
      * @return Text-mode character representation with foreground color,
-     *         background color, blink mode and symbol.
+     *         background color and symbol.
      */
     [[nodiscard]]
     const
@@ -87,8 +84,7 @@ namespace hal
             .foreground_color = static_cast<Text_Mode_Color>((symbol >> 
                                                               FOREGROUND_SHIFT) & 
                                                               FOREGROUND_MASK),
-            .blink_mode = static_cast<bool>(symbol & BLINK_MODE_MASK),
-            .symbol     = static_cast<char>(symbol & SYMBOL_MASK)
+            .symbol           = static_cast<char>(symbol & SYMBOL_MASK)
         };
     }
 
@@ -147,7 +143,6 @@ namespace hal
      * 
      * @param x      X coordinate for the output
      * @param y      Y coordinate for the output
-     * @param color  character color
      * @param symbol character output with the colors
      * 
      * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
@@ -183,14 +178,13 @@ namespace hal
 
 
     /**
-     * @brief Get the char_t and his color that was output at the 
+     * @brief Get the character and his color that was output at the 
      *        entered coordinate.
      * 
-     * @param symbol 
-     * @param x      x coordinate of the outputted symbol
-     * @param y      y coordinate of the outputted symbol
+     * @param x x coordinate of the outputted symbol
+     * @param y y coordinate of the outputted symbol
      *          
-     * @retval outputted char_t with the colors
+     * @retval outputted character with the colors
      */
     _API_
     [[nodiscard]]

@@ -19,7 +19,8 @@ namespace
     using namespace drivers;
     using namespace drivers::textout;
 
-    hal::Text_Mode driver_backend;
+    hal::Text_Mode backend_instance;
+    drivers::textout::Interface& driver_backend = backend_instance;
 } // namespace
 
 
@@ -90,10 +91,10 @@ namespace drivers::textout
 
 
     /**
-     * @brief Get the char_t and his color that was output at the 
+     * @brief Get the character and his color that was output at the 
      *        entered coordinate.
      * 
-     * @param symbol outputted char_t with the color
+     * @param symbol outputted character with the color
      * @param x      x coordinate of the outputted symbol
      * @param y      y coordinate of the outputted symbol
      * 
