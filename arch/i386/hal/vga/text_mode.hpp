@@ -87,7 +87,7 @@ namespace hal
          */
         [[nodiscard]]
         const
-        Text_Output_Cell&
+        Text_Output_Cell
         disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept;
 
 
@@ -161,7 +161,7 @@ namespace hal
         _API_
         [[nodiscard]]
         const
-        Text_Output_Cell&
+        Text_Output_Cell
         get_symbol_at(_IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept override;
 

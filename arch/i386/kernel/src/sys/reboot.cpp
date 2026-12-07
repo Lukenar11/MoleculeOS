@@ -14,6 +14,8 @@ NOTES:
 
 #include "sys/reboot.hpp"
 
+#include <include/drivers/keyboard_input.hpp>
+
 namespace kernel::sys
 {
     void reboot() noexcept {

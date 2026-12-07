@@ -19,16 +19,14 @@ NOTES:
 
 #include "idt/isr_handler.hpp"
 
-#include <include/drivers/vga.hpp>
-
 namespace kernel::idt::isr
 {
     extern "C"
     void isr_handler(const Registers* reg_dump) {
 
         stdlib::console::reset();
-        stdlib::console::set_text_color(drivers::vga::Text_Mode_Color::BLACK,
-                                        drivers::vga::Text_Mode_Color::RED);
+        stdlib::console::set_text_color(stdlib::console::Text_Color::BLACK,
+                                        stdlib::console::Text_Color::RED);
 
         const uint32_t all_available_expectations = 0x6A;
         const char_t* exception = (reg_dump->interrupt_number < all_available_expectations)

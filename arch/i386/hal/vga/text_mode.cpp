@@ -15,6 +15,9 @@
 
 namespace hal
 {
+    using Text_Output_Cell = drivers::textout::Text_Output_Cell;
+
+
     /**
      * @brief Converts the high-level character representation into the
      *        low-level 16-bit VGA text-mode format.
@@ -75,7 +78,7 @@ namespace hal
      */
     [[nodiscard]]
     const
-    Text_Output_Cell&
+    Text_Output_Cell
     Text_Mode::disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept {
         return {
             .background_color = static_cast<Text_Mode_Color>((symbol >> 
@@ -192,19 +195,12 @@ namespace hal
     _API_
     [[nodiscard]]
     const
-    Text_Output_Cell&
+    Text_Output_Cell
     Text_Mode::get_symbol_at(_IN_  const uint32_t x,
                              _IN_  const uint32_t y) noexcept {
-        status_t status       = status::SUCCESS;
-        uint16_t buffer_entry = 0;
+        const uint16_t buffer_entry = screen_buffer[y * SCREEN_WIDTH + x];
 
-        symbol = {};
-
-        buffer_entry = screen_buffer[y * SCREEN_WIDTH + x];
-        symbol       = disassemble_buffer_entry(buffer_entry);
-
-    cleanup:
-        return status;
+        return disassemble_buffer_entry(buffer_entry);
     }
 
 
@@ -218,7 +214,7 @@ namespace hal
     _API_
     [[nodiscard]]
     uint32_t
-    screen_width() noexcept {
+    Text_Mode::screen_width() noexcept {
         return SCREEN_WIDTH;
     }
 
@@ -233,7 +229,7 @@ namespace hal
     _API_
     [[nodiscard]]
     uint32_t
-    screen_height() noexcept {
+    Text_Mode::screen_height() noexcept {
         return SCREEN_HEIGHT;
     }
 } // namespace hal

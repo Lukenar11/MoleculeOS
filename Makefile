@@ -38,6 +38,8 @@ GENERAL_COMPILER_FLAGS += -Os
 GENERAL_COMPILER_FLAGS += -fno-omit-frame-pointer
 GENERAL_COMPILER_FLAGS += -flto
 
+MODULE_MAKEFILES :=
+
 
 ifeq ($(C_COMPILER), clang)
 
@@ -179,7 +181,6 @@ ISO_CONFIG_PATH := $(ISO_BUILD_FOLDER)/boot/grub/grub.cfg
 HDD_IMAGE			  := $(BUILD_DIRECTORY)/HardDrive.img
 HDD_IMAGE_SECTOR_SIZE := 2048
 
-MODULE_MAKEFILES :=
 MODULE_MAKEFILES += drivers/ata
 MODULE_MAKEFILES += drivers/ps2
 MODULE_MAKEFILES += drivers/textout

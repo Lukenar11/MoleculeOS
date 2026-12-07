@@ -21,7 +21,7 @@ NOTES:
 #include "idt/utils/irq_helpers.hpp"
 #include "utils/regs.hpp"
 #include <include/stdlib/types.hpp>
-#include <include/drivers/ps2.hpp>
+#include <include/drivers/keyboard_input.hpp>
 #include <include/stdlib/platform_io.hpp>
 
 namespace

@@ -92,7 +92,7 @@ namespace drivers::textout
         [[nodiscard]]
         virtual
         const
-        Text_Output_Cell&
+        Text_Output_Cell
         get_symbol_at(_IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept = 0;
 
