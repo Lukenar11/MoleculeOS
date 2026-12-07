@@ -19,11 +19,7 @@ namespace
     using namespace drivers;
     using namespace drivers::textout;
 
-#ifdef _ARCHITECTURE_I386_
-    hal::vga::Text_Mode driver_backend;
-#else
-#   error Architecture is not supported!
-#endif
+    hal::Text_Mode driver_backend;
 } // namespace
 
 

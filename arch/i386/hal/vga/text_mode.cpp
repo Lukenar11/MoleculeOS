@@ -13,7 +13,7 @@
 #include "text_mode.hpp"
 
 
-namespace hal::vga
+namespace hal
 {
     /**
      * @brief Converts the high-level character representation into the
@@ -236,4 +236,4 @@ namespace hal::vga
     screen_height() noexcept {
         return SCREEN_HEIGHT;
     }
-} // namespace hal::vga
+} // namespace hal

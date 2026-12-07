@@ -18,7 +18,7 @@
 #include <include/stdlib/sal.hpp>
 
 
-namespace hal::vga
+namespace hal
 {
     /**
      * @brief Provides a VGA text-mode driver for screen output.
@@ -191,4 +191,4 @@ namespace hal::vga
         uint32_t
         screen_height() noexcept override;
     };
-} // namespace hal::vga
+} // namespace hal
