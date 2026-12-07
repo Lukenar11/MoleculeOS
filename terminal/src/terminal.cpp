@@ -18,6 +18,9 @@ NOTES:
 
 #include "terminal/include/terminal.hpp"
 
+#include <include/drivers/keyboard_input.hpp>
+#include <include/stdlib/console.hpp>
+
 namespace terminal 
 {
     void Terminal::init() noexcept {
@@ -26,13 +29,13 @@ namespace terminal
     }
 
     void Terminal::draw_cursor() noexcept {
-        stdlib::console::set_text_color(drivers::vga::Text_Mode_Color::CYAN, 
-                                        drivers::vga::Text_Mode_Color::CYAN);
+        stdlib::console::set_text_color(stdlib::console::Text_Color::CYAN, 
+                                        stdlib::console::Text_Color::CYAN);
 
         stdlib::console::put_char(' ');
 
-        stdlib::console::set_text_color(drivers::vga::Text_Mode_Color::BLACK, 
-                                        drivers::vga::Text_Mode_Color::LIGHT_GREY);
+        stdlib::console::set_text_color(stdlib::console::Text_Color::BLACK, 
+                                        stdlib::console::Text_Color::LIGHT_GREY);
     }
 
     void Terminal::step() noexcept {

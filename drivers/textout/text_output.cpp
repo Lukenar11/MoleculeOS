@@ -39,7 +39,7 @@ namespace drivers::textout
     _API_
     [[nodiscard]]
     status_t
-    fill_screen(_IN_ const Text_Output_Char& filler_symbol) noexcept {
+    fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept {
         return driver_backend.fill_screen(filler_symbol);
     }
 
@@ -69,7 +69,7 @@ namespace drivers::textout
     status_t
     set_symbol_at(_IN_ const uint32_t x,
                   _IN_ const uint32_t y,
-                  _IN_ const Text_Output_Char& symbol) noexcept {
+                  _IN_ const Text_Output_Cell& symbol) noexcept {
         status_t status = status::SUCCESS;
 
         if (x >= driver_backend.screen_width()) [[unlikely]] {
@@ -109,7 +109,7 @@ namespace drivers::textout
     _API_
     [[nodiscard]]
     status_t
-    get_symbol_at(_OUT_ Text_Output_Char& symbol,
+    get_symbol_at(_OUT_ Text_Output_Cell& symbol,
                   _IN_  const uint32_t x,
                   _IN_  const uint32_t y) noexcept {
         status_t status = status::SUCCESS;

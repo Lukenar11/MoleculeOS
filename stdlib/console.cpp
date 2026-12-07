@@ -11,7 +11,6 @@
 
 #include "include/stdlib/console.hpp"
 
-#include <include/drivers/text_output.hpp>
 #include <include/stdlib/array.hpp>
 #include <include/stdlib/string.hpp>
 
@@ -25,9 +24,7 @@ namespace
     uint32_t cursor_x = 0;
     uint32_t cursor_y = 0;
         
-    drivers::textout::Text_Output_Char cursor_cell = {};
-    
-    drivers::textout::init();
+    drivers::textout::Text_Output_Cell cursor_cell = {};
 
 
     /** 
@@ -450,8 +447,8 @@ namespace stdlib::console
      */
     _API_ 
     void 
-    set_text_color(_IN_ const drivers::vga::Text_Mode_Color background_color,
-                   _IN_ const drivers::vga::Text_Mode_Color foreground_color)
+    set_text_color(_IN_ const Text_Color background_color,
+                   _IN_ const Text_Color foreground_color)
                    noexcept {
         cursor_cell.background_color = background_color;
         cursor_cell.foreground_color = foreground_color;

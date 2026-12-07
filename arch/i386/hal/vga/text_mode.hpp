@@ -33,7 +33,7 @@ namespace hal
      */
     class Text_Mode : public drivers::textout::Interface {
     private:
-        using Text_Output_Char = drivers::textout::Text_Output_Char;
+        using Text_Output_Cell = drivers::textout::Text_Output_Cell;
         using Text_Mode_Color  = drivers::textout::Text_Output_Color;
         
         static constexpr uint32_t SCREEN_WIDTH  = 80;
@@ -73,7 +73,7 @@ namespace hal
         [[nodiscard]]
         status_t
         assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
-                              _IN_  const Text_Output_Char& symbol) noexcept;
+                              _IN_  const Text_Output_Cell& symbol) noexcept;
 
 
         /**
@@ -87,7 +87,7 @@ namespace hal
          */
         [[nodiscard]]
         const
-        Text_Output_Char
+        Text_Output_Cell&
         disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept;
 
 
@@ -122,7 +122,7 @@ namespace hal
         _API_
         [[nodiscard]]
         status_t
-        fill_screen(_IN_ const Text_Output_Char& filler_symbol)
+        fill_screen(_IN_ const Text_Output_Cell& filler_symbol)
                     noexcept override;
 
 
@@ -145,7 +145,7 @@ namespace hal
         status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
-                      _IN_ const Text_Output_Char& symbol) noexcept override;
+                      _IN_ const Text_Output_Cell& symbol) noexcept override;
 
 
         /**
@@ -161,7 +161,7 @@ namespace hal
         _API_
         [[nodiscard]]
         const
-        Text_Output_Char&
+        Text_Output_Cell&
         get_symbol_at(_IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept override;
 

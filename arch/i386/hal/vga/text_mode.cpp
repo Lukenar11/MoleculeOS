@@ -33,7 +33,7 @@ namespace hal
     [[nodiscard]]
     status_t
     Text_Mode::assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
-                                     _IN_  const Text_Output_Char& symbol)
+                                     _IN_  const Text_Output_Cell& symbol)
                                      noexcept {
         status_t status = status::SUCCESS;
 
@@ -75,7 +75,7 @@ namespace hal
      */
     [[nodiscard]]
     const
-    Text_Output_Char
+    Text_Output_Cell&
     Text_Mode::disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept {
         return {
             .background_color = static_cast<Text_Mode_Color>((symbol >> 
@@ -114,7 +114,7 @@ namespace hal
     _API_ 
     [[nodiscard]]
     status_t 
-    Text_Mode::fill_screen(_IN_ const Text_Output_Char& filler_symbol) noexcept {
+    Text_Mode::fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept {
         uint16_t buffer_entry = 0;
         status_t status       = assemble_buffer_entry(buffer_entry, 
                                                       filler_symbol);
@@ -158,7 +158,7 @@ namespace hal
     status_t 
     Text_Mode::set_symbol_at(_IN_ const uint32_t x,
                              _IN_ const uint32_t y,
-                             _IN_ const Text_Output_Char& symbol) noexcept {
+                             _IN_ const Text_Output_Cell& symbol) noexcept {
         status_t status       = status::SUCCESS;
         uint16_t buffer_entry = 0;
 
@@ -192,7 +192,7 @@ namespace hal
     _API_
     [[nodiscard]]
     const
-    Text_Output_Char&
+    Text_Output_Cell&
     Text_Mode::get_symbol_at(_IN_  const uint32_t x,
                              _IN_  const uint32_t y) noexcept {
         status_t status       = status::SUCCESS;

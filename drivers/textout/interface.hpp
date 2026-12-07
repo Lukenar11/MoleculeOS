@@ -19,7 +19,7 @@
 
 namespace drivers::textout
 {
-    struct Text_Output_Char;
+    struct Text_Output_Cell;
 } // namespace drivers::textout
 
 
@@ -59,7 +59,7 @@ namespace drivers::textout
         [[nodiscard]]
         virtual
         status_t 
-        fill_screen(_IN_ const Text_Output_Char& filler_symbol) noexcept = 0;
+        fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept = 0;
 
 
         /**
@@ -75,7 +75,7 @@ namespace drivers::textout
         status_t 
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
-                      _IN_ const Text_Output_Char& symbol) noexcept = 0;
+                      _IN_ const Text_Output_Cell& symbol) noexcept = 0;
 
 
         /**
@@ -92,7 +92,7 @@ namespace drivers::textout
         [[nodiscard]]
         virtual
         const
-        Text_Output_Char&
+        Text_Output_Cell&
         get_symbol_at(_IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept = 0;
 

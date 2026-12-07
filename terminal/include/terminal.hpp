@@ -19,8 +19,6 @@ NOTES:
 #pragma once
 
 #include <include/shell/interpreter.hpp>
-#include <include/stdlib/types.hpp>
-#include <include/stdlib/console.hpp>
 
 namespace terminal
 {

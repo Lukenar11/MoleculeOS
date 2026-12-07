@@ -11,20 +11,16 @@
 
 #pragma once
 
+#include <include/drivers/text_output.hpp>
 #include <include/stdlib/sal.hpp>
 #include <include/stdlib/types.hpp>
 #include <include/stdlib/status.hpp>
 
 
-namespace drivers::vga
-{
-    enum class Text_Mode_Color : uint8_t;
-    struct Text_Output_Char;
-} // namespace drivers::vga
-
-
 namespace stdlib::console
 {
+    using Text_Color = drivers::textout::Text_Output_Color;
+
     /** 
      * @brief Gets the X coordinate of the cursor
      * 
@@ -54,8 +50,8 @@ namespace stdlib::console
      */
     _API_ 
     void 
-    set_text_color(_IN_ const drivers::vga::Text_Mode_Color background_color,
-                   _IN_ const drivers::vga::Text_Mode_Color foreground_color)
+    set_text_color(_IN_ const Text_Color background_color,
+                   _IN_ const Text_Color foreground_color)
                    noexcept;
 
 

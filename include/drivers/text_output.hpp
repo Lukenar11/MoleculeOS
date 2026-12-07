@@ -57,13 +57,13 @@ namespace drivers::textout
      * @note `symbol` is set to 
      *       `' '` by default.
      */
-    struct Text_Output_Char final {
+    struct Text_Output_Cell final {
         Text_Output_Color background_color = Text_Output_Color::BLACK;
         Text_Output_Color foreground_color = Text_Output_Color::LIGHT_GREY;
         bool blink_mode                    = false;
         char_t symbol                      = ' ';
     };
-
+    
 
     /**
      * @brief Fills the screen with the specified symbol.
@@ -79,7 +79,7 @@ namespace drivers::textout
     _API_
     [[nodiscard]]
     status_t
-    fill_screen(_IN_ const Text_Output_Char& filler_symbol) noexcept;
+    fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept;
 
 
     /**
@@ -107,7 +107,7 @@ namespace drivers::textout
     status_t
     set_symbol_at(_IN_ const uint32_t x,
                   _IN_ const uint32_t y,
-                  _IN_ const Text_Output_Char& symbol) noexcept;
+                  _IN_ const Text_Output_Cell& symbol) noexcept;
 
 
     /**
@@ -130,7 +130,7 @@ namespace drivers::textout
     _API_
     [[nodiscard]]
     status_t
-    get_symbol_at(_OUT_ Text_Output_Char& symbol,
+    get_symbol_at(_OUT_ Text_Output_Cell& symbol,
                   _IN_  const uint32_t x,
                   _IN_  const uint32_t y) noexcept;
 
