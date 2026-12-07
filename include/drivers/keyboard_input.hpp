@@ -20,7 +20,7 @@ NOTES:
 
 #pragma once
 
-#include "interface.hpp"
+#include "drivers/ps2/interface.hpp"
 
 #include <include/stdlib/types.hpp>
 #include <include/stdlib/circular_buffer.hpp>

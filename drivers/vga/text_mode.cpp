@@ -10,7 +10,7 @@
  */
 
 
-#include "text_mode.hpp"
+#include <include/drivers/text_mode.hpp>
 
 
 namespace drivers::vga 

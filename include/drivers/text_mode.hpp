@@ -1,5 +1,6 @@
 /**
- * @brief Defines an driver for VGA text-mode outputs (16 color 25x80 console).
+ * @brief Defines the driver API for VGA text-mode outputs 
+ *        (16 color 25x80 console).
  *
  * @copyright Copyright (c) 2026 Lukenar11 (Luke Matthes)
  * @license:  https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
@@ -11,7 +12,7 @@
 
 #pragma once
 
-#include "interface.hpp"
+#include "drivers/vga/interface.hpp"
 
 
 namespace drivers::vga

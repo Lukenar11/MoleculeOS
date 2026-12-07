@@ -9,7 +9,7 @@
  */
 
 
-#include "pio.hpp"
+#include <include/drivers/pio.hpp>
 
 #include <include/stdlib/array.hpp>
 #include <include/stdlib/platform_io.hpp>

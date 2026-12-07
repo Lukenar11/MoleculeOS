@@ -1,5 +1,5 @@
 /**
- * @brief Defines an driver for ATA-PIO storage access (PATA 40-Pin).
+ * @brief Defines the driver API for ATA-PIO storage access (PATA 40-Pin).
  *
  * @copyright Copyright (c) 2026 Lukenar11 (Luke Matthes)
  * @license:  https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include "interface.hpp"
+#include "drivers/ata/interface.hpp"
 
 
 namespace drivers::ata
