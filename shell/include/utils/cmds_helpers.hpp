@@ -20,7 +20,6 @@ NOTES:
 #include <include/stdlib/types.hpp>
 #include <include/stdlib/array.hpp>
 #include <include/stdlib/string.hpp>
-#include <include/drivers/vga.hpp>
 #include <include/kernel/filesys.hpp>
 
 namespace shell::commands

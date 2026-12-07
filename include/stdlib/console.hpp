@@ -19,7 +19,7 @@
 namespace drivers::vga
 {
     enum class Text_Mode_Color : uint8_t;
-    struct Text_Mode_Char;
+    struct Text_Output_Char;
 } // namespace drivers::vga
 
 

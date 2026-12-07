@@ -106,6 +106,12 @@ ASM_COMPILER_FLAGS += -f elf32
 
 LINKER_FLAGS += -m elf_i386
 
+MODULE_MAKEFILES += arch/i386/iso
+MODULE_MAKEFILES += arch/i386/kernel/src/idt
+MODULE_MAKEFILES += arch/i386/kernel/src/sys
+MODULE_MAKEFILES += arch/i386/kernel/src
+MODULE_MAKEFILES += arch/i386/stdlib/src
+MODULE_MAKEFILES += arch/i386/hal/vga
 
 ifeq ($(C_COMPILER), clang)
 
@@ -173,16 +179,10 @@ ISO_CONFIG_PATH := $(ISO_BUILD_FOLDER)/boot/grub/grub.cfg
 HDD_IMAGE			  := $(BUILD_DIRECTORY)/HardDrive.img
 HDD_IMAGE_SECTOR_SIZE := 2048
 
-# All source tree modules
 MODULE_MAKEFILES :=
-MODULE_MAKEFILES += arch/$(ARCHITECTURE)/iso
-MODULE_MAKEFILES += arch/$(ARCHITECTURE)/kernel/src/idt
-MODULE_MAKEFILES += arch/$(ARCHITECTURE)/kernel/src/sys
-MODULE_MAKEFILES += arch/$(ARCHITECTURE)/kernel/src
-MODULE_MAKEFILES += arch/$(ARCHITECTURE)/stdlib/src
 MODULE_MAKEFILES += drivers/ata
 MODULE_MAKEFILES += drivers/ps2
-MODULE_MAKEFILES += drivers/vga
+MODULE_MAKEFILES += drivers/textout
 MODULE_MAKEFILES += kernel/filesys
 MODULE_MAKEFILES += kernel/heap
 MODULE_MAKEFILES += kernel

@@ -16,7 +16,6 @@ NOTES:
 
 #include "panic.hpp"
 #include <include/stdlib/types.hpp>
-#include <include/drivers/ps2.hpp>
 #include <include/stdlib/platform_io.hpp>
 
 namespace kernel::sys
