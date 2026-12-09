@@ -9,22 +9,10 @@
  */
 
 
-#include "include/drivers/text_output.hpp"
-
-#include <include/hal/text_mode.hpp>
+#include "include/drivers/textout/text_output.hpp"
 
 
-namespace
-{
-    using namespace drivers;
-    using namespace drivers::textout;
-
-    hal::Text_Mode backend_instance;
-    drivers::textout::Interface& driver_backend = backend_instance;
-} // namespace
-
-
-namespace drivers::textout
+namespace drivers
 {
     /**
      * @brief Fills the screen with the specified symbol.
@@ -40,7 +28,8 @@ namespace drivers::textout
     _API_
     [[nodiscard]]
     status_t
-    fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept {
+    Text_Output::fill_screen(_IN_ const Text_Output_Cell& filler_symbol) 
+                             noexcept {
         return driver_backend.fill_screen(filler_symbol);
     }
 
@@ -68,17 +57,17 @@ namespace drivers::textout
     _API_
     [[nodiscard]]
     status_t
-    set_symbol_at(_IN_ const uint32_t x,
-                  _IN_ const uint32_t y,
-                  _IN_ const Text_Output_Cell& symbol) noexcept {
+    Text_Output::set_symbol_at(_IN_ const uint32_t x,
+                               _IN_ const uint32_t y,
+                               _IN_ const Text_Output_Cell& symbol) noexcept {
         status_t status = status::SUCCESS;
 
-        if (x >= driver_backend.screen_width()) [[unlikely]] {
+        if (x >= Backend::screen_width()) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_B;
             goto cleanup;
         }
 
-        if (y >= driver_backend.screen_height()) [[unlikely]] {
+        if (y >= Backend::screen_height()) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_C;
             goto cleanup;
         }
@@ -110,19 +99,19 @@ namespace drivers::textout
     _API_
     [[nodiscard]]
     status_t
-    get_symbol_at(_OUT_ Text_Output_Cell& symbol,
-                  _IN_  const uint32_t x,
-                  _IN_  const uint32_t y) noexcept {
+    Text_Output::get_symbol_at(_OUT_ Text_Output_Cell& symbol,
+                               _IN_  const uint32_t x,
+                               _IN_  const uint32_t y) noexcept {
         status_t status = status::SUCCESS;
 
         symbol = {};
 
-        if (x >= driver_backend.screen_width()) [[unlikely]] {
+        if (x >= Backend::screen_width()) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_B;
             goto cleanup;
         }
 
-        if (y >= driver_backend.screen_height()) [[unlikely]] {
+        if (y >= Backend::screen_height()) [[unlikely]] {
             status = status::INVALID_PARAMETER | status::flags::PARAM_C;
             goto cleanup;
         }
@@ -132,34 +121,4 @@ namespace drivers::textout
     cleanup:
         return status;
     }
-
-
-    /**
-     * @brief Gets the screen width.
-     * 
-     * @note Can be called without any driver initialisation.
-     * 
-     * @return width of the screen
-     */
-    _API_
-    [[nodiscard]]
-    uint32_t
-    screen_width() noexcept {
-        return driver_backend.screen_width();
-    }
-
-
-    /**
-     * @brief Gets the screen height.
-     * 
-     * @note Can be called without any driver initialisation.
-     * 
-     * @return height of the screen
-     */
-    _API_
-    [[nodiscard]]
-    uint32_t
-    screen_height() noexcept {
-        return driver_backend.screen_height();
-    }
-} // namespace drivers::textout
+} // namespace drivers

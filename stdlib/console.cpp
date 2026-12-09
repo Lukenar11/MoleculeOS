@@ -11,6 +11,7 @@
 
 #include "include/stdlib/console.hpp"
 
+#include <include/drivers/textout/types.hpp>
 #include <include/stdlib/array.hpp>
 #include <include/stdlib/string.hpp>
 
@@ -24,8 +25,9 @@ namespace
     uint32_t cursor_x = 0;
     uint32_t cursor_y = 0;
         
-    drivers::textout::Text_Output_Cell cursor_cell = {};
+    drivers::Text_Output_Cell cursor_cell = {};
 
+    drivers::Text_Output output_driver;
 
     /** 
      * Makes a cursor Jump to the next line.
@@ -35,7 +37,7 @@ namespace
         cursor_x = 0;
         cursor_y++;
 
-        if (cursor_y >= drivers::textout::screen_height()) [[unlikely]] {
+        if (cursor_y >= output_driver.screen_height()) [[unlikely]] {
             reset();
         }
     }
@@ -260,7 +262,7 @@ namespace
 
             cursor_cell.symbol = ' ';
 
-            status = drivers::textout::set_symbol_at(cursor_x, 
+            status = output_driver.set_symbol_at(cursor_x, 
                                                      cursor_y, 
                                                      cursor_cell);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -294,7 +296,7 @@ namespace
         for (uint32_t puted_spaces = 0; 
              puted_spaces < 4 - (cursor_x % 4);
              puted_spaces++) [[likely]] {
-            status = drivers::textout::set_symbol_at(cursor_x, 
+            status = output_driver.set_symbol_at(cursor_x, 
                                                      cursor_y, 
                                                      cursor_cell);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -304,7 +306,7 @@ namespace
 
             cursor_x++;
 
-            if (cursor_x >= drivers::textout::screen_width()) [[unlikely]] {
+            if (cursor_x >= output_driver.screen_width()) [[unlikely]] {
                 new_line();
             }
         }
@@ -330,7 +332,7 @@ namespace
     handle_normal_char(_IN_ const char_t symbol) noexcept {
         cursor_cell.symbol = symbol;
 
-        status_t status = drivers::textout::set_symbol_at(cursor_x, 
+        status_t status = output_driver.set_symbol_at(cursor_x, 
                                                           cursor_y, 
                                                           cursor_cell);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -340,7 +342,7 @@ namespace
 
         cursor_x++;
 
-        if (cursor_x >= drivers::textout::screen_width()) [[unlikely]] {
+        if (cursor_x >= output_driver.screen_width()) [[unlikely]] {
             new_line();
         }
 
@@ -400,7 +402,7 @@ namespace
             }
 
             x++;
-            if (x >= drivers::textout::screen_width()) [[unlikely]] {
+            if (x >= output_driver.screen_width()) [[unlikely]] {
                 needed_lines++;
                 x ^= x;
             }
@@ -439,6 +441,33 @@ namespace stdlib::console
         return cursor_y;
     }
 
+
+    /**
+     * @brief Gets the screen width.
+     * 
+     * @return width of the screen
+     */
+    _API_
+    [[nodiscard]]
+    uint32_t
+    screen_width() noexcept {
+        return output_driver.screen_width();
+    }
+
+
+    /**
+     * @brief Gets the screen height.
+     * 
+     * @return height of the screen
+     */
+    _API_
+    [[nodiscard]]
+    uint32_t
+    screen_height() noexcept {
+        return output_driver.screen_height();
+    }
+
+
     /** 
      * @brief Sets a new color for any other Terminal outputs.
      * 
@@ -465,8 +494,8 @@ namespace stdlib::console
     void
     set_cursor(_IN_ const uint32_t x, 
                _IN_ const uint32_t y) noexcept {
-        if (x < drivers::textout::screen_width() &&
-            y < drivers::textout::screen_height()) [[likely]] {
+        if (x < output_driver.screen_width() &&
+            y < output_driver.screen_height()) [[likely]] {
             cursor_x = x;
             cursor_y = y;
         }
@@ -488,7 +517,7 @@ namespace stdlib::console
         cursor_x = 0;
         cursor_y = 0;
 
-        status_t status = drivers::textout::fill_screen({});
+        status_t status = output_driver.fill_screen({});
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
         }
@@ -779,7 +808,7 @@ namespace stdlib::console
             goto cleanup;
         }
         
-        if (needed_lines > drivers::textout::screen_height() - cursor_y) 
+        if (needed_lines > output_driver.screen_height() - cursor_y) 
             [[unlikely]] {
             reset();
         }

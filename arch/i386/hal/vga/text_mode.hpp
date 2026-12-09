@@ -12,8 +12,8 @@
 
 #pragma once
 
-#include <include/drivers/text_output.hpp>
-
+#include <include/drivers/textout/interface.hpp>
+#include <include/drivers/textout/types.hpp>
 #include <include/stdlib/types.hpp>
 #include <include/stdlib/sal.hpp>
 
@@ -31,19 +31,18 @@ namespace hal
      *          converting between an abstract character representation and the
      *          low-level 16-bit VGA text mode format.
      */
-    class Text_Mode : public drivers::textout::Interface {
+    class Text_Mode : public drivers::Text_Output_Interface<drivers::Text_Output_Cell, 
+                                                            Text_Mode> {
     private:
-        using Text_Output_Cell = drivers::textout::Text_Output_Cell;
-        using Text_Mode_Color  = drivers::textout::Text_Output_Color;
+        using Text_Output_Cell  = drivers::Text_Output_Cell;
+        using Text_Output_Color = drivers::Text_Output_Color;
         
         static constexpr uint32_t SCREEN_WIDTH  = 80;
         static constexpr uint32_t SCREEN_HEIGHT = 25;
 
-        static constexpr uint32_t BLINK_MODE_SHIFT = 15;
         static constexpr uint32_t BACKGROUND_SHIFT = 12;
         static constexpr uint32_t FOREGROUND_SHIFT = 8;
 
-        static constexpr uint16_t BLINK_MODE_MASK = 0x8000;
         static constexpr uint16_t BACKGROUND_MASK = 0x0007;
         static constexpr uint16_t FOREGROUND_MASK = 0x000F;
         static constexpr uint16_t SYMBOL_MASK     = 0x00FF;
@@ -82,7 +81,6 @@ namespace hal
          *         background color and symbol.
          */
         [[nodiscard]]
-        const
         Text_Output_Cell
         disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept;
 
@@ -155,7 +153,6 @@ namespace hal
          */
         _API_
         [[nodiscard]]
-        const
         Text_Output_Cell
         get_symbol_at(_IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept override;
@@ -170,8 +167,12 @@ namespace hal
          */
         _API_
         [[nodiscard]]
+        static
+        inline
         uint32_t
-        screen_width() noexcept override;
+        screen_width() noexcept {
+            return SCREEN_WIDTH;
+        }
 
 
         /**
@@ -183,7 +184,11 @@ namespace hal
          */
         _API_
         [[nodiscard]]
+        static
+        inline
         uint32_t
-        screen_height() noexcept override;
+        screen_height() noexcept {
+            return SCREEN_HEIGHT;
+        }
     };
 } // namespace hal

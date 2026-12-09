@@ -15,7 +15,7 @@
 
 namespace hal
 {
-    using Text_Output_Cell = drivers::textout::Text_Output_Cell;
+    using Text_Output_Cell = drivers::Text_Output_Cell;
 
 
     /**
@@ -74,17 +74,16 @@ namespace hal
      *         background color and symbol.
      */
     [[nodiscard]]
-    const
     Text_Output_Cell
     Text_Mode::disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept {
         return {
-            .background_color = static_cast<Text_Mode_Color>((symbol >> 
-                                                              BACKGROUND_SHIFT) & 
-                                                              BACKGROUND_MASK),
-            .foreground_color = static_cast<Text_Mode_Color>((symbol >> 
-                                                              FOREGROUND_SHIFT) & 
-                                                              FOREGROUND_MASK),
-            .symbol           = static_cast<char>(symbol & SYMBOL_MASK)
+            .background_color = static_cast<Text_Output_Color>((symbol >> 
+                                                                BACKGROUND_SHIFT) & 
+                                                                BACKGROUND_MASK),
+            .foreground_color = static_cast<Text_Output_Color>((symbol >> 
+                                                                FOREGROUND_SHIFT) & 
+                                                                FOREGROUND_MASK),
+            .symbol           = static_cast<char_t>(symbol & SYMBOL_MASK)
         };
     }
 
@@ -188,42 +187,11 @@ namespace hal
      */
     _API_
     [[nodiscard]]
-    const
     Text_Output_Cell
     Text_Mode::get_symbol_at(_IN_  const uint32_t x,
                              _IN_  const uint32_t y) noexcept {
         const uint16_t buffer_entry = screen_buffer[y * SCREEN_WIDTH + x];
 
         return disassemble_buffer_entry(buffer_entry);
-    }
-
-
-    /**
-     * @brief Gets the screen width.
-     * 
-     * @note Can be called without any driver initialisation.
-     * 
-     * @return width of the screen
-     */
-    _API_
-    [[nodiscard]]
-    uint32_t
-    Text_Mode::screen_width() noexcept {
-        return SCREEN_WIDTH;
-    }
-
-
-    /**
-     * @brief Gets the screen height.
-     * 
-     * @note Can be called without any driver initialisation.
-     * 
-     * @return height of the screen
-     */
-    _API_
-    [[nodiscard]]
-    uint32_t
-    Text_Mode::screen_height() noexcept {
-        return SCREEN_HEIGHT;
     }
 } // namespace hal

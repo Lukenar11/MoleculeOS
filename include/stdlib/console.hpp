@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include <include/drivers/text_output.hpp>
+#include <include/drivers/textout/text_output.hpp>
 #include <include/stdlib/sal.hpp>
 #include <include/stdlib/types.hpp>
 #include <include/stdlib/status.hpp>
@@ -19,7 +19,7 @@
 
 namespace stdlib::console
 {
-    using Text_Color = drivers::textout::Text_Output_Color;
+    using Text_Color = drivers::Text_Output_Color;
 
     /** 
      * @brief Gets the X coordinate of the cursor
@@ -31,6 +31,7 @@ namespace stdlib::console
     uint32_t 
     get_cursor_x() noexcept;
 
+
     /** 
      * @brief Gets the Y coordinate of the cursor
      * 
@@ -40,6 +41,28 @@ namespace stdlib::console
     [[nodiscard]] 
     uint32_t 
     get_cursor_y() noexcept;
+
+
+    /**
+     * @brief Gets the screen width.
+     * 
+     * @return width of the screen
+     */
+    _API_
+    [[nodiscard]]
+    uint32_t
+    screen_width() noexcept;
+
+
+    /**
+     * @brief Gets the screen height.
+     * 
+     * @return height of the screen
+     */
+    _API_
+    [[nodiscard]]
+    uint32_t
+    screen_height() noexcept;
 
 
     /** 

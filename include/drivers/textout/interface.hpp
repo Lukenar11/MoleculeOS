@@ -17,20 +17,15 @@
 #include <include/stdlib/status.hpp>
 
 
-namespace drivers::textout
-{
-    struct Text_Output_Cell;
-} // namespace drivers::textout
-
-
-namespace drivers::textout
+namespace drivers
 {
     /**
      * @brief Defines the interface for text output backends.
      *
      * @details Must be implemented by the architecture-specific HAL.
      */
-    class Interface {
+    template<typename T, typename Func>
+    class Text_Output_Interface {
     public:
         /**
          * @brief Initializes the driver.
@@ -38,7 +33,7 @@ namespace drivers::textout
          * @note It's declared as default.
          */
         _API_
-        Interface() noexcept = default;
+        Text_Output_Interface() noexcept = default;
 
 
         /**
@@ -47,7 +42,7 @@ namespace drivers::textout
          * @note It's declared as default.
          */
         _API_
-        ~Interface() noexcept = default;
+        ~Text_Output_Interface() noexcept = default;
 
 
         /**
@@ -59,7 +54,7 @@ namespace drivers::textout
         [[nodiscard]]
         virtual
         status_t 
-        fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept = 0;
+        fill_screen(_IN_ const T& filler_symbol) noexcept = 0;
 
 
         /**
@@ -75,7 +70,7 @@ namespace drivers::textout
         status_t 
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
-                      _IN_ const Text_Output_Cell& symbol) noexcept = 0;
+                      _IN_ const T& symbol) noexcept = 0;
 
 
         /**
@@ -91,8 +86,7 @@ namespace drivers::textout
         _API_
         [[nodiscard]]
         virtual
-        const
-        Text_Output_Cell
+        T
         get_symbol_at(_IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept = 0;
 
@@ -105,10 +99,13 @@ namespace drivers::textout
          * @return width of the screen
          */
         _API_
-        [[nodiscard]] 
-        virtual
-        uint32_t 
-        screen_width() noexcept = 0;
+        [[nodiscard]]
+        static
+        inline
+        uint32_t
+        screen_width() noexcept {
+            return Func::screen_width();
+        };
 
 
         /**
@@ -119,9 +116,12 @@ namespace drivers::textout
          * @return height of the screen
          */
         _API_
-        [[nodiscard]] 
-        virtual
-        uint32_t 
-        screen_height() noexcept = 0;
+        [[nodiscard]]
+        static
+        inline
+        uint32_t
+        screen_height() noexcept {
+            return Func::screen_height();
+        }
     };
-} // namespace drivers::textout
+} // namespace drivers
