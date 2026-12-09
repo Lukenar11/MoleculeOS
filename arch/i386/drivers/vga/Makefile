@@ -6,7 +6,7 @@
 
 
 MODULE_NAME      := vga
-MODULE_DIRECTORY := arch/i386/hal/$(MODULE_NAME)
+MODULE_DIRECTORY := arch/i386/drivers/$(MODULE_NAME)
 
 MODULE_SOURCE_FILES :=
 MODULE_SOURCE_FILES += text_mode.cpp

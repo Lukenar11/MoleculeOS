@@ -25,9 +25,9 @@ namespace
     uint32_t cursor_x = 0;
     uint32_t cursor_y = 0;
         
-    drivers::Text_Output_Cell cursor_cell = {};
+    drivers::textout::Text_Cell cursor_cell = {};
 
-    drivers::Text_Output output_driver;
+    drivers::textout::Text_Output output_driver;
 
     /** 
      * Makes a cursor Jump to the next line.

@@ -17,7 +17,7 @@
 #include <include/stdlib/status.hpp>
 
 
-namespace drivers
+namespace drivers::textout
 {
     /**
      * @brief Defines the interface for text output backends.
@@ -25,7 +25,7 @@ namespace drivers
      * @details Must be implemented by the architecture-specific HAL.
      */
     template<typename T, typename Func>
-    class Text_Output_Interface {
+    class Interface {
     public:
         /**
          * @brief Initializes the driver.
@@ -33,7 +33,7 @@ namespace drivers
          * @note It's declared as default.
          */
         _API_
-        Text_Output_Interface() noexcept = default;
+        Interface() noexcept = default;
 
 
         /**
@@ -42,7 +42,7 @@ namespace drivers
          * @note It's declared as default.
          */
         _API_
-        ~Text_Output_Interface() noexcept = default;
+        ~Interface() noexcept = default;
 
 
         /**
@@ -124,4 +124,4 @@ namespace drivers
             return Func::screen_height();
         }
     };
-} // namespace drivers
+} // namespace drivers::textout

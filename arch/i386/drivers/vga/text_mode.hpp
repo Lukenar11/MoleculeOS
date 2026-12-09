@@ -18,7 +18,7 @@
 #include <include/stdlib/sal.hpp>
 
 
-namespace hal
+namespace drivers::vga
 {
     /**
      * @brief Provides a VGA text-mode driver for screen output.
@@ -31,12 +31,12 @@ namespace hal
      *          converting between an abstract character representation and the
      *          low-level 16-bit VGA text mode format.
      */
-    class Text_Mode : public drivers::Text_Output_Interface<drivers::Text_Output_Cell, 
-                                                            Text_Mode> {
+    class Text_Mode : public drivers::textout::Interface<drivers::textout::Text_Cell, 
+                                                         Text_Mode> {
     private:
-        using Text_Output_Cell  = drivers::Text_Output_Cell;
-        using Text_Output_Color = drivers::Text_Output_Color;
-        
+        using Text_Cell = drivers::textout::Text_Cell;
+
+
         static constexpr uint32_t SCREEN_WIDTH  = 80;
         static constexpr uint32_t SCREEN_HEIGHT = 25;
 
@@ -68,7 +68,7 @@ namespace hal
         [[nodiscard]]
         status_t
         assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
-                              _IN_  const Text_Output_Cell& symbol) noexcept;
+                              _IN_  const Text_Cell& symbol) noexcept;
 
 
         /**
@@ -81,7 +81,7 @@ namespace hal
          *         background color and symbol.
          */
         [[nodiscard]]
-        Text_Output_Cell
+        Text_Cell
         disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept;
 
 
@@ -116,7 +116,7 @@ namespace hal
         _API_
         [[nodiscard]]
         status_t
-        fill_screen(_IN_ const Text_Output_Cell& filler_symbol)
+        fill_screen(_IN_ const Text_Cell& filler_symbol)
                     noexcept override;
 
 
@@ -139,7 +139,7 @@ namespace hal
         status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
-                      _IN_ const Text_Output_Cell& symbol) noexcept override;
+                      _IN_ const Text_Cell& symbol) noexcept override;
 
 
         /**
@@ -153,7 +153,7 @@ namespace hal
          */
         _API_
         [[nodiscard]]
-        Text_Output_Cell
+        Text_Cell
         get_symbol_at(_IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept override;
 
@@ -191,4 +191,4 @@ namespace hal
             return SCREEN_HEIGHT;
         }
     };
-} // namespace hal
+} // namespace drivers::vga

@@ -13,9 +13,10 @@
 #include "text_mode.hpp"
 
 
-namespace hal
+namespace drivers::vga
 {
-    using Text_Output_Cell = drivers::Text_Output_Cell;
+    using Text_Cell = drivers::textout::Text_Cell;
+    using Text_Color = drivers::textout::Text_Color;
 
 
     /**
@@ -35,8 +36,7 @@ namespace hal
     [[nodiscard]]
     status_t
     Text_Mode::assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
-                                     _IN_  const Text_Output_Cell& symbol)
-                                     noexcept {
+                                    _IN_  const Text_Cell& symbol) noexcept {
         status_t status = status::SUCCESS;
 
         buffer_entry = 0;
@@ -74,15 +74,15 @@ namespace hal
      *         background color and symbol.
      */
     [[nodiscard]]
-    Text_Output_Cell
+    Text_Cell
     Text_Mode::disassemble_buffer_entry(_IN_ const uint16_t symbol) noexcept {
         return {
-            .background_color = static_cast<Text_Output_Color>((symbol >> 
-                                                                BACKGROUND_SHIFT) & 
-                                                                BACKGROUND_MASK),
-            .foreground_color = static_cast<Text_Output_Color>((symbol >> 
-                                                                FOREGROUND_SHIFT) & 
-                                                                FOREGROUND_MASK),
+            .background_color = static_cast<Text_Color>((symbol >> 
+                                                         BACKGROUND_SHIFT) & 
+                                                         BACKGROUND_MASK),
+            .foreground_color = static_cast<Text_Color>((symbol >> 
+                                                         FOREGROUND_SHIFT) & 
+                                                         FOREGROUND_MASK),
             .symbol           = static_cast<char_t>(symbol & SYMBOL_MASK)
         };
     }
@@ -112,7 +112,7 @@ namespace hal
     _API_ 
     [[nodiscard]]
     status_t 
-    Text_Mode::fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept {
+    Text_Mode::fill_screen(_IN_ const Text_Cell& filler_symbol) noexcept {
         uint16_t buffer_entry = 0;
         status_t status       = assemble_buffer_entry(buffer_entry, 
                                                       filler_symbol);
@@ -155,7 +155,7 @@ namespace hal
     status_t 
     Text_Mode::set_symbol_at(_IN_ const uint32_t x,
                              _IN_ const uint32_t y,
-                             _IN_ const Text_Output_Cell& symbol) noexcept {
+                             _IN_ const Text_Cell& symbol) noexcept {
         status_t status       = status::SUCCESS;
         uint16_t buffer_entry = 0;
 
@@ -187,11 +187,11 @@ namespace hal
      */
     _API_
     [[nodiscard]]
-    Text_Output_Cell
+    Text_Cell
     Text_Mode::get_symbol_at(_IN_  const uint32_t x,
                              _IN_  const uint32_t y) noexcept {
         const uint16_t buffer_entry = screen_buffer[y * SCREEN_WIDTH + x];
 
         return disassemble_buffer_entry(buffer_entry);
     }
-} // namespace hal
+} // namespace drivers::vga

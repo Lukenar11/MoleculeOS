@@ -12,7 +12,7 @@
 #include "include/drivers/textout/text_output.hpp"
 
 
-namespace drivers
+namespace drivers::textout
 {
     /**
      * @brief Fills the screen with the specified symbol.
@@ -28,7 +28,7 @@ namespace drivers
     _API_
     [[nodiscard]]
     status_t
-    Text_Output::fill_screen(_IN_ const Text_Output_Cell& filler_symbol) 
+    Text_Output::fill_screen(_IN_ const Text_Cell& filler_symbol) 
                              noexcept {
         return driver_backend.fill_screen(filler_symbol);
     }
@@ -59,7 +59,7 @@ namespace drivers
     status_t
     Text_Output::set_symbol_at(_IN_ const uint32_t x,
                                _IN_ const uint32_t y,
-                               _IN_ const Text_Output_Cell& symbol) noexcept {
+                               _IN_ const Text_Cell& symbol) noexcept {
         status_t status = status::SUCCESS;
 
         if (x >= Backend::screen_width()) [[unlikely]] {
@@ -99,7 +99,7 @@ namespace drivers
     _API_
     [[nodiscard]]
     status_t
-    Text_Output::get_symbol_at(_OUT_ Text_Output_Cell& symbol,
+    Text_Output::get_symbol_at(_OUT_ Text_Cell& symbol,
                                _IN_  const uint32_t x,
                                _IN_  const uint32_t y) noexcept {
         status_t status = status::SUCCESS;
@@ -121,4 +121,4 @@ namespace drivers
     cleanup:
         return status;
     }
-} // namespace drivers
+} // namespace drivers::textout

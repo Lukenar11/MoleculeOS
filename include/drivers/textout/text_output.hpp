@@ -11,21 +11,17 @@
 
 #pragma once
 
-
 #ifdef _ARCHITECTURE_I386_
-#   include <arch/i386/hal/vga/text_mode.hpp>
+#   include "arch/i386/drivers/vga/text_mode.hpp"
 
 
-namespace
-{
-    using Text_Output_Backend = hal::Text_Mode;
-}
+using Text_Output_Backend = drivers::vga::Text_Mode;
 #else
 #   error Architecture is not supported!
 #endif
 
 
-namespace drivers
+namespace drivers::textout
 {
     /**
      * @brief Provides a driver for screen output.
@@ -71,7 +67,7 @@ namespace drivers
         _API_
         [[nodiscard]]
         status_t
-        fill_screen(_IN_ const Text_Output_Cell& filler_symbol) noexcept;
+        fill_screen(_IN_ const Text_Cell& filler_symbol) noexcept;
 
 
         /**
@@ -99,7 +95,7 @@ namespace drivers
         status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
-                      _IN_ const Text_Output_Cell& symbol) noexcept;
+                      _IN_ const Text_Cell& symbol) noexcept;
 
 
             /**
@@ -122,7 +118,7 @@ namespace drivers
         _API_
         [[nodiscard]]
         status_t
-        get_symbol_at(_OUT_ Text_Output_Cell& symbol,
+        get_symbol_at(_OUT_ Text_Cell& symbol,
                       _IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept;
 
@@ -160,4 +156,4 @@ namespace drivers
             return Backend::screen_height();
         }
     };
-} // namespace drivers
+} // namespace drivers::textout

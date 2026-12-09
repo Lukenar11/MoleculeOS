@@ -113,7 +113,7 @@ MODULE_MAKEFILES += arch/i386/kernel/src/idt
 MODULE_MAKEFILES += arch/i386/kernel/src/sys
 MODULE_MAKEFILES += arch/i386/kernel/src
 MODULE_MAKEFILES += arch/i386/stdlib/src
-MODULE_MAKEFILES += arch/i386/hal/vga
+MODULE_MAKEFILES += arch/i386/drivers/vga
 
 ifeq ($(C_COMPILER), clang)
 

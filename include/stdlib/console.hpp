@@ -19,7 +19,7 @@
 
 namespace stdlib::console
 {
-    using Text_Color = drivers::Text_Output_Color;
+    using Text_Color = drivers::textout::Text_Color;
 
     /** 
      * @brief Gets the X coordinate of the cursor

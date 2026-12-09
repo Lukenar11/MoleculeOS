@@ -3,7 +3,7 @@
 #include <include/stdlib/types.hpp>
 
 
-namespace drivers
+namespace drivers::textout
 {
     /**
      * @brief Defines the available VGA text-mode colors.
@@ -11,7 +11,7 @@ namespace drivers
      * @details The values ​​correspond to the 4-bit VGA text mode color index 
      *          for the foreground and background colors.
      */
-    enum class Text_Output_Color : uint8_t {
+    enum class Text_Color : uint8_t {
         BLACK         = 0x00,
         BLUE          = 0x01,
         GREEN         = 0x02,
@@ -46,9 +46,9 @@ namespace drivers
      * @note `symbol` is set to 
      *       `' '` by default.
      */
-    struct Text_Output_Cell final {
-        Text_Output_Color background_color = Text_Output_Color::BLACK;
-        Text_Output_Color foreground_color = Text_Output_Color::LIGHT_GREY;
+    struct Text_Cell final {
+        Text_Color background_color = Text_Color::BLACK;
+        Text_Color foreground_color = Text_Color::LIGHT_GREY;
         char_t symbol                      = ' ';
     };
-} // namespace drivers
+} // namespace drivers::textout
