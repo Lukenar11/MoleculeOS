@@ -1,6 +1,5 @@
 /**
- * @brief Defines the interface for VGA driver properties and 
- *        character-based screen output.
+ * @brief Defines an interface for text-output driver backends.
  *
  * @copyright Copyright (c) 2026 Lukenar11 (Luke Matthes)
  * @license:  https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
@@ -20,7 +19,7 @@
 namespace drivers::textout
 {
     /**
-     * @brief Defines the interface for text output backends.
+     * @brief Defines the interface for text-output backends.
      *
      * @details Must be implemented by the architecture-specific HAL.
      */
@@ -74,14 +73,13 @@ namespace drivers::textout
 
 
         /**
-         * @brief Get the char_t and his color that was output at the 
+         * @brief Get the character and his color that was output at the 
          *        entered coordinate.
          * 
-         * @param symbol 
-         * @param x      x coordinate of the outputted symbol
-         * @param y      y coordinate of the outputted symbol
+         * @param x x coordinate of the outputted symbol
+         * @param y y coordinate of the outputted symbol
          *          
-         * @retval outputted char_t with the colors
+         * @retval outputted character with the colors
          */
         _API_
         [[nodiscard]]

@@ -21,7 +21,7 @@
 namespace drivers::vga
 {
     /**
-     * @brief Provides a VGA text-mode driver for screen output.
+     * @brief Provides a VGA text-mode HAL for screen output.
      * 
      * @details Implements character-based access to the 
      *          standard 80x25 VGA text buffer.
@@ -125,7 +125,6 @@ namespace drivers::vga
          * 
          * @param x      X coordinate for the output
          * @param y      Y coordinate for the output
-         * @param color  character color
          * @param symbol character output with the colors
          * 
          * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`

@@ -6,10 +6,7 @@
 namespace drivers::textout
 {
     /**
-     * @brief Defines the available VGA text-mode colors.
-     * 
-     * @details The values ​​correspond to the 4-bit VGA text mode color index 
-     *          for the foreground and background colors.
+     * @brief Defines the available text-colors.
      */
     enum class Text_Color : uint8_t {
         BLACK         = 0x00,
@@ -32,7 +29,7 @@ namespace drivers::textout
 
 
     /**
-     * @brief Represents a single VGA text-mode character cell.
+     * @brief Represents a single cell for character-outputs.
      * 
      * @note `background_color` is set to 
      *       `Text_Output_Color::BLACK` by default.
