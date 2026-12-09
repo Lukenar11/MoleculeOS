@@ -26,7 +26,7 @@ namespace
      *          protocol-specific configuration.
      */
     template<typename Func>
-    class Static_ATA_Interface {
+    class Static_Interface {
     public:
         /**
          * @brief Initializes the driver.
@@ -34,7 +34,7 @@ namespace
          * @note Is declared as `default`.
          */
         _API_
-        Static_ATA_Interface() noexcept = default;
+        Static_Interface() noexcept = default;
 
 
         /**
@@ -43,7 +43,7 @@ namespace
          * @note Is declared as `default`.
          */
         _API_
-        ~Static_ATA_Interface() noexcept = default;
+        ~Static_Interface() noexcept = default;
 
 
         /**
@@ -56,6 +56,7 @@ namespace
         _API_
         [[nodiscard]]
         static
+        inline
         uint32_t
         sector_size() noexcept {
             return Func::sector_size();
@@ -71,7 +72,7 @@ namespace
      *          from a specific memory address.
      */
     template <typename T>
-    class Dynamic_ATA_Interface {
+    class Dynamic_Interface {
     public:
         /**
          * @brief Initializes the driver.
@@ -79,7 +80,7 @@ namespace
          * @note Is declared as `default`.
          */
         _API_
-        Dynamic_ATA_Interface() noexcept = default;
+        Dynamic_Interface() noexcept = default;
 
 
         /**
@@ -88,7 +89,7 @@ namespace
          * @note Is declared as `default`.
          */
         _API_
-        ~Dynamic_ATA_Interface() noexcept = default;
+        ~Dynamic_Interface() noexcept = default;
 
 
         /**
@@ -139,7 +140,7 @@ namespace
 } // namespace
 
 
-namespace drivers::ata
+namespace drivers::storage
 {
     /**
      * @brief Links driver properties to operations for storage drivers.
@@ -148,10 +149,10 @@ namespace drivers::ata
      *          specific driver implementations.
      */
     template<typename Func, typename T>
-    class Interface : public Static_ATA_Interface<Func>,
-                      public Dynamic_ATA_Interface<T> {
+    class Interface : public Static_Interface<Func>,
+                      public Dynamic_Interface<T> {
     private:
-        using Static_ATA_Interface<Func>::sector_size;
+        using Static_Interface<Func>::sector_size;
 
 
     public:
@@ -172,4 +173,4 @@ namespace drivers::ata
         _API_
         ~Interface() noexcept = default;
     };
-} // namespace drivers::ata
+} // namespace drivers::storage

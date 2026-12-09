@@ -11,10 +11,10 @@
 
 #pragma once
 
-#include "drivers/ata/interface.hpp"
+#include "interface.hpp"
 
 
-namespace drivers::ata
+namespace drivers::storage
 {
     /**
      * @brief Represents an ATA-PIO driver operation.
@@ -696,4 +696,4 @@ namespace drivers::ata
             return SECTOR_SIZE;
         }
     };
-} // namespace drivers::ata
+} // namespace drivers::storage

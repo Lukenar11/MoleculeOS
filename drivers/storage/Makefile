@@ -5,7 +5,7 @@
 # 
 
 
-MODULE_NAME      := ata
+MODULE_NAME      := storage
 MODULE_DIRECTORY := drivers/$(MODULE_NAME)
 
 MODULE_SOURCE_FILES :=

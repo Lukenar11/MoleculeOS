@@ -9,7 +9,7 @@
  */
 
 
-#include "include/drivers/pio.hpp"
+#include "include/drivers/storage/pio.hpp"
 
 #include <include/stdlib/array.hpp>
 #include <include/stdlib/platform_io.hpp>
@@ -34,7 +34,7 @@ namespace kernel::sys
 } // namespace kernel::sys
 
 
-namespace drivers::ata
+namespace drivers::storage
 {
     /**
      * @brief Defines driver action states.
@@ -1402,4 +1402,4 @@ namespace drivers::ata
 
         return status;
     }
-} // namespace drivers::ata
+} // namespace drivers::storage

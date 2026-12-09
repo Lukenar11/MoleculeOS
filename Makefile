@@ -181,7 +181,7 @@ ISO_CONFIG_PATH := $(ISO_BUILD_FOLDER)/boot/grub/grub.cfg
 HDD_IMAGE			  := $(BUILD_DIRECTORY)/HardDrive.img
 HDD_IMAGE_SECTOR_SIZE := 2048
 
-MODULE_MAKEFILES += drivers/ata
+MODULE_MAKEFILES += drivers/storage
 MODULE_MAKEFILES += drivers/ps2
 MODULE_MAKEFILES += drivers/textout
 MODULE_MAKEFILES += kernel/filesys

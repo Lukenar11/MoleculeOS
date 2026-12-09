@@ -25,7 +25,7 @@ namespace tests
         if (Programmable_IO::execute_transfer_request(buffer_ptr,
                                            lba, 
                                            sectors, 
-                                           drivers::ata::Driver_Operations::READ) != status::SUCCESS)
+                                           drivers::storage::Driver_Operations::READ) != status::SUCCESS)
             stdlib::console::put_string("\nRead Success\n\n");
         else
             stdlib::console::put_string("\nRead NOT Success\n\n");
@@ -63,7 +63,7 @@ namespace tests
         if (Programmable_IO::execute_transfer_request(ptr, 
                                            lba, 
                                            sectors, 
-                                           drivers::ata::Driver_Operations::READ) != status::SUCCESS)
+                                           drivers::storage::Driver_Operations::READ) != status::SUCCESS)
             stdlib::console::put_string("\nRead Success\n\n");
         else
             stdlib::console::put_string("\nRead NOT Success\n\n");
@@ -96,7 +96,7 @@ namespace tests
             if (Programmable_IO::execute_transfer_request(buffer_ptr, 
                                                lba, 
                                                sectors, 
-                                               drivers::ata::Driver_Operations::READ) != status::SUCCESS)
+                                               drivers::storage::Driver_Operations::READ) != status::SUCCESS)
                 stdlib::console::put_string("\nRead Success\n\n");
             else
                 stdlib::console::put_string("\nRead NOT Success\n\n");
@@ -125,7 +125,7 @@ namespace tests
         Programmable_IO::execute_transfer_request(buffer_ptr, 
                                        lba, 
                                        sectors, 
-                                       drivers::ata::Driver_Operations::WRITE);
+                                       drivers::storage::Driver_Operations::WRITE);
         read_sector();
     }
 } // namespace tests
