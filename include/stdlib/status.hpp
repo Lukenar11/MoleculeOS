@@ -96,3 +96,42 @@ namespace status::flags
     constexpr status_t BACKGROUND_COLOR = 0x10'0000'00;
     constexpr status_t FOREGROUND_COLOR = 0x10'0000'00;
 } // namespace status::flags
+
+
+namespace _status
+{
+    enum class Status_Code : uint32_t {
+        SUCCESS   = 0x0000'0000,
+        EMPTY     = 0x0000'0001,
+        TIMEOUT   = 0x0000'0002,
+        CORRUPTED = 0x0000'0003,
+        FULL      = 0x0000'0004,
+        EXHAUSTED = 0x0000'0005,
+
+        GREATER_THAN = 0x1000'0000,
+        LESS_THAN    = 0x1000'0001,
+        EQUAL_TO     = 0x1000'0002,
+
+        INVALID_PARAMETER     = 0x2000'0000,
+        INVALID_POINTER       = 0x2000'0001,
+        NULL_POINTER          = 0x2000'0002,
+        UNSUPPORTED_OPERATION = 0x2000'0003,
+
+        TOO_SMALL     = 0x3000'0000,
+        TOO_LARGE     = 0x3000'0001,
+        OUT_OF_MEMORY = 0x3000'0002,
+        OUT_OF_BOUNDS = 0x3000'0003,
+        OVERFLOW      = 0x3000'0004,
+        UNDERFLOW     = 0x3000'0005,
+
+        NOT_FOUND      = 0x4000'0000,
+        ALREADY_EXISTS = 0x4000'0001,
+        NO_DEVICE      = 0x4000'0002,
+        INTERNAL_ERROR = 0x4000'0003,
+        IO_ERROR       = 0x4000'0004,
+        DEVICE_FAULT   = 0x4000'0005,
+    };
+
+
+    using status_t = Status_Code::SUCCESS;
+} // namespace _status
