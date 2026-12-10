@@ -15,25 +15,6 @@
 #include <include/stdlib/platform_io.hpp>
 
 
-namespace kernel::sys
-{
-    _C_API_
-    extern "C" 
-    void 
-    disable_interrupts();
-
-
-    _C_API_
-    extern "C"
-    void 
-    enable_interrupts();
-
-
-    void 
-    panic(const char_t* message) noexcept;
-} // namespace kernel::sys
-
-
 namespace drivers::storage
 {
     /**
@@ -756,16 +737,6 @@ namespace drivers::storage
                                           const noexcept { 
         status_t status = status::SUCCESS;
 
-        if (!buffer) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_A;
-            goto cleanup;
-        }
-
-        if (sector_count == 0) [[unlikely]] {
-            status = status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_B;
-            goto cleanup;
-        }
-
         for (uint32_t sector = 0; sector < sector_count; sector++) [[likely]] {
             delay();
 
@@ -786,7 +757,6 @@ namespace drivers::storage
                                            buffer);
             }
 
-            buffer += SECTOR_WORD_SIZE;
             delay();
         }
 
@@ -832,12 +802,6 @@ namespace drivers::storage
                                         const noexcept {
         status_t status       = status::SUCCESS;
         uint32_t absolute_lba = 0;
-
-        if (relative_lba > 
-            (stdlib::UINT32_MAX - identify_data.lba_start_address)) [[unlikely]] {
-            status = status::ATA_INVALID_LBA | status::flags::PARAM_B;
-            goto cleanup;
-        }
 
         absolute_lba = relative_lba + identify_data.lba_start_address;
 
@@ -966,78 +930,6 @@ namespace drivers::storage
 
 
     /**
-     * @brief Checks whether a memory access operation is within the
-     *        allowed LBA range.
-     *
-     * @param buffer       Pointer to a buffer for sector data.
-     * @param buffer_size  Buffer byte size.
-     * @param relative_lba LBA start address.
-     * @param to_transfer  Number of sectors to read or write.
-     *
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `buffer` is a `nullptr`.
-     * 
-     * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_B`
-     *          If `buffer_size` is too small for the requested transfer.
-     *
-     * @retval `status::ATA_INVALID_LBA | status::flags::PARAM_C`
-     *          If `relative_lba` is outside the valid partition range or 
-     *          the requested transfer range exceeds the partition length.
-     *
-     * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_D`
-     *          If `to_transfer` is `0` or exceeds the 
-     *          allowed maximum sectorcount.
-     * 
-     * @retval `status::ATA_NO_DEVICE`
-     *          If no device is configured.
-     *
-     * @retval `status::SUCCESS`
-     *          Default case.
-     */
-    [[nodiscard]] 
-    status_t
-    Programmable_IO::validate_transfer_request(_IN_ const uint16_t* const buffer,
-                                               _IN_ const uint32_t buffer_size,
-                                               _IN_ const uint32_t relative_lba,
-                                               _IN_ const uint32_t to_transfer)
-                                               const noexcept {
-        status_t status = status::SUCCESS;
-
-        if (identify_data.partition_length == 0) [[unlikely]] {
-            status = status::ATA_NO_DEVICE;
-            goto cleanup;
-        }
-
-        if (!buffer) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_A;
-            goto cleanup;
-        }
-
-        if (to_transfer == 0 ||
-            to_transfer > identify_data.partition_length ||
-            to_transfer > MAX_ALLOWED_SECTOR_COUNT) [[unlikely]] {
-            status = status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_D;
-            goto cleanup;
-        }
-
-        if (to_transfer > (buffer_size / SECTOR_SIZE)) [[unlikely]] {
-            status = status::BUFFER_TOO_SMALL | status::flags::PARAM_B;
-            goto cleanup;
-        }
-
-        if (relative_lba >= identify_data.partition_length ||
-            to_transfer > 
-            (identify_data.partition_length - relative_lba)) [[unlikely]] {
-            status = status::ATA_INVALID_LBA | status::flags::PARAM_C;
-            goto cleanup;
-        }
-
-    cleanup:
-        return status;
-    }
-
-
-    /**
      * @brief Performs chunked read/write
      *        operations over a specific sector range.
      *
@@ -1083,22 +975,30 @@ namespace drivers::storage
                                               _IN_    uint32_t relative_lba,
                                               _IN_    uint32_t sector_count)
                                               noexcept {
-        status_t status           = status::SUCCESS;
-        uint32_t chunk            = 0;
-        uint32_t chunk_byte_size  = 0;
-        uint32_t used_buffer_size = 0;
+        status_t status = status::SUCCESS;
+        uint32_t chunk  = 0;
 
-        kernel::sys::disable_interrupts();
-
-        if (sector_count == 0) [[unlikely]] {
-            sector_count = MAX_ALLOWED_SECTOR_COUNT;
+        if (sector_count == 0 || sector_count > MAX_ALLOWED_SECTOR_COUNT) 
+            [[unlikely]] {
+            status = status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_C;
+            goto cleanup;
         }
 
-        status = validate_transfer_request(buffer,
-                                           buffer_size,
-                                           relative_lba,
-                                           sector_count);
-        if (status != status::SUCCESS) [[unlikely]] {
+        if (identify_data.lba_start_address > ATA_LBA28_MAX) [[unlikely]] {
+            status = status::ATA_INVALID_LBA | status::flags::PARAM_B;
+            goto cleanup;
+        }
+
+        if (relative_lba > (ATA_LBA28_MAX - identify_data.lba_start_address)) 
+            [[unlikely]] {
+            status = status::ATA_INVALID_LBA | status::flags::PARAM_B;
+            goto cleanup;
+        }
+
+        absolute_lba = identify_data.lba_start_address + relative_lba;
+        if ((sector_count - 1u) > (ATA_LBA28_MAX - absolute_lba)) 
+            [[unlikely]] {
+            status = status::ATA_INVALID_LBA | status::flags::PARAM_B;
             goto cleanup;
         }
 
@@ -1115,46 +1015,20 @@ namespace drivers::storage
                 chunk = sector_count;
             }
 
-            chunk_byte_size = chunk * SECTOR_SIZE;
-
-            if (chunk_byte_size > 
-                (buffer_size - used_buffer_size)) [[unlikely]] {
-                status = status::BUFFER_TOO_SMALL | status::flags::PARAM_B;
-                break;
-            }
-
-            if (reinterpret_cast<uint32_t>(buffer) > 
-                (stdlib::UINT32_MAX - chunk_byte_size)) [[unlikely]] {
-                status = status::BUFFER_TOO_SMALL | status::flags::PARAM_B;
-                break;
-            }
-
             status = try_chunk_transfer(buffer, relative_lba, chunk);
-            if (status == (status::ATA_INVALID_LBA | status::flags::PARAM_B)) 
-                [[unlikely]] {
-                // The status flag `PARAM_B` is changed to `PARAM_C`, 
-                // so that the returned status code matches the 
-                // method signature.
 
-                status = status::ATA_INVALID_LBA | status::flags::PARAM_C;
-                break;
-            }
-            else if (status != status::SUCCESS) [[unlikely]] {
+            if (status != status::SUCCESS) [[unlikely]] {
                 break;
             }
 
-            used_buffer_size += chunk_byte_size;
-
-            buffer       += chunk * SECTOR_WORD_SIZE;
-            relative_lba += chunk;
-            sector_count -= chunk;
+            buffer        += chunk * SECTOR_WORD_SIZE;
+            relative_lba  += chunk;
+            sector_count  -= chunk;
         }
 
     cleanup:
         reset_driver();
         delay();
-
-        kernel::sys::enable_interrupts();
 
         return status;
     }
@@ -1172,6 +1046,8 @@ namespace drivers::storage
 
     /**
      * @brief Initializes the ATA-PIO driver.
+     * 
+     * @param capabilities Properties about the storage access driver.
      * 
      * @retval `status::ATA_NO_DEVICE`
      *          If no device is found.
@@ -1194,7 +1070,7 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     status_t 
-    Programmable_IO::init() noexcept {
+    Programmable_IO::init(_OUT_ Storage_Capabilities& capabilities) noexcept {
         status_t status = status::SUCCESS;
 
         struct Channel final { 
@@ -1213,8 +1089,6 @@ namespace drivers::storage
             static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_IO_BASE), 
             static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_DCR_BASE)
         };
-
-        kernel::sys::disable_interrupts();
 
         for (const auto& channel : channels) [[likely]] {
             status = init_channel(channel.io_port, channel.control_register);
@@ -1237,12 +1111,16 @@ namespace drivers::storage
             break;
         }
 
-        kernel::sys::enable_interrupts();
+        if (status == status::SUCCESS && !identify_data.lba_supported) 
+            [[unlikely]] {
+            status = status::FAIL;
+        } 
 
-        if (status == status::SUCCESS && 
-            !identify_data.lba_supported) [[unlikely]] {
-            kernel::sys::panic("LBA-Addressing not supported!");
-        }
+        capabilities.block_count             = identify_data.partition_length;
+        capabilities.block_byte_size         = SECTOR_SIZE;
+        capabilities.kind                    = Storage_Kind::ATA_PIO;
+        capabilities.max_blocks_per_transfer = MAX_ALLOWED_SECTOR_COUNT;
+        capabilities.start_block             = identify_data.lba_start_address;
 
         return status;
     }
@@ -1255,8 +1133,8 @@ namespace drivers::storage
      * @param operation Operation struct with buffer pointer,
      *                  start LBA and sector count.
      * 
-     * @note If `operation.sector_count` is `0`, 
-     *       the `operation.sector_count` isset to `256`.
+     * @note If `operation.block_count` is `0`, 
+     *       the `operation.block_count` isset to `256`.
      * 
      * @retval `status::NULL_POINTER`
      *          If `buffer` is a `nullptr`.
@@ -1289,7 +1167,7 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     status_t
-    Programmable_IO::load_sectors(_INOUT_ Programmable_IO_Operation& operation)
+    Programmable_IO::load_sectors(_INOUT_ Block_Device_Operation& operation)
                                   noexcept {
         driver_action = Driver_Action::READ;
 
@@ -1297,8 +1175,8 @@ namespace drivers::storage
 
         status_t status = execute_transfer_request(operation.buffer, 
                                                    operation.buffer_byte_size,
-                                                   operation.relative_lba, 
-                                                   operation.sector_count);
+                                                   operation.block_offset, 
+                                                   operation.block_count);
         // Flags are removed from the status codes so that it matches the 
         // signature of the method.
         switch (status) {
@@ -1333,8 +1211,8 @@ namespace drivers::storage
      * @param operation Operation struct with buffer pointer,
      *                  start LBA and sector count.
      * 
-     * @note If `operation.sector_count` is `0`, 
-     *       the `operation.sector_count` isset to `256`.
+     * @note If `operation.block_count` is `0`, 
+     *       the `operation.block_count` isset to `256`.
      * 
      * @retval `status::NULL_POINTER`
      *          If `buffer` is a `nullptr`.
@@ -1367,7 +1245,7 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     status_t
-    Programmable_IO::store_sectors(_INOUT_ Programmable_IO_Operation& operation) 
+    Programmable_IO::store_sectors(_INOUT_ Block_Device_Operation& operation) 
                                    noexcept {
         driver_action = Driver_Action::WRITE;
 
@@ -1375,8 +1253,8 @@ namespace drivers::storage
 
         status_t status = execute_transfer_request(operation.buffer, 
                                                    operation.buffer_byte_size,
-                                                   operation.relative_lba, 
-                                                   operation.sector_count);
+                                                   operation.block_offset, 
+                                                   operation.block_count);
         // Flags are removed from the status codes so that it matches the 
         // signature of the method.
         switch (status) {

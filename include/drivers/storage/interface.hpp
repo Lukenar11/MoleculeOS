@@ -16,17 +16,22 @@
 #include <include/stdlib/sal.hpp>
 
 
-namespace
+namespace drivers::storage
+{
+    struct Storage_Capabilities;
+} // namespace drivers::storage
+
+
+namespace drivers::storage
 {
     /**
-     * @brief Provides an interface for driver properties.
+     * @brief Links driver properties to operations for storage drivers.
      * 
-     * @details Provides driver properties that are accessible at compile time
-     *          and do not depend on a specific instance, such as the ATA
-     *          protocol-specific configuration.
+     * @details It serves as a common foundation for 
+     *          specific driver implementations.
      */
-    template<typename Func>
-    class Static_Interface {
+    template<typename Func, typename T>
+    class Interface {
     public:
         /**
          * @brief Initializes the driver.
@@ -34,7 +39,7 @@ namespace
          * @note Is declared as `default`.
          */
         _API_
-        Static_Interface() noexcept = default;
+        Interface() noexcept = default;
 
 
         /**
@@ -43,57 +48,13 @@ namespace
          * @note Is declared as `default`.
          */
         _API_
-        ~Static_Interface() noexcept = default;
-
-
-        /**
-         * @brief Gets the size of one sector.
-         * 
-         * @note Can be called without any driver initialisation.
-         * 
-         * @retval sector byte size
-         */
-        _API_
-        [[nodiscard]]
-        static
-        inline
-        uint32_t
-        sector_size() noexcept {
-            return Func::sector_size();
-        }
-    };
-
-
-    /**
-     * @brief Provides an interface for storage access.
-     * 
-     * @details Provides runtime operations required by a hard drive driver,
-     *          such as transferring data to and 
-     *          from a specific memory address.
-     */
-    template <typename T>
-    class Dynamic_Interface {
-    public:
-        /**
-         * @brief Initializes the driver.
-         * 
-         * @note Is declared as `default`.
-         */
-        _API_
-        Dynamic_Interface() noexcept = default;
-
-
-        /**
-         * @brief Uninitializes the driver.
-         * 
-         * @note Is declared as `default`.
-         */
-        _API_
-        ~Dynamic_Interface() noexcept = default;
+        ~Interface() noexcept = default;
 
 
         /**
          * @brief Initializes the driver.
+         * 
+         * @param capabilities Properties about the storage access driver.
          * 
          * @brief Initializes the ATA-PIO driver.
          */
@@ -101,7 +62,7 @@ namespace
         [[nodiscard]]
         virtual
         status_t
-        init() noexcept = 0;
+        init(_OUT_ Storage_Capabilities& capabilities) noexcept = 0;
 
 
         /**
@@ -136,41 +97,22 @@ namespace
         virtual
         status_t
         store_sectors(_INOUT_ T& operation) noexcept = 0;
-    };
-} // namespace
-
-
-namespace drivers::storage
-{
-    /**
-     * @brief Links driver properties to operations for storage drivers.
-     * 
-     * @details It serves as a common foundation for 
-     *          specific driver implementations.
-     */
-    template<typename Func, typename T>
-    class Interface : public Static_Interface<Func>,
-                      public Dynamic_Interface<T> {
-    private:
-        using Static_Interface<Func>::sector_size;
-
-
-    public:
-        /**
-         * @brief Initializes the driver.
-         * 
-         * @note Is declared as `default`.
-         */
-        _API_
-        Interface() noexcept = default;
 
 
         /**
-         * @brief Uninitializes the driver.
+         * @brief Gets the size of one sector.
          * 
-         * @note Is declared as `default`.
+         * @note Can be called without any driver initialisation.
+         * 
+         * @retval sector byte size
          */
         _API_
-        ~Interface() noexcept = default;
+        [[nodiscard]]
+        static
+        inline
+        uint32_t
+        sector_size() noexcept {
+            return Func::sector_size();
+        }
     };
 } // namespace drivers::storage

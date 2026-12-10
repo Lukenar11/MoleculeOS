@@ -29,7 +29,7 @@ namespace drivers::storage
      *          a number of sectors to be transferred.
      */
     class Programmable_IO : public Interface<Programmable_IO, 
-                                             Programmable_IO_Operation> {
+                                             Block_Device_Operation> {
     private:
         static constexpr uint32_t MAX_ALLOWED_SECTOR_COUNT = 256;
         static constexpr uint32_t CHUNK_SECTORS            = 8;
@@ -74,6 +74,9 @@ namespace drivers::storage
 
         static_assert(CHUNK_SECTORS <= MAX_ALLOWED_SECTOR_COUNT, 
                       "CHUNK_SECTORS <= MAX_ALLOWED_SECTOR_COUNT");
+
+        static_assert(CHUNK_SECTORS > 0);
+        static_assert(CHUNK_SECTORS <= 256);
 
 
         /**
@@ -436,43 +439,6 @@ namespace drivers::storage
                            _IN_    const uint32_t relative_lba,
                            _IN_    const uint32_t chunk) const noexcept;
 
-    
-        /**
-         * @brief Checks whether a memory access operation is within the
-         *        allowed LBA range.
-         *
-         * @param buffer       Pointer to a buffer for sector data.
-         * @param buffer_size  Buffer byte size.
-         * @param relative_lba LBA start address.
-         * @param to_transfer  Number of sectors to read or write.
-         *
-         * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-         *          If `buffer` is a `nullptr`.
-         * 
-         * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_B`
-         *          If `buffer_size` is too small for the requested transfer.
-         *
-         * @retval `status::ATA_INVALID_LBA | status::flags::PARAM_C`
-         *          If `relative_lba` is outside the valid partition range or 
-         *          the requested transfer range exceeds the partition length.
-         *
-         * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_D`
-         *          If `to_transfer` is `0` or exceeds the 
-         *          allowed maximum sectorcount.
-         * 
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no device is configured.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
-         */
-        [[nodiscard]] 
-        status_t 
-        validate_transfer_request(_IN_ const uint16_t* const buffer,
-                                  _IN_ const uint32_t buffer_size,
-                                  _IN_ const uint32_t relative_lba, 
-                                  _IN_ const uint32_t to_transfer) const noexcept;
-
 
         /**
          * @brief Performs chunked read/write
@@ -519,7 +485,8 @@ namespace drivers::storage
                                  _IN_    const uint32_t buffer_size,
                                  _IN_    uint32_t relative_lba,
                                  _IN_    uint32_t sector_count) noexcept;
-    
+
+
     public:
         /**
          * @brief Nulls the ATA-PIO driver.
@@ -539,6 +506,8 @@ namespace drivers::storage
 
         /**
          * @brief Initializes the ATA-PIO driver.
+         * 
+         * @param capabilities Properties about the storage access driver.
          * 
          * @retval `status::ATA_NO_DEVICE`
          *          If no device is found.
@@ -561,7 +530,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         status_t
-        init() noexcept override;
+        init(_OUT_ Storage_Capabilities& capabilities) noexcept override;
 
 
         /**
@@ -605,7 +574,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         status_t
-        load_sectors(_INOUT_ Programmable_IO_Operation& operation) 
+        load_sectors(_INOUT_ Block_Device_Operation& operation) 
                      noexcept override;
 
 
@@ -650,7 +619,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         status_t
-        store_sectors(_INOUT_ Programmable_IO_Operation& operation) 
+        store_sectors(_INOUT_ Block_Device_Operation& operation) 
                       noexcept override;
 
 
