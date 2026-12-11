@@ -61,12 +61,11 @@ namespace drivers::textout
         if (x >= Backend::screen_width() || 
             y >= Backend::screen_height()) [[unlikely]] {
             status = stdlib::Status_Code::OUT_OF_BOUNDS;
-            goto cleanup;
+        }
+        else [[likely]] {
+            status = driver_backend.set_symbol_at(x, y, symbol);
         }
 
-        status = driver_backend.set_symbol_at(x, y, symbol);
-
-    cleanup:
         return status;
     }
 
@@ -99,12 +98,11 @@ namespace drivers::textout
         if (x >= Backend::screen_width() || 
             y >= Backend::screen_height()) [[unlikely]] {
             status = stdlib::Status_Code::OUT_OF_BOUNDS;
-            goto cleanup;
+        }
+        else [[likely]] {
+            symbol = driver_backend.get_symbol_at(x, y);
         }
 
-        symbol = driver_backend.get_symbol_at(x, y);
-
-    cleanup:
         return status;
     }
 

@@ -45,16 +45,15 @@ namespace drivers::vga
             static_cast<uint16_t>(symbol.foreground_color) > FOREGROUND_MASK) 
             [[unlikely]] {
             status = stdlib::Status_Code::INVALID_PARAMETER;
-            goto cleanup;
+        }
+        else [[likely]] {
+            buffer_entry = (static_cast<uint16_t>(symbol.background_color) << 
+                            BACKGROUND_SHIFT) |
+                           (static_cast<uint16_t>(symbol.foreground_color) << 
+                            FOREGROUND_SHIFT) | 
+                            static_cast<uint8_t>(symbol.symbol);
         }
 
-        buffer_entry = (static_cast<uint16_t>(symbol.background_color) << 
-                        BACKGROUND_SHIFT) |
-                       (static_cast<uint16_t>(symbol.foreground_color) << 
-                        FOREGROUND_SHIFT) | 
-                        static_cast<uint8_t>(symbol.symbol);
- 
-    cleanup:
         return status;
     }
 

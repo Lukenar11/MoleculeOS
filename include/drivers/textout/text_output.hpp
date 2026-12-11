@@ -58,10 +58,10 @@ namespace drivers::textout
          *
          * @param symbol Symbol used to fill the screen.
          * 
-         * @retval `status::INVALID_PARAMETER`
+         * @retval `INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
-         * @retval `status::SUCCESS`
+         * @retval `SUCCESS`
          *          default case
          */
         _API_
@@ -77,13 +77,13 @@ namespace drivers::textout
          * @param y      Y-coordinate for the output
          * @param symbol character output with the colors
          * 
-         * @retval `status::OUT_OF_BOUNCE`
+         * @retval `OUT_OF_BOUNCE`
          *          If the X or Y - coordinate value is out of range.
          * 
-         * @retval `status::INVALID_PARAMETER`
+         * @retval `INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
-         * @retval `status::SUCCESS`
+         * @retval `SUCCESS`
          *          default Case
          */
         _API_
