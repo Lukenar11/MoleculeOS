@@ -1,3 +1,15 @@
+/**
+ * @brief Defines a text-representation & the available text-colors for 
+ *        the text-output driver.
+ *
+ * @copyright Copyright (c) 2026 Lukenar11 (Luke Matthes)
+ * @license:  https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
+ * @author    Lukenar11 (Luke Matthes)
+ *
+ * @note
+ */
+
+
 #pragma once
 
 #include <include/stdlib/types.hpp>
@@ -43,6 +55,6 @@ namespace drivers::textout
     struct Text_Cell final {
         Text_Color background_color = Text_Color::BLACK;
         Text_Color foreground_color = Text_Color::LIGHT_GREY;
-        char_t symbol                      = ' ';
+        char_t symbol               = ' ';
     };
 } // namespace drivers::textout
