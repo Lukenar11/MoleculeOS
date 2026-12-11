@@ -55,7 +55,7 @@ namespace stdlib
 
     constexpr uint8_t UINT8_MIN   = 0x00;
     constexpr uint16_t UINT16_MIN = 0x0000;
-    constexpr uint32_t UINT32_MAX = 0x0000'0000;
+    constexpr uint32_t UINT32_MIN = 0x0000'0000;
 
     constexpr int8_t INT8_MAX   = 0x7F;
     constexpr int16_t INT16_MAX = 0x7FFF;
