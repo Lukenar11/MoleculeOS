@@ -111,9 +111,11 @@ namespace drivers::vga
         const stdlib::status_t status = assemble_buffer_entry(buffer_entry, 
                                                               symbol);
 
-        for (size_t entry = 0; entry < screen_buffer_size; entry++) 
-             [[likely]] {
-            screen_buffer[entry] = buffer_entry;
+        if (status == stdlib::Status_Code::SUCCESS) [[likely]] {
+            for (size_t entry = 0; entry < screen_buffer_size; entry++) 
+                 [[likely]] {
+                screen_buffer[entry] = buffer_entry;
+            }
         }
 
     cleanup:
@@ -144,7 +146,9 @@ namespace drivers::vga
         const stdlib::status_t status = assemble_buffer_entry(buffer_entry, 
                                                               symbol);
 
-        screen_buffer[y * SCREEN_WIDTH + x] = buffer_entry;
+        if (status == stdlib::Status_Code::SUCCESS) [[likely]] {
+            screen_buffer[y * SCREEN_WIDTH + x] = buffer_entry;
+        }
 
     cleanup:
         return status;
