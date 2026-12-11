@@ -31,7 +31,7 @@ namespace drivers::textout
 
 
         /**
-         * @brief Uninitializes the driver
+         * @brief Destroys the driver instance
          * 
          * @note It's declared as default.
          */

@@ -29,6 +29,9 @@ namespace drivers::vga
         static constexpr uint32_t SCREEN_WIDTH  = 80;
         static constexpr uint32_t SCREEN_HEIGHT = 25;
 
+        static constexpr size_t SCREEN_BUFFER_SIZE = SCREEN_HEIGHT * 
+                                                     SCREEN_WIDTH;
+
         static constexpr uint32_t BACKGROUND_SHIFT = 12;
         static constexpr uint32_t FOREGROUND_SHIFT = 8;
 
@@ -37,7 +40,6 @@ namespace drivers::vga
         static constexpr uint16_t SYMBOL_MASK     = 0x00FF;
 
         volatile uint16_t* const screen_buffer;
-        const uint32_t screen_buffer_size;
 
 
         /**
@@ -83,7 +85,7 @@ namespace drivers::vga
 
 
         /**
-         * @brief Uninitializes the VGA-textmode driver
+         * @brief Destroys the VGA-textmode driver.
          * 
          * @note It's declared as default.
          */
@@ -136,7 +138,7 @@ namespace drivers::vga
          * @param x X-coordinate of the outputted symbol
          * @param y Y-coordinate of the outputted symbol
          *          
-         * @retval outputted character with the colors
+         * @return Outputted character with its colors.
          */
         _API_
         [[nodiscard]]

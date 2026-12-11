@@ -39,19 +39,26 @@ namespace drivers::vga
                                      _IN_  const Text_Cell& symbol) noexcept {
         stdlib::status_t status = stdlib::Status_Code::SUCCESS;
 
+        const uint16_t background_color = static_cast<uint16_t>(
+            symbol.background_color
+        );
+        const uint16_t foreground_color = static_cast<uint16_t>(
+            symbol.foreground_color
+        );
+
         buffer_entry = 0;
 
-        if (static_cast<uint16_t>(symbol.background_color) > BACKGROUND_MASK ||
-            static_cast<uint16_t>(symbol.foreground_color) > FOREGROUND_MASK) 
+        if (background_color > BACKGROUND_MASK ||
+            foreground_color > FOREGROUND_MASK) 
             [[unlikely]] {
             status = stdlib::Status_Code::INVALID_PARAMETER;
         }
         else [[likely]] {
-            buffer_entry = (static_cast<uint16_t>(symbol.background_color) << 
-                            BACKGROUND_SHIFT) |
-                           (static_cast<uint16_t>(symbol.foreground_color) << 
-                            FOREGROUND_SHIFT) | 
-                            static_cast<uint8_t>(symbol.symbol);
+            buffer_entry = static_cast<uint16_t>(
+                (background_color << BACKGROUND_SHIFT) |
+                (foreground_color << FOREGROUND_SHIFT) | 
+                 static_cast<uint8_t>(symbol.symbol)
+            );
         }
 
         return status;
@@ -87,8 +94,7 @@ namespace drivers::vga
      */
     _API_
     Text_Mode::Text_Mode() noexcept :
-        screen_buffer(reinterpret_cast<volatile uint16_t*>(0xB8000)),
-        screen_buffer_size(SCREEN_HEIGHT * SCREEN_WIDTH) {
+        screen_buffer(reinterpret_cast<volatile uint16_t*>(0xB8000)) {
     }
 
 
@@ -112,13 +118,12 @@ namespace drivers::vga
                                                               symbol);
 
         if (status == stdlib::Status_Code::SUCCESS) [[likely]] {
-            for (size_t entry = 0; entry < screen_buffer_size; entry++) 
+            for (size_t entry = 0; entry < SCREEN_BUFFER_SIZE; entry++) 
                  [[likely]] {
                 screen_buffer[entry] = buffer_entry;
             }
         }
 
-    cleanup:
         return status;
     }
 
@@ -150,7 +155,6 @@ namespace drivers::vga
             screen_buffer[y * SCREEN_WIDTH + x] = buffer_entry;
         }
 
-    cleanup:
         return status;
     }
 
@@ -162,7 +166,7 @@ namespace drivers::vga
      * @param x X-coordinate of the outputted symbol
      * @param y Y-coordinate of the outputted symbol
      *          
-     * @retval outputted character with the colors
+     * @return Outputted character with its colors.
      */
     _API_
     [[nodiscard]]
@@ -184,7 +188,6 @@ namespace drivers::vga
      */
     _API_
     [[nodiscard]]
-    static
     uint32_t
     Text_Mode::screen_width() noexcept {
         return SCREEN_WIDTH;
@@ -200,7 +203,6 @@ namespace drivers::vga
      */
     _API_
     [[nodiscard]]
-    static
     uint32_t
     Text_Mode::screen_height() noexcept {
         return SCREEN_HEIGHT;
