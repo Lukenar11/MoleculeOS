@@ -31,7 +31,7 @@ namespace drivers::textout
 
 
         /**
-         * @brief Destroys the driver instance
+         * @brief Destroys the driver instance.
          * 
          * @note It's declared as default.
          */
@@ -113,6 +113,38 @@ namespace drivers::textout
         uint32_t
         screen_height() noexcept {
             return Func::screen_height();
+        }
+
+
+        /**
+         * @brief Gets the hardware-supported background color mask.
+         *
+         * @note Can be called without any driver initialization.
+         *
+         * @return hardware-supported background color mas
+         */
+        _API_
+        [[nodiscard]]
+        static
+        uint32_t
+        max_supported_background_color() noexcept {
+            return Func::max_supported_background_color();
+        }
+
+
+        /**
+         * @brief Gets the hardware-supported foreground color mask.
+         *
+         * @note Can be called without any driver initialization.
+         *
+         * @return hardware-supported foreground color mas
+         */
+        _API_
+        [[nodiscard]]
+        static
+        uint32_t
+        max_supported_foreground_color() noexcept {
+            return Func::max_supported_foreground_color();
         }
     };
 } // namespace drivers::textout

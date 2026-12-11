@@ -36,6 +36,27 @@ namespace drivers::textout
         Backend driver_backend;
 
 
+        /**
+         * @brief Sanitizes a text cell by replacing unsupported color values.
+         *
+         * @param symbol_was_sanitized indicator whether 
+         *                             any color value was replaced
+         * @param symbol               Text cell to sanitize.
+         *
+         * @return sanitized text cell
+         */
+        [[nodiscard]]
+        Text_Cell 
+        sanitize_symbol(_OUT_ bool& symbol_was_sanitized, 
+                        _IN_  const Text_Cell symbol) noexcept;
+
+
+        [[nodiscard]]
+        bool
+        is_io_error(_IN_ const stdlib::Status status, 
+                    _IN_ const bool symbol_was_sanitized) noexcept;
+
+    
     public:
         /**
          * @brief Initializes the driver.
@@ -61,13 +82,16 @@ namespace drivers::textout
          * @retval `INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
+         * @retval `IO_ERROR`
+         *          If the symbol could not be displayed.
+         * 
          * @retval `SUCCESS`
-         *          default case
+         *          default case.
          */
         _API_
         [[nodiscard]]
         stdlib::status_t
-        fill_screen(_IN_ const Text_Cell& symbol) noexcept;
+        fill_screen(_IN_ Text_Cell symbol) noexcept;
 
 
         /**
@@ -83,6 +107,9 @@ namespace drivers::textout
          * @retval `INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
+         * @retval `IO_ERROR`
+         *          If the symbol could not be displayed.
+         * 
          * @retval `SUCCESS`
          *          default Case
          */
@@ -91,7 +118,7 @@ namespace drivers::textout
         stdlib::status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
-                      _IN_ const Text_Cell& symbol) noexcept;
+                      _IN_ Text_Cell symbol) noexcept;
 
 
         /**

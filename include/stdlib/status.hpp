@@ -100,7 +100,7 @@ namespace status::flags
 
 namespace stdlib
 {
-    enum class Status_Code : uint32_t {
+    enum class Status : uint32_t {
         SUCCESS   = 0x0000'0000,
         EMPTY     = 0x0000'0001,
         TIMEOUT   = 0x0000'0002,
@@ -133,5 +133,5 @@ namespace stdlib
     };
 
 
-    using status_t = Status_Code;
+    using status_t = Status;
 } // namespace stdlib
