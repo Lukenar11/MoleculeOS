@@ -56,64 +56,58 @@ namespace drivers::textout
         /**
          * @brief Fills the screen with the specified symbol.
          *
-         * @param filler_symbol Symbol used to fill the screen.
+         * @param symbol Symbol used to fill the screen.
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+         * @retval `status::INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
          * @retval `status::SUCCESS`
-         *          Default case.
+         *          default case
          */
         _API_
         [[nodiscard]]
-        status_t
-        fill_screen(_IN_ const Text_Cell& filler_symbol) noexcept;
+        stdlib::status_t
+        fill_screen(_IN_ const Text_Cell& symbol) noexcept;
 
 
         /**
          * @brief Outputs a character with a special fore and background color.
          * 
-         * @param x      X coordinate for the output
-         * @param y      Y coordinate for the output
-         * @param color  character color
+         * @param x      X-coordinate for the output
+         * @param y      Y-coordinate for the output
          * @param symbol character output with the colors
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
-         *          If `x` is greater then or equal to the screen width.
+         * @retval `status::OUT_OF_BOUNCE`
+         *          If the X or Y - coordinate value is out of range.
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-         *          If `y` is greater then or equal to the screen height.
-         * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+         * @retval `status::INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
          * @retval `status::SUCCESS`
-         *          Default Case.
+         *          default Case
          */
         _API_
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
                       _IN_ const Text_Cell& symbol) noexcept;
 
 
-            /**
+        /**
          * @brief Get the character and his color that was output at the 
          *        entered coordinate.
          * 
-         * @param symbol outputted character with the color
-         * @param x      x coordinate of the outputted symbol
-         * @param y      y coordinate of the outputted symbol
+         * @param x X-coordinate of the outputted symbol
+         * @param y Y-coordinate of the outputted symbol
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-         *          If `x` is greater or equal to the screen width.
+         * @retval `OUT_OF_BOUNCE`
+         *          If the X or Y - coordinate value is out of range.
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
-         *          If `y` is greater or equal to the screen height.
-         * 
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * @retval `SUCCESS`
+         *          default case
+         *          
+         * @retval outputted character with the colors
          */
         _API_
         [[nodiscard]]
@@ -133,11 +127,8 @@ namespace drivers::textout
         _API_
         [[nodiscard]]
         static
-        inline
         uint32_t
-        screen_width() noexcept {
-            return Backend::screen_width();
-        }
+        screen_width() noexcept;
 
 
         /**
@@ -150,10 +141,7 @@ namespace drivers::textout
         _API_
         [[nodiscard]]
         static
-        inline
         uint32_t
-        screen_height() noexcept {
-            return Backend::screen_height();
-        }
+        screen_height() noexcept;
     };
 } // namespace drivers::textout

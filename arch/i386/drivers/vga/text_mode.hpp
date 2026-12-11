@@ -1,12 +1,12 @@
 /**
- * @brief Defines an Hardware Abstraction Layer (HAL) 
- *        for the text output driver.
+ * @brief Defines an simple VGA colored text-output driver 
+ *        (16 color 25x80 console).
  *
  * @copyright Copyright (c) 2026 Lukenar11 (Luke Matthes)
  * @license:  https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
  * @author    Lukenar11 (Luke Matthes)
  *
- * @note The HAL supports VGA text-mode outputs (16 color 25x80 console).
+ * @note The driver is used as hardware-backend for the text-output driver.
  */
 
 
@@ -20,17 +20,6 @@
 
 namespace drivers::vga
 {
-    /**
-     * @brief Provides a VGA text-mode HAL for screen output.
-     * 
-     * @details Implements character-based access to the 
-     *          standard 80x25 VGA text buffer.
-     * 
-     * @details Supports writing individual characters, filling the screen, 
-     *          reading cells from the screen content, and 
-     *          converting between an abstract character representation and the
-     *          low-level 16-bit VGA text mode format.
-     */
     class Text_Mode : public drivers::textout::Interface<drivers::textout::Text_Cell, 
                                                          Text_Mode> {
     private:
@@ -59,14 +48,14 @@ namespace drivers::vga
          * @param symbol       Text-mode character representation with
          *                     foreground color, background color and symbol.
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
+         * @retval `INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * @retval `SUCCESS`
+         *          default case.
          */
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
                               _IN_  const Text_Cell& symbol) noexcept;
 
@@ -77,8 +66,8 @@ namespace drivers::vga
          *
          * @param symbol VGA buffer entry.
          *
-         * @return Text-mode character representation with foreground color,
-         *         background color and symbol.
+         * @return Text-mode character representation with 
+         *         foreground color, background color and symbol.
          */
         [[nodiscard]]
         Text_Cell
@@ -105,37 +94,36 @@ namespace drivers::vga
         /**
          * @brief Fills the screen with the specified symbol.
          *
-         * @param filler_symbol Symbol used to fill the screen.
+         * @param symbol Symbol used to fill the screen.
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+         * @retval `INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * @retval `SUCCESS`
+         *          default case.
          */
         _API_
         [[nodiscard]]
-        status_t
-        fill_screen(_IN_ const Text_Cell& filler_symbol)
-                    noexcept override;
+        stdlib::status_t
+        fill_screen(_IN_ const Text_Cell& symbol) noexcept override;
 
 
         /**
          * @brief Outputs a character with a special fore and background color.
          * 
-         * @param x      X coordinate for the output
-         * @param y      Y coordinate for the output
+         * @param x      X-coordinate for the output
+         * @param y      Y-coordinate for the output
          * @param symbol character output with the colors
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+         * @retval `INVALID_PARAMETER`
          *          If the foreground or background color value is out of range.
          * 
-         * @retval `status::SUCCESS`
+         * @retval `SUCCESS`
          *          Default Case.
          */
         _API_
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
                       _IN_ const Text_Cell& symbol) noexcept override;
@@ -145,8 +133,8 @@ namespace drivers::vga
          * @brief Get the character and his color that was output at the 
          *        entered coordinate.
          * 
-         * @param x x coordinate of the outputted symbol
-         * @param y y coordinate of the outputted symbol
+         * @param x X-coordinate of the outputted symbol
+         * @param y Y-coordinate of the outputted symbol
          *          
          * @retval outputted character with the colors
          */
@@ -167,12 +155,8 @@ namespace drivers::vga
         _API_
         [[nodiscard]]
         static
-        inline
         uint32_t
-        screen_width() noexcept {
-            return SCREEN_WIDTH;
-        }
-
+        screen_width() noexcept;
 
         /**
          * @brief Gets the screen height.
@@ -184,10 +168,7 @@ namespace drivers::vga
         _API_
         [[nodiscard]]
         static
-        inline
         uint32_t
-        screen_height() noexcept {
-            return SCREEN_HEIGHT;
-        }
+        screen_height() noexcept;
     };
 } // namespace drivers::vga

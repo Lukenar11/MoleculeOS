@@ -17,58 +17,50 @@ namespace drivers::textout
     /**
      * @brief Fills the screen with the specified symbol.
      *
-     * @param filler_symbol Symbol used to fill the screen.
+     * @param symbol Symbol used to fill the screen.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     * @retval `INVALID_PARAMETER`
      *          If the foreground or background color value is out of range.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case.
      */
     _API_
     [[nodiscard]]
-    status_t
-    Text_Output::fill_screen(_IN_ const Text_Cell& filler_symbol) 
+    stdlib::status_t
+    Text_Output::fill_screen(_IN_ const Text_Cell& symbol) 
                              noexcept {
-        return driver_backend.fill_screen(filler_symbol);
+        return driver_backend.fill_screen(symbol);
     }
 
 
     /**
      * @brief Outputs a character with a special fore and background color.
      * 
-     * @param x      X coordinate for the output
-     * @param y      Y coordinate for the output
-     * @param color  character color
+     * @param x      X-coordinate for the output
+     * @param y      Y-coordinate for the output
      * @param symbol character output with the colors
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
-     *          If `x` is greater then or equal to the screen width.
+     * @retval `OUT_OF_BOUNCE`
+     *          If the X or Y - coordinate value is out of range.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If `y` is greater then or equal to the screen height.
-     * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     * @retval `INVALID_PARAMETER`
      *          If the foreground or background color value is out of range.
      * 
-     * @retval `status::SUCCESS`
-     *          Default Case.
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]
-    status_t
+    stdlib::status_t
     Text_Output::set_symbol_at(_IN_ const uint32_t x,
                                _IN_ const uint32_t y,
                                _IN_ const Text_Cell& symbol) noexcept {
-        status_t status = status::SUCCESS;
+        stdlib::status_t status = stdlib::Status_Code::SUCCESS;
 
-        if (x >= Backend::screen_width()) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_B;
-            goto cleanup;
-        }
-
-        if (y >= Backend::screen_height()) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_C;
+        if (x >= Backend::screen_width() || 
+            y >= Backend::screen_height()) [[unlikely]] {
+            status = stdlib::Status_Code::OUT_OF_BOUNDS;
             goto cleanup;
         }
 
@@ -83,36 +75,30 @@ namespace drivers::textout
      * @brief Get the character and his color that was output at the 
      *        entered coordinate.
      * 
-     * @param symbol outputted character with the color
-     * @param x      x coordinate of the outputted symbol
-     * @param y      y coordinate of the outputted symbol
+     * @param x X-coordinate of the outputted symbol
+     * @param y Y-coordinate of the outputted symbol
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If `x` is greater or equal to the screen width.
+     * @retval `OUT_OF_BOUNCE`
+     *          If the X or Y - coordinate value is out of range.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
-     *          If `y` is greater or equal to the screen height.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
+     *          
+     * @retval outputted character with the colors
      */
     _API_
     [[nodiscard]]
-    status_t
+    stdlib::status_t
     Text_Output::get_symbol_at(_OUT_ Text_Cell& symbol,
                                _IN_  const uint32_t x,
                                _IN_  const uint32_t y) noexcept {
-        status_t status = status::SUCCESS;
+        stdlib::status_t status = stdlib::Status_Code::SUCCESS;
 
         symbol = {};
 
-        if (x >= Backend::screen_width()) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_B;
-            goto cleanup;
-        }
-
-        if (y >= Backend::screen_height()) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_C;
+        if (x >= Backend::screen_width() || 
+            y >= Backend::screen_height()) [[unlikely]] {
+            status = stdlib::Status_Code::OUT_OF_BOUNDS;
             goto cleanup;
         }
 
@@ -120,5 +106,37 @@ namespace drivers::textout
 
     cleanup:
         return status;
+    }
+
+
+    /**
+     * @brief Gets the screen width.
+     * 
+     * @note Can be called without any driver initialisation.
+     * 
+     * @return width of the screen
+     */
+    _API_
+    [[nodiscard]]
+    static
+    uint32_t
+    Text_Output::screen_width() noexcept {
+        return Backend::screen_width();
+    }
+
+
+    /**
+     * @brief Gets the screen height.
+     * 
+     * @note Can be called without any driver initialisation.
+     * 
+     * @return height of the screen
+     */
+    _API_
+    [[nodiscard]]
+    static
+    uint32_t
+    Text_Output::screen_height() noexcept {
+        return Backend::screen_height();
     }
 } // namespace drivers::textout

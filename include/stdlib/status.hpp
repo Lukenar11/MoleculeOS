@@ -98,7 +98,7 @@ namespace status::flags
 } // namespace status::flags
 
 
-namespace _status
+namespace stdlib
 {
     enum class Status_Code : uint32_t {
         SUCCESS   = 0x0000'0000,
@@ -133,5 +133,5 @@ namespace _status
     };
 
 
-    using status_t = Status_Code::SUCCESS;
-} // namespace _status
+    using status_t = Status_Code;
+} // namespace stdlib

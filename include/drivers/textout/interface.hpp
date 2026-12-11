@@ -11,18 +11,13 @@
 
 #pragma once
 
-#include <include/stdlib/types.hpp>
 #include <include/stdlib/sal.hpp>
 #include <include/stdlib/status.hpp>
+#include <include/stdlib/types.hpp>
 
 
 namespace drivers::textout
 {
-    /**
-     * @brief Defines the interface for text-output backends.
-     *
-     * @details Must be implemented by the architecture-specific HAL.
-     */
     template<typename T, typename Func>
     class Interface {
     public:
@@ -47,26 +42,26 @@ namespace drivers::textout
         /**
          * @brief Fills the screen with the specified symbol.
          *
-         * @param filler_symbol Symbol used to fill the screen.
+         * @param symbol Symbol used to fill the screen.
          */
         _API_ 
         [[nodiscard]]
         virtual
-        status_t 
-        fill_screen(_IN_ const T& filler_symbol) noexcept = 0;
+        stdlib::status_t 
+        fill_screen(_IN_ const T& symbol) noexcept = 0;
 
 
         /**
          * @brief Outputs a character with a special fore and background color.
          * 
-         * @param x      X coordinate for the output
-         * @param y      Y coordinate for the output
+         * @param x      X-coordinate for the output
+         * @param y      Y-coordinate for the output
          * @param symbol character output with the colors
          */
         _API_ 
         [[nodiscard]]
         virtual
-        status_t 
+        stdlib::status_t 
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
                       _IN_ const T& symbol) noexcept = 0;
@@ -76,8 +71,8 @@ namespace drivers::textout
          * @brief Get the character and his color that was output at the 
          *        entered coordinate.
          * 
-         * @param x x coordinate of the outputted symbol
-         * @param y y coordinate of the outputted symbol
+         * @param x X-coordinate of the outputted symbol
+         * @param y Y-coordinate of the outputted symbol
          *          
          * @retval outputted character with the colors
          */
@@ -99,7 +94,6 @@ namespace drivers::textout
         _API_
         [[nodiscard]]
         static
-        inline
         uint32_t
         screen_width() noexcept {
             return Func::screen_width();
@@ -116,7 +110,6 @@ namespace drivers::textout
         _API_
         [[nodiscard]]
         static
-        inline
         uint32_t
         screen_height() noexcept {
             return Func::screen_height();

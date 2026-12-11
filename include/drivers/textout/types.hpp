@@ -32,13 +32,10 @@ namespace drivers::textout
      * @brief Represents a single cell for character-outputs.
      * 
      * @note `background_color` is set to 
-     *       `Text_Output_Color::BLACK` by default.
+     *       `Text_Color::BLACK` by default.
      * 
      * @note `foreground_color` is set to 
-     *       `Text_Output_Color::LIGHT_GREY` by default.
-     * 
-     * @note `blink_mode` is set to 
-     *       `false` by default.
+     *       `Text_Color::LIGHT_GREY` by default.
      * 
      * @note `symbol` is set to 
      *       `' '` by default.

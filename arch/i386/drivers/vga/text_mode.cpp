@@ -1,12 +1,12 @@
 /**
- * @brief Implements an Hardware Abstraction Layer (HAL) 
- *        for the text output driver.
+ * @brief Implements an simple VGA colored text-output driver 
+ *        (16 color 25x80 console).
  *
  * @copyright Copyright (c) 2026 Lukenar11 (Luke Matthes)
  * @license:  https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
  * @author    Lukenar11 (Luke Matthes)
  *
- * @note The HAL supports VGA text-mode outputs (16 color 25x80 console).
+ * @note The driver is used as hardware-backend for the text-output driver.
  */
 
 
@@ -15,7 +15,7 @@
 
 namespace drivers::vga
 {
-    using Text_Cell = drivers::textout::Text_Cell;
+    using Text_Cell  = drivers::textout::Text_Cell;
     using Text_Color = drivers::textout::Text_Color;
 
 
@@ -27,29 +27,24 @@ namespace drivers::vga
      * @param symbol       Text-mode character representation with
      *                     foreground color, background color and symbol.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
+     * @retval `INVALID_PARAMETER`
      *          If the foreground or background color value is out of range.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
-    status_t
+    stdlib::status_t
     Text_Mode::assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
-                                    _IN_  const Text_Cell& symbol) noexcept {
-        status_t status = status::SUCCESS;
+                                     _IN_  const Text_Cell& symbol) noexcept {
+        stdlib::status_t status = stdlib::Status_Code::SUCCESS;
 
         buffer_entry = 0;
 
-        if (static_cast<uint16_t>(symbol.background_color) > BACKGROUND_MASK) 
+        if (static_cast<uint16_t>(symbol.background_color) > BACKGROUND_MASK ||
+            static_cast<uint16_t>(symbol.foreground_color) > FOREGROUND_MASK) 
             [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_B;
-            goto cleanup;
-        }
-
-        if (static_cast<uint16_t>(symbol.foreground_color) > FOREGROUND_MASK) 
-            [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_B;
+            status = stdlib::Status_Code::INVALID_PARAMETER;
             goto cleanup;
         }
 
@@ -70,8 +65,8 @@ namespace drivers::vga
      *
      * @param symbol VGA buffer entry.
      *
-     * @return Text-mode character representation with foreground color,
-     *         background color and symbol.
+     * @return Text-mode character representation with 
+     *         foreground color, background color and symbol.
      */
     [[nodiscard]]
     Text_Cell
@@ -101,35 +96,25 @@ namespace drivers::vga
     /**
      * @brief Fills the screen with the specified symbol.
      *
-     * @param filler_symbol Symbol used to fill the screen.
+     * @param symbol Symbol used to fill the screen.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+     * @retval `INVALID_PARAMETER`
      *          If the foreground or background color value is out of range.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
     [[nodiscard]]
-    status_t 
-    Text_Mode::fill_screen(_IN_ const Text_Cell& filler_symbol) noexcept {
-        uint16_t buffer_entry = 0;
-        status_t status       = assemble_buffer_entry(buffer_entry, 
-                                                      filler_symbol);
+    stdlib::status_t 
+    Text_Mode::fill_screen(_IN_ const Text_Cell& symbol) noexcept {
+        uint16_t buffer_entry         = 0;
+        const stdlib::status_t status = assemble_buffer_entry(buffer_entry, 
+                                                              symbol);
 
-        if (status == (status::INVALID_PARAMETER | 
-                       status::flags::PARAM_B)) [[unlikely]] {
-            // The `PARAM_B` flag is changed to `PARAM_A`, 
-            // so that the returned status code matches the method signature.
-            
-            status = status::INVALID_PARAMETER | status::flags::PARAM_A;
-            goto cleanup;
-        }
-
-        for (uint32_t entry_number = 0; 
-             entry_number < screen_buffer_size; 
-             entry_number++) [[likely]] {
-            screen_buffer[entry_number] = buffer_entry;
+        for (size_t entry = 0; entry < screen_buffer_size; entry++) 
+             [[likely]] {
+            screen_buffer[entry] = buffer_entry;
         }
 
     cleanup:
@@ -140,34 +125,25 @@ namespace drivers::vga
     /**
      * @brief Outputs a character with a special fore and background color.
      * 
-     * @param x      X coordinate for the output
-     * @param y      Y coordinate for the output
+     * @param x      X-coordinate for the output
+     * @param y      Y-coordinate for the output
      * @param symbol character output with the colors
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
+     * @retval `INVALID_PARAMETER`
      *          If the foreground or background color value is out of range.
      * 
-     * @retval `status::SUCCESS`
-     *          Default Case.
+     * @retval `SUCCESS`
+     *          default Case
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    stdlib::status_t 
     Text_Mode::set_symbol_at(_IN_ const uint32_t x,
                              _IN_ const uint32_t y,
                              _IN_ const Text_Cell& symbol) noexcept {
-        status_t status       = status::SUCCESS;
-        uint16_t buffer_entry = 0;
-
-        status = assemble_buffer_entry(buffer_entry, symbol);
-        if (status == (status::INVALID_PARAMETER | 
-                       status::flags::PARAM_B)) [[unlikely]] {
-            // The `PARAM_B` flag is changed to `PARAM_C`, 
-            // so that the returned status code matches the method signature.
-
-            status = status::INVALID_PARAMETER | status::flags::PARAM_C;
-            goto cleanup;
-        }
+        uint16_t buffer_entry         = 0;
+        const stdlib::status_t status = assemble_buffer_entry(buffer_entry, 
+                                                              symbol);
 
         screen_buffer[y * SCREEN_WIDTH + x] = buffer_entry;
 
@@ -180,8 +156,8 @@ namespace drivers::vga
      * @brief Get the character and his color that was output at the 
      *        entered coordinate.
      * 
-     * @param x x coordinate of the outputted symbol
-     * @param y y coordinate of the outputted symbol
+     * @param x X-coordinate of the outputted symbol
+     * @param y Y-coordinate of the outputted symbol
      *          
      * @retval outputted character with the colors
      */
@@ -193,5 +169,37 @@ namespace drivers::vga
         const uint16_t buffer_entry = screen_buffer[y * SCREEN_WIDTH + x];
 
         return disassemble_buffer_entry(buffer_entry);
+    }
+
+
+    /**
+     * @brief Gets the screen width.
+     * 
+     * @note Can be called without any driver initialisation.
+     * 
+     * @return width of the screen
+     */
+    _API_
+    [[nodiscard]]
+    static
+    uint32_t
+    Text_Mode::screen_width() noexcept {
+        return SCREEN_WIDTH;
+    }
+
+
+    /**
+     * @brief Gets the screen height.
+     * 
+     * @note Can be called without any driver initialisation.
+     * 
+     * @return height of the screen
+     */
+    _API_
+    [[nodiscard]]
+    static
+    uint32_t
+    Text_Mode::screen_height() noexcept {
+        return SCREEN_HEIGHT;
     }
 } // namespace drivers::vga
