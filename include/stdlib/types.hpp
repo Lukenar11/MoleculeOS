@@ -5,7 +5,7 @@
  * @license:  https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
  * @author    Lukenar11 (Luke Matthes)
  *
- * @note
+ * @note Don't use standard data types, always use the types from this library.
  */
 
 
@@ -20,8 +20,8 @@ using uint8_t  = unsigned char;
 using uint16_t = unsigned short;
 using uint32_t = unsigned int;
 
-using char_t = char;
-using any_t  = void;
+using char_t   = char;
+using anyptr_t = void;
 
 #ifdef _ARCHITECTURE_I386_
 using diff_t = int32_t;
@@ -44,22 +44,38 @@ static_assert(sizeof(uint32_t) == 4, "'uint32_t' is not 4 Bytes long!");
 #ifdef _ARCHITECTURE_I386_
 static_assert(sizeof(diff_t) == 4, "'diff_t' is not 2 Bytes long!");
 static_assert(sizeof(size_t) == 4, "'size_t' is not 4 Bytes long!");
-#else
-#   error Architecture is not supported!
 #endif
 
 
 namespace stdlib
 {
-    constexpr uint8_t UINT8_MAX   = 0xFF;
-    constexpr uint16_t UINT16_MAX = 0xFF'FF;
-    constexpr uint32_t UINT32_MAX = 0xFF'FF'FFFF;
-
     constexpr int8_t INT8_MIN   = 0x80;
-    constexpr int16_t INT16_MIN = 0x80'00;
-    constexpr int32_t INT32_MIN = 0x80'00'0000;
+    constexpr int16_t INT16_MIN = 0x8000;
+    constexpr int32_t INT32_MIN = 0x8000'0000;
+
+    constexpr uint8_t UINT8_MIN   = 0x00;
+    constexpr uint16_t UINT16_MIN = 0x0000;
+    constexpr uint32_t UINT32_MAX = 0x0000'0000;
 
     constexpr int8_t INT8_MAX   = 0x7F;
-    constexpr int16_t INT16_MAX = 0x7F'FF;
-    constexpr int32_t INT32_MAX = 0x7F'FF'FFFF;
+    constexpr int16_t INT16_MAX = 0x7FFF;
+    constexpr int32_t INT32_MAX = 0x7FFF'FFFF;
+
+    constexpr uint8_t UINT8_MAX   = 0xFF;
+    constexpr uint16_t UINT16_MAX = 0xFFFF;
+    constexpr uint32_t UINT32_MAX = 0xFFFF'FFFF;
+
+    constexpr char_t CHAR_MAX = static_cast<char_t>(INT8_MAX);
+    constexpr char_t CHAR_MIN = static_cast<char_t>(INT8_MIN);
+
+#ifdef _ARCHITECTURE_I386_
+    constexpr diff_t DIFF_MIN = static_cast<diff_t>(INT32_MIN);
+    constexpr size_t SIZE_MIN = static_cast<size_t>(UINT32_MIN);
+
+    constexpr diff_t DIFF_MAX = static_cast<diff_t>(INT32_MAX);
+    constexpr size_t SIZE_MAX = static_cast<size_t>(UINT32_MAX);
+#endif
+
+    constexpr size_t ADDRESS_MAX = static_cast<size_t>(SIZE_MAX);
+    constexpr size_t ADDRESS_MIN = static_cast<size_t>(SIZE_MIN);
 } // namespace stdlib

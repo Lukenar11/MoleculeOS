@@ -11,7 +11,7 @@
 
 #include "compiler_c_runtime_library.h"
 
-#define NULL ((any_t*)0)
+#define NULL ((anyptr_t*)0)
 
 
 /**
@@ -24,9 +24,9 @@
  * @return destination
  */
 _API_
-any_t* 
-memcpy(_IN_ any_t* destination, 
-       _IN_ const any_t* source, 
+anyptr_t* 
+memcpy(_IN_ anyptr_t* destination, 
+       _IN_ const anyptr_t* source, 
        _IN_ uint32_t byte_size) 
 {
     uint8_t* destination_byte  = (uint8_t*)destination;
@@ -51,9 +51,9 @@ memcpy(_IN_ any_t* destination,
  * @return pointer to the destination memory block
  */
 _API_
-any_t* 
-memmove(_IN_ any_t* destination, 
-        _IN_ const any_t* source, 
+anyptr_t* 
+memmove(_IN_ anyptr_t* destination, 
+        _IN_ const anyptr_t* source, 
         _IN_ uint32_t byte_size) 
 {
     uint8_t* destination_byte  = (uint8_t*)destination;
@@ -89,8 +89,8 @@ memmove(_IN_ any_t* destination,
  * @return pointer to the memory block
  */
 _API_
-any_t* 
-memset(_IN_ any_t* destination, 
+anyptr_t* 
+memset(_IN_ anyptr_t* destination, 
        _IN_ const int32_t value, 
        _IN_ uint32_t byte_size) 
 {
@@ -118,8 +118,8 @@ memset(_IN_ any_t* destination,
  */
 _API_
 int32_t 
-memcmp(_IN_ const any_t* a, 
-       _IN_ const any_t* b, 
+memcmp(_IN_ const anyptr_t* a, 
+       _IN_ const anyptr_t* b, 
        _IN_ uint32_t byte_size) 
 {
     int32_t result        = 0;

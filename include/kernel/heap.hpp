@@ -40,7 +40,7 @@ namespace kernel::heap
     _API_ 
     [[nodiscard]]
     status_t 
-    allocate(_OUT_ any_t*& memory_block, 
+    allocate(_OUT_ anyptr_t*& memory_block, 
              _IN_  const uint32_t byte_size) noexcept;
 
 
@@ -73,7 +73,7 @@ namespace kernel::heap
     _API_ 
     [[nodiscard]]
     status_t 
-    clear_allocate(_OUT_ any_t*& memory_block, 
+    clear_allocate(_OUT_ anyptr_t*& memory_block, 
                    _IN_  const uint32_t byte_size) noexcept;
 
 
@@ -118,7 +118,7 @@ namespace kernel::heap
     _API_ 
     [[nodiscard]]
     status_t 
-    reallocate(_INOUT_ any_t*& memory_block, 
+    reallocate(_INOUT_ anyptr_t*& memory_block, 
                _IN_    const uint32_t byte_size) noexcept;
 
 
@@ -148,5 +148,5 @@ namespace kernel::heap
     _API_ 
     [[nodiscard]]
     status_t 
-    deallocate(_INOUT_ any_t*& memory_block) noexcept;
+    deallocate(_INOUT_ anyptr_t*& memory_block) noexcept;
 } // namespace kernel::heap

@@ -50,7 +50,7 @@ namespace tests
 
         uint32_t lba = 0;
         int32_t sectors = 1;
-        any_t* temp_ptr;
+        anyptr_t* temp_ptr;
         kernel::heap::allocate(temp_ptr, reserved_words << 1)
         uint16_t* ptr = static_cast<uint16_t*>(temp_ptr);
 

@@ -390,7 +390,7 @@ namespace
     status_t
     repair_file_header(_INOUT_ File_Header& current_header) noexcept {
         status_t status    = status::SUCCESS;
-        any_t* header_data = reinterpret_cast<any_t*&>(current_header.data);
+        anyptr_t* header_data = reinterpret_cast<anyptr_t*&>(current_header.data);
 
         if (!current_header.data || 
             current_header.name.data()[0] == '\0' ||
@@ -686,7 +686,7 @@ namespace
         // The file data is located on the heap and remains allocated until the
         // file is deleted, recovered from an error, 
         // or released during shutdown after saving.
-        status = heap::allocate(reinterpret_cast<any_t*&>(header->data), 
+        status = heap::allocate(reinterpret_cast<anyptr_t*&>(header->data), 
                                 byte_size);
         if (status != status::SUCCESS) [[unlikely]] {
             goto cleanup;
@@ -1015,12 +1015,12 @@ namespace
         if (!handle.buffer_ || handle.buffer_size_ == 0) {
             target_size = file_header->byte_size;
 
-            status = heap::clear_allocate(reinterpret_cast<any_t*&>(handle.buffer_),
+            status = heap::clear_allocate(reinterpret_cast<anyptr_t*&>(handle.buffer_),
                                           target_size);
             if (status != status::SUCCESS) [[unlikely]] {
                 target_size = file_header->used_byte_size;
 
-                status = heap::clear_allocate(reinterpret_cast<any_t*&>(handle.buffer_),
+                status = heap::clear_allocate(reinterpret_cast<anyptr_t*&>(handle.buffer_),
                                               target_size);
                 if (status != status::SUCCESS) [[unlikely]] {
                     status = status::FAIL;
@@ -1044,12 +1044,12 @@ namespace
         else if (handle.buffer_size_ < file_header->byte_size) {
             target_size = file_header->byte_size;
 
-            status = heap::reallocate(reinterpret_cast<any_t*&>(handle.buffer_),
+            status = heap::reallocate(reinterpret_cast<anyptr_t*&>(handle.buffer_),
                                       target_size);
             if (status != status::SUCCESS) [[unlikely]] {
                 target_size = file_header->used_byte_size;
 
-                status = heap::reallocate(reinterpret_cast<any_t*&>(handle.buffer_),
+                status = heap::reallocate(reinterpret_cast<anyptr_t*&>(handle.buffer_),
                                           target_size);
                 if (status != status::SUCCESS) [[unlikely]] {
                     status = status::FAIL;
@@ -1599,12 +1599,12 @@ namespace kernel::filesys
         handle.flags_       = flags;
         handle.buffer_size_ = file_header->byte_size;
 
-        status = heap::clear_allocate(reinterpret_cast<any_t*&>(handle.buffer_),
+        status = heap::clear_allocate(reinterpret_cast<anyptr_t*&>(handle.buffer_),
                                       handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
             handle.buffer_size_ = file_header->used_byte_size;
 
-            status = heap::clear_allocate(reinterpret_cast<any_t*&>(handle.buffer_),
+            status = heap::clear_allocate(reinterpret_cast<anyptr_t*&>(handle.buffer_),
                                           handle.buffer_size_);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
@@ -1640,7 +1640,7 @@ namespace kernel::filesys
             }
 
             if (buffer_allocated && handle.buffer_) {
-                cleanup_status = heap::deallocate(reinterpret_cast<any_t*&>(handle.buffer_));
+                cleanup_status = heap::deallocate(reinterpret_cast<anyptr_t*&>(handle.buffer_));
             }
 
             if (handle_registered) {
@@ -1692,7 +1692,7 @@ namespace kernel::filesys
         }
 
         if (handle.buffer_) {
-            status = heap::deallocate(reinterpret_cast<any_t*&>(handle.buffer_));
+            status = heap::deallocate(reinterpret_cast<anyptr_t*&>(handle.buffer_));
             if (status == status::POINTER_OUT_OF_RANGE) [[unlikely]] {
                 status = status::FAIL;
             }
@@ -1854,14 +1854,14 @@ namespace kernel::filesys
         }
 
         if (handle.buffer_) {
-            status = heap::deallocate(reinterpret_cast<any_t*&>(handle.buffer_));
+            status = heap::deallocate(reinterpret_cast<anyptr_t*&>(handle.buffer_));
             if (status != status::SUCCESS) [[unlikely]] {
                 goto cleanup;
             }
         }
 
         if (handle_metadata->header->data) {
-            status = heap::deallocate(reinterpret_cast<any_t*&>(handle_metadata->header->data));
+            status = heap::deallocate(reinterpret_cast<anyptr_t*&>(handle_metadata->header->data));
             if (status != status::SUCCESS) [[unlikely]] {
                 goto cleanup;
             }
@@ -1940,7 +1940,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     read_file_binary(_INOUT_ Handle& handle,
-                     _OUT_   any_t* data,
+                     _OUT_   anyptr_t* data,
                      _IN_    const uint32_t data_byte_size,
                      _IN_    const uint32_t offset,
                      _IN_    const uint32_t byte_length) noexcept {
@@ -2000,7 +2000,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     write_file_binary(_INOUT_ Handle& handle,
-                      _IN_    const any_t* data,
+                      _IN_    const anyptr_t* data,
                       _IN_    const uint32_t data_byte_size,
                       _IN_    const uint32_t offset,
                       _IN_    const uint32_t byte_length) noexcept {
@@ -2227,7 +2227,7 @@ namespace kernel::filesys
         content_size = file_header->used_byte_size;
     
         if (file_header->byte_size < content_size) {
-            status = heap::reallocate(reinterpret_cast<any_t*&>(file_header->data),
+            status = heap::reallocate(reinterpret_cast<anyptr_t*&>(file_header->data),
                                       content_size);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
@@ -2386,7 +2386,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_binary(_INOUT_ Handle& handle,
-                            _OUT_   any_t* const buffer,
+                            _OUT_   anyptr_t* const buffer,
                             _IN_    const uint32_t buffer_byte_size) noexcept {
         status_t status = status::SUCCESS;
 
@@ -2440,7 +2440,7 @@ namespace kernel::filesys
     [[nodiscard]]
     status_t
     get_file_content_string(_INOUT_ Handle& handle,
-                            _OUT_   any_t* const string_buffer,
+                            _OUT_   anyptr_t* const string_buffer,
                             _IN_    const uint32_t string_buffer_length) 
                             noexcept {
         status_t status = status::SUCCESS;
