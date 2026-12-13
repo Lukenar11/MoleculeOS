@@ -67,7 +67,7 @@ namespace drivers::storage
             uint16_t status_port             = 0;
             uint8_t drive_select_flags       = 0;
             uint8_t lba_flags                = 0;
-            bool lba_supported               = false;
+            bool_t lba_supported             = false;
         }
         identify_data;
 
@@ -134,7 +134,7 @@ namespace drivers::storage
          *          If the ATA error is not retryable.
          */
         [[nodiscard]]
-        bool
+        bool_t
         handle_retryable_ata_error(_INOUT_ int32_t& retries) const noexcept;
 
 

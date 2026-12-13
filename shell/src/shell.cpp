@@ -41,8 +41,8 @@ namespace shell
         set_default_text_color();
     };
 
-    bool Shell::tokenize_input_buffer() {
-        bool tokenize_commands = true;
+    bool_t Shell::tokenize_input_buffer() {
+        bool_t tokenize_commands = true;
         for (size_t i = 0; i < input_buffer_index; ++i) [[likely]] {
             const char_t key = input_buffer[i];
 
@@ -78,7 +78,7 @@ namespace shell
         return true;
     }
 
-    bool Shell::validate_tokens() noexcept {
+    bool_t Shell::validate_tokens() noexcept {
         if (commands_index == 0 && args_index > 0) [[unlikely]] {
             set_error_message_text_color();
 
@@ -138,7 +138,7 @@ namespace shell
         }
 
         if (key == '\n') [[unlikely]] {
-            const bool is_tokenized = tokenize_input_buffer();
+            const bool_t is_tokenized = tokenize_input_buffer();
             if (is_tokenized && validate_tokens())
                 parse_commands();
 

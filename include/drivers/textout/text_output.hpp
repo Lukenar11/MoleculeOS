@@ -47,14 +47,14 @@ namespace drivers::textout
          */
         [[nodiscard]]
         Text_Cell 
-        sanitize_symbol(_OUT_ bool& symbol_was_sanitized, 
+        sanitize_symbol(_OUT_ bool_t& symbol_was_sanitized, 
                         _IN_  const Text_Cell symbol) noexcept;
 
 
         [[nodiscard]]
-        bool
+        bool_t
         is_io_error(_IN_ const stdlib::Status status, 
-                    _IN_ const bool symbol_was_sanitized) noexcept;
+                    _IN_ const bool_t symbol_was_sanitized) noexcept;
 
     
     public:

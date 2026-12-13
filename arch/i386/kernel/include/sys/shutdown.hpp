@@ -30,9 +30,9 @@ NOTES:
 namespace
 {
     struct Shutdown_Command_Mapping final {
-        uint16_t port     = 0;
-        uint16_t value    = 0;
-        bool is_8bit_mode = false;
+        uint16_t port       = 0;
+        uint16_t value      = 0;
+        bool_t is_8bit_mode = false;
     };
 
     constexpr Shutdown_Command_Mapping emulator_specific_shutdown_command_mappings[] = {

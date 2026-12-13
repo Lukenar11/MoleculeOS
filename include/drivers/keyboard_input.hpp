@@ -52,8 +52,8 @@ namespace drivers::ps2
         static const char_t qwerty_std_key_mapping[128];
         static const char_t qwerty_shift_key_mapping[128];
 
-        static inline bool shift_is_pressed = false;
-        static inline bool caps_is_enabled  = false;
+        static inline bool_t shift_is_pressed = false;
+        static inline bool_t caps_is_enabled  = false;
 
         static 
         inline 
@@ -69,7 +69,7 @@ namespace drivers::ps2
          */
         [[nodiscard]]
         static 
-        bool 
+        bool_t 
         has_pending_scancode() noexcept;
 
 

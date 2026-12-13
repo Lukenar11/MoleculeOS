@@ -187,6 +187,6 @@ namespace stdlib::string
      */
     _API_ 
     [[nodiscard]]
-    bool 
+    bool_t 
     is_digit(_IN_ const int32_t symbol) noexcept;
 } // namespace stdlib::string

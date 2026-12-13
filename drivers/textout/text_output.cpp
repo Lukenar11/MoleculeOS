@@ -25,7 +25,7 @@ namespace drivers::textout
      */
     [[nodiscard]]
     Text_Cell 
-    Text_Output::sanitize_symbol(_OUT_ bool& symbol_was_sanitized, 
+    Text_Output::sanitize_symbol(_OUT_ bool_t& symbol_was_sanitized, 
                                  _IN_ Text_Cell symbol) noexcept {
         const 
         uint32_t 
@@ -63,10 +63,10 @@ namespace drivers::textout
      * @return `true`/`false`
      */
     [[nodiscard]]
-    bool
+    bool_t
     Text_Output::is_io_error(_IN_ const stdlib::Status status, 
-                             _IN_ const bool symbol_was_sanitized) noexcept {
-        bool io_error_occurred = false;
+                             _IN_ const bool_t symbol_was_sanitized) noexcept {
+        bool_t io_error_occurred = false;
 
         if (status != stdlib::Status::SUCCESS && symbol_was_sanitized) {
             io_error_occurred = true;
@@ -95,8 +95,8 @@ namespace drivers::textout
     [[nodiscard]]
     stdlib::status_t
     Text_Output::fill_screen(_IN_ Text_Cell symbol) noexcept {
-        stdlib::status_t status   = stdlib::Status::SUCCESS;
-        bool symbol_was_sanitized = false;
+        stdlib::status_t status     = stdlib::Status::SUCCESS;
+        bool_t symbol_was_sanitized = false;
 
         symbol = sanitize_symbol(symbol_was_sanitized, symbol);
         status = driver_backend.fill_screen(symbol);
@@ -141,7 +141,7 @@ namespace drivers::textout
             status = stdlib::Status::OUT_OF_BOUNDS;
         }
         else [[likely]] {
-            bool symbol_was_sanitized = false;
+            bool_t symbol_was_sanitized = false;
 
             symbol = sanitize_symbol(symbol_was_sanitized, symbol);
             status = driver_backend.set_symbol_at(x, y, symbol);

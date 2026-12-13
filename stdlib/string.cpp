@@ -350,7 +350,7 @@ namespace stdlib::string
            _IN_  const char_t* string) noexcept {
         status_t status              = status::SUCCESS;
         uint32_t string_length       = 0;
-        bool is_negative             = false;
+        bool_t is_negative           = false;
         uint32_t limit               = 0;
         uint32_t digit               = 0;
         uint32_t magnitude           = 0;
@@ -441,7 +441,7 @@ namespace stdlib::string
      */
     _API_ 
     [[nodiscard]] 
-    bool 
+    bool_t 
     is_digit(_IN_ const int32_t symbol) noexcept {
         return symbol >= '0' && symbol <= '9';
     }

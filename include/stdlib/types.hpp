@@ -21,6 +21,7 @@ using uint16_t = unsigned short;
 using uint32_t = unsigned int;
 
 using char_t   = char;
+using bool_t   = bool;
 using anyptr_t = void;
 
 #ifdef _ARCHITECTURE_I386_

@@ -49,7 +49,7 @@ namespace drivers::ps2
      * @retval `false` Keyboard has not a pending scancode.
      */
     [[nodiscard]]
-    bool 
+    bool_t 
     Keyboard_Input::has_pending_scancode() noexcept {
         return stdlib::byte_input(KEYBOARD_STATUS_PORT) & LOWEST_BIT;
     }

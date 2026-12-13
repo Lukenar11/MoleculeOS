@@ -83,10 +83,10 @@ namespace
      */
     [[nodiscard]]
     inline 
-    bool 
+    bool_t 
     is_block_free(_IN_ const uint32_t block_index) noexcept {
         const uint32_t bitmap_index = block_index >> BITMAP_WORD_SHIFT;
-        const bool block_status     = (1U << (block_index & BITMAP_WORD_MASK));
+        const bool_t block_status   = (1U << (block_index & BITMAP_WORD_MASK));
 
         return memory_bitmap[bitmap_index] & block_status;
     }
@@ -278,12 +278,12 @@ namespace
      *          If not enough free blocks were found.
      */
     [[nodiscard]]
-    bool 
+    bool_t 
     find_enough_free_blocks(_INOUT_ uint32_t& checked_memory_blocks,
                             _IN_    const uint32_t memory_pool_index,
                             _IN_    const uint32_t needed_memory_blocks) 
                             noexcept {
-        bool status = true;
+        bool_t status = true;
 
         checked_memory_blocks = 0;
 

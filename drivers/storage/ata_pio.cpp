@@ -224,10 +224,10 @@ namespace drivers::storage
      *          If the ATA error is not retryable.
      */
     [[nodiscard]]
-    bool
+    bool_t
     Programmable_IO::handle_retryable_ata_error(_INOUT_ int32_t& retries) 
                                                 const noexcept {
-        bool is_retryable = false;
+        bool_t is_retryable = false;
         const 
         uint8_t error_register = stdlib::byte_input(identify_data.error_port);
 

@@ -130,7 +130,7 @@ namespace
         uint32_t used_byte_size    = 0;
         uint8_t* data              = nullptr;
         uint8_t* resume_cursor     = nullptr;
-        bool file_open             = false;
+        bool_t file_open           = false;
         File_Properties properties = File_Properties::NONE;
     };
 
@@ -150,7 +150,7 @@ namespace
     struct Handle_Metadata final {
         File_Header* header = nullptr;
         Handle* handle      = nullptr;
-        bool in_use         = false;
+        bool_t in_use       = false;
     };
 
 
@@ -423,13 +423,13 @@ namespace
      *          If `name` and `format` matches or don't match the file header.
      */
     [[nodiscard]]
-    bool
+    bool_t
     filename_and_format_matches(_IN_ const File_Header& file_header,
                                 _IN_ const char_t* const name,
                                 _IN_ const char_t* const format,
                                 _IN_ const uint32_t name_hash,
                                 _IN_ const uint32_t format_hash) noexcept {
-        bool is_match = false;
+        bool_t is_match = false;
 
         if (file_header.name_hash == name_hash && 
             file_header.format_hash == format_hash) {
@@ -972,7 +972,7 @@ namespace
                         _IN_    const uint32_t data_byte_size,
                         _IN_    const uint32_t offset,
                         _IN_    const uint32_t byte_length,
-                        _IN_    const bool append_to_file_content) noexcept {
+                        _IN_    const bool_t append_to_file_content) noexcept {
         status_t status                  = status::SUCCESS;
         Handle_Metadata* handle_metadata = nullptr;
         uint32_t target_size             = 0;
@@ -1219,11 +1219,11 @@ namespace
                _IN_    const uint32_t data_byte_size,
                _IN_    const uint32_t offset,
                _IN_    const uint32_t byte_length) noexcept {
-        File_Header* file_header    = nullptr;
-        uint32_t cursor_offset      = 0;
-        status_t status             = status::SUCCESS;
-        bool append_to_file_content = false;
-        uint32_t file_write_offset  = 0;
+        File_Header* file_header      = nullptr;
+        uint32_t cursor_offset        = 0;
+        status_t status               = status::SUCCESS;
+        bool_t append_to_file_content = false;
+        uint32_t file_write_offset    = 0;
 
         if ((handle.flags_ & Handle_Flags::APPEND) == Handle_Flags::APPEND) {
             append_to_file_content = true;
@@ -1566,9 +1566,9 @@ namespace kernel::filesys
         status_t status                  = status::SUCCESS;
         Handle_Metadata* handle_metadata = nullptr;
         File_Header* file_header         = nullptr;
-        bool handle_registered           = false;
-        bool file_was_created            = false;
-        bool buffer_allocated            = false;
+        bool_t handle_registered         = false;
+        bool_t file_was_created          = false;
+        bool_t buffer_allocated          = false;
         status_t cleanup_status          = status::SUCCESS;
 
         handle = {};
@@ -1840,7 +1840,7 @@ namespace kernel::filesys
         status_t status                  = status::SUCCESS;
         Handle_Metadata* handle_metadata = nullptr;
         status_t repair_status           = status::FAIL;
-        bool handle_found                = false;
+        bool_t handle_found              = false;
 
         status = get_open_handle(handle_metadata, handle);
         if (status != status::SUCCESS) [[unlikely]] {

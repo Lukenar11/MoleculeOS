@@ -41,7 +41,7 @@ namespace tests
 
         // 4) verify copy
         uint8_t* b2 = reinterpret_cast<uint8_t*>(p);
-        bool ok = true;
+        bool_t ok = true;
         for (size_t i = 0; i < 16; ++i)
             if (b2[i] != i)
                 ok = false;
@@ -120,7 +120,7 @@ namespace tests
     //     stdlib::console::put_ptr(reinterpret_cast<uint32_t>(p));
     //     stdlib::console::put_char('\n');
 // 
-    //     bool ok = kernel::heap::get_allocation_info(p, index, blocks);
+    //     bool_t ok = kernel::heap::get_allocation_info(p, index, blocks);
 // 
     //     stdlib::console::put_string("Valid pointer: ");
     //     stdlib::console::put_string(ok ? "yes\n" : "no\n");

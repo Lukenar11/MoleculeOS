@@ -27,7 +27,7 @@ namespace stdlib
         stdlib::Array<T, S> buffer;
         uint32_t buffer_head;
         uint32_t buffer_tail;
-        bool buffer_is_full;
+        bool_t buffer_is_full;
 
 
         /**
@@ -95,7 +95,7 @@ namespace stdlib
         _API_ 
         status_t 
         push(_IN_ const T& item, 
-             _IN_ const bool overwrite_last_item=false) noexcept {
+             _IN_ const bool_t overwrite_last_item=false) noexcept {
             status_t status = status::SUCCESS;
 
             if (buffer_is_full) [[unlikely]] {
@@ -243,7 +243,7 @@ namespace stdlib
         [[nodiscard]] 
         inline 
         constexpr 
-        bool 
+        bool_t 
         empty() const noexcept {
             return !buffer_is_full && (buffer_head == buffer_tail);
         }
@@ -259,7 +259,7 @@ namespace stdlib
         [[nodiscard]] 
         inline 
         constexpr 
-        bool 
+        bool_t 
         is_full() const noexcept {
             return buffer_is_full;
         }

@@ -7,7 +7,7 @@ LICENSE:
 DESCRIPTION:
     This helper function takes an array, an index, and a value, 
     and replaces the array element at the specified index with the passed value; 
-    it also returns a boolean indicating whether the 
+    it also returns a bool_tean indicating whether the 
     operation was successful or not.
     
 NOTES:
@@ -23,9 +23,9 @@ NOTES:
 namespace shell
 {
     template <typename Arr>
-    inline constexpr bool append_char(Arr& buffer, 
-                                      uint32_t& index,
-                                      const char_t symbol) noexcept {
+    inline constexpr bool_t append_char(Arr& buffer, 
+                                        uint32_t& index,
+                                        const char_t symbol) noexcept {
         if (index < buffer.size()) [[likely]] {
             buffer[index++] = symbol;
             return true;

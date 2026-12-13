@@ -81,9 +81,9 @@ namespace shell
         void print_overflow_error(const char_t* error_message_for, 
                                   const uint32_t max_buffer_size) const noexcept;
 
-        bool validate_tokens() noexcept;
+        bool_t validate_tokens() noexcept;
 
-        bool tokenize_input_buffer();
+        bool_t tokenize_input_buffer();
         void parse_commands() noexcept;
             
         constexpr void flush_pipeline() noexcept;

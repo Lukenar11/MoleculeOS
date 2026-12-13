@@ -26,7 +26,7 @@ namespace shell::commands
 
         uint32_t file_name_index   = 0;
         uint32_t file_format_index = 0;
-        bool is_file_name          = true;
+        bool_t is_file_name        = true;
 
         if (args[0] == '\0') [[unlikely]] {
             static const char_t* error_message = "missing argument";
