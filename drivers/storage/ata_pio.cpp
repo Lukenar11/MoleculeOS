@@ -141,7 +141,7 @@ namespace drivers::storage
         status_t status    = status::ATA_TIMEOUT;
         uint8_t ata_status = 0;
 
-        for (int32_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
+        for (diff_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
             if (ata_status & 
@@ -203,7 +203,7 @@ namespace drivers::storage
 
         delay();
 
-        for (int32_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
+        for (diff_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
             if (!(ata_status & static_cast<uint8_t>(ATA_Status::BSY)) && 
@@ -271,7 +271,7 @@ namespace drivers::storage
         status_t status    = status::ATA_TIMEOUT;
         uint8_t ata_status = 0;
 
-        for (int32_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
+        for (diff_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
             if (ata_status & 
@@ -368,7 +368,7 @@ namespace drivers::storage
         reset_driver();
         issue_identify_command(drive_select);
 
-        for (int32_t retries = MAX_RETRIES; 
+        for (diff_t retries = MAX_RETRIES; 
              retries >= 0; 
              --retries) [[likely]] {
             status = wait_until_ready_or_error();
@@ -653,7 +653,7 @@ namespace drivers::storage
             goto cleanup;
         }
 
-        for (int32_t retries = MAX_RETRIES; 
+        for (diff_t retries = MAX_RETRIES; 
              retries >= 0; 
              --retries) [[unlikely]] {
             status = probe_and_configure_channel(io_port, control_register);
@@ -690,7 +690,7 @@ namespace drivers::storage
     Programmable_IO::wait_until_sector_transfer_ready() const noexcept { 
         status_t status = status::SUCCESS;
 
-        for (int32_t retries = MAX_RETRIES; 
+        for (diff_t retries = MAX_RETRIES; 
              retries >= 0; 
              --retries) [[likely]] {
             status = wait_until_ready_or_error();
@@ -894,7 +894,7 @@ namespace drivers::storage
                                         _IN_    const uint32_t chunk) const noexcept {
         status_t status = status::ATA_TIMEOUT;
 
-        for (int32_t retries = MAX_RETRIES; 
+        for (diff_t retries = MAX_RETRIES; 
              retries >= 0; 
              --retries) [[likely]] {
             status = start_pio_transfer(buffer, 
