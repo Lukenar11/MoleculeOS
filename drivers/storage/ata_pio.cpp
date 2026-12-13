@@ -181,7 +181,7 @@ namespace drivers::storage
      */
     void 
     Programmable_IO::delay() const noexcept {
-        for (uint32_t ns_delay = 0; ns_delay < 5; ns_delay++) [[likely]] {
+        for (size_t ns_delay = 0; ns_delay < 5; ns_delay++) [[likely]] {
             stdlib::byte_input(identify_data.status_port);
         }
     }
@@ -737,7 +737,7 @@ namespace drivers::storage
                                           const noexcept { 
         status_t status = status::SUCCESS;
 
-        for (uint32_t sector = 0; sector < sector_count; sector++) [[likely]] {
+        for (size_t sector = 0; sector < sector_count; sector++) [[likely]] {
             delay();
 
             status = wait_until_sector_transfer_ready();

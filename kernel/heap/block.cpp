@@ -247,7 +247,7 @@ namespace
             goto cleanup;
         }
 
-        for (uint32_t pool_block  = 0; 
+        for (size_t pool_block  = 0; 
              pool_block < needed_memory_blocks; 
              pool_block++) [[likely]] {
             set_block_used(memory_pool_index + pool_block );
@@ -860,7 +860,7 @@ namespace kernel::heap
             goto cleanup;
         }
 
-        for (uint32_t block = 0; 
+        for (size_t block = 0; 
              block < needed_memory_blocks; 
              block++) [[likely]] {
             set_block_free(memory_block_index + block);

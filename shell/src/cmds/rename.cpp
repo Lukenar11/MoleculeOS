@@ -60,14 +60,14 @@ namespace shell::commands
         static stdlib::Array<char_t, 64> old_filename;
         old_filename.fill('\0');
 
-        for (uint32_t i = 0; i < split_index; i++)
+        for (size_t i = 0; i < split_index; i++)
             old_filename[i] = args[i];
 
         static stdlib::Array<char_t, 64> new_filename;
         new_filename.fill('\0');
 
         uint32_t new_filename_index = 0;
-        for (uint32_t i = split_index + 1; i < args.size(); i++) {
+        for (size_t i = split_index + 1; i < args.size(); i++) {
             if (args[i] == '\0')
                 break;
 

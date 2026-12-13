@@ -214,10 +214,8 @@ namespace stdlib
         constexpr 
         void 
         fill(_IN_ const T& value) noexcept {
-            for (uint32_t current_value = 0; 
-                 current_value < S; 
-                 current_value++) [[likely]] {
-                buffer[current_value] = value; 
+            for (size_t current = 0; current < S; current++) [[likely]] {
+                buffer[current] = value; 
             }
         }
     };

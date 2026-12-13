@@ -49,7 +49,7 @@ namespace kernel::sys
 
         uint32_t length;
         uint32_t x_pos  = 0;
-        for (uint32_t i = 0; i < line_count; ++i) {
+        for (size_t i = 0; i < line_count; ++i) {
             stdlib::string::get_length(length, message_if_hardware_shutdown_not_success[i]);
             x_pos = (stdlib::console::screen_width() - length) >> 1;
 

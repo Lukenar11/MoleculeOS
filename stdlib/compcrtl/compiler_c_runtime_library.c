@@ -179,7 +179,7 @@ strncpy(_IN_ char_t* destination,
 {
     const char_t null_char = '\0';
 
-    for (uint32_t byte = 0; byte < byte_size; byte++) {
+    for (size_t byte = 0; byte < byte_size; byte++) {
         if (source[byte] == null_char) {
             for (; byte < byte_size; byte++) {
                 destination[byte] = '\0';

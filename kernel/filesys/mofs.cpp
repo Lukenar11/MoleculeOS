@@ -177,7 +177,7 @@ namespace
 
         hash = 0x811C9DC5;
 
-        for (uint32_t cursor = 0; text[cursor] != '\0'; cursor++) [[likely]] {
+        for (size_t cursor = 0; text[cursor] != '\0'; cursor++) [[likely]] {
             hash ^= static_cast<uint8_t>(text[cursor]);
             hash *= prime_offset;
         }

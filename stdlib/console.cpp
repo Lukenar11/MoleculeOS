@@ -293,7 +293,7 @@ namespace
 
         cursor_cell.symbol = ' ';
 
-        for (uint32_t puted_spaces = 0; 
+        for (size_t puted_spaces = 0; 
              puted_spaces < 4 - (cursor_x % 4);
              puted_spaces++) [[likely]] {
             status = output_driver.set_symbol_at(cursor_x, 
@@ -391,7 +391,7 @@ namespace
             goto cleanup;
         }
 
-        for (uint32_t text_char = 0; 
+        for (size_t text_char = 0; 
              text[text_char] != '\0';
              text_char++) [[likely]] {
             symbol = text[text_char];
@@ -813,7 +813,7 @@ namespace stdlib::console
             reset();
         }
 
-        for (uint32_t current_char = 0; 
+        for (size_t current_char = 0; 
              message[current_char] != '\0';
              current_char++) [[likely]] {
             status = put_char(message[current_char]);

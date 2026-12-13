@@ -49,7 +49,7 @@ namespace tests
                  "read_file: basic read");
 
         uint8_t expected[5] = {1, 2, 3, 4, 5};
-        for (uint32_t i = 0; i < 5; i++)
+        for (size_t i = 0; i < 5; i++)
             fs_print(buffer[i] == expected[i], "read_file: content matches");
     }
 
@@ -80,7 +80,7 @@ namespace tests
         uint8_t buffer[32];
         read_file(a, buffer, 32, 0, 32);
 
-        for (uint32_t i = 0; i < 32; i++);
+        for (size_t i = 0; i < 32; i++);
             // fs_print(buffer[i] == 0, "clear_file: all bytes zero");
     }
 
@@ -157,7 +157,7 @@ namespace tests
                  "resize_file_size: create test file");
 
         uint8_t initial[16];
-        for (uint32_t i = 0; i < 16; i++)
+        for (size_t i = 0; i < 16; i++)
             initial[i] = i;
 
         write_file(file_header, 0, 16, 16, initial);
@@ -171,7 +171,7 @@ namespace tests
         uint8_t buffer1[16];
         read_file(file_header, buffer1, 16, 0, 16);
 
-        for (uint32_t i = 0; i < 16; i++)
+        for (size_t i = 0; i < 16; i++)
             fs_print(buffer1[i] == initial[i],
                      "resize_file_size: old data preserved after grow");
 
@@ -184,7 +184,7 @@ namespace tests
         uint8_t buffer2[8];
         read_file(file_header, buffer2, 8, 0, 8);
 
-        for (uint32_t i = 0; i < 8; i++)
+        for (size_t i = 0; i < 8; i++)
             fs_print(buffer2[i] == initial[i],
                      "resize_file_size: first bytes preserved after shrink");
 

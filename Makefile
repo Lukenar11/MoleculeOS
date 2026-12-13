@@ -108,12 +108,12 @@ ASM_COMPILER_FLAGS += -f elf32
 
 LINKER_FLAGS += -m elf_i386
 
+MODULE_MAKEFILES += arch/i386/drivers/vga
 MODULE_MAKEFILES += arch/i386/iso
 MODULE_MAKEFILES += arch/i386/kernel/src/idt
 MODULE_MAKEFILES += arch/i386/kernel/src/sys
 MODULE_MAKEFILES += arch/i386/kernel/src
 MODULE_MAKEFILES += arch/i386/stdlib/src
-MODULE_MAKEFILES += arch/i386/drivers/vga
 
 ifeq ($(C_COMPILER), clang)
 

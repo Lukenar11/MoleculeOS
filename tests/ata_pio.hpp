@@ -54,7 +54,7 @@ namespace tests
         kernel::heap::allocate(temp_ptr, reserved_words << 1)
         uint16_t* ptr = static_cast<uint16_t*>(temp_ptr);
 
-        for (uint32_t i = 0; i < reserved_words; i++)
+        for (size_t i = 0; i < reserved_words; i++)
             ptr[i] = 0;
 
         stdlib::console::put_string("Status before read: ");
@@ -68,7 +68,7 @@ namespace tests
         else
             stdlib::console::put_string("\nRead NOT Success\n\n");
 
-        for (uint32_t i = 0; i < reserved_words; i++) {
+        for (size_t i = 0; i < reserved_words; i++) {
             stdlib::console::put_char(static_cast<uint8_t>(ptr[i] & 0xFF));
             stdlib::console::put_char(static_cast<uint8_t>((ptr[i] >> 8) & 0xFF));
         }
@@ -92,7 +92,7 @@ namespace tests
         stdlib::console::put_string("Status before read: ");
         stdlib::console::put_hex(stdlib::byte_input(Programmable_IO::status_port()));
 
-        for (uint32_t lba = 0; lba < 16; ++lba)
+        for (size_t lba = 0; lba < 16; ++lba)
             if (Programmable_IO::execute_transfer_request(buffer_ptr, 
                                                lba, 
                                                sectors, 

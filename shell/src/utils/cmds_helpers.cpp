@@ -34,7 +34,7 @@ namespace shell::commands
             return parsed_filename;
         }
     
-        for (uint32_t i = 0; args[i] != '\0'; i++) [[likely]] {
+        for (size_t i = 0; args[i] != '\0'; i++) [[likely]] {
             if (args[i] == '.') {
                 is_file_name = false;
                 continue;
@@ -78,7 +78,7 @@ namespace shell::commands
             return parsed_filename;
         }
 
-        for (uint32_t i = 0; parsed_filename.name[i] != '\0'; i++)
+        for (size_t i = 0; parsed_filename.name[i] != '\0'; i++)
             // if (!kernel::filesys::
             //      is_valid_name_or_format_char(parsed_filename.name[i])) {
             //     static const char_t* error_message = "not a valid File Name";
@@ -86,7 +86,7 @@ namespace shell::commands
             //     return parsed_filename;
             // }
 
-        for (uint32_t i = 0; parsed_filename.format[i] != '\0'; i++)
+        for (size_t i = 0; parsed_filename.format[i] != '\0'; i++)
             // if (!kernel::filesys::
             //      is_valid_name_or_format_char(parsed_filename.format[i])) {
             //     static const char_t* error_message = "not a valid File Format";

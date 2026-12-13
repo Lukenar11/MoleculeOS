@@ -204,7 +204,7 @@ namespace stdlib::string
             goto cleanup;
         }
 
-        for (uint32_t index = 0; string[index] != '\0'; index++) [[likely]] {
+        for (size_t index = 0; string[index] != '\0'; index++) [[likely]] {
             if (string[index] == static_cast<char>(symbol)) {
                 found_char = &string[index];
                 status     = status::SUCCESS;
@@ -391,7 +391,7 @@ namespace stdlib::string
             limit       = INT32_MAX;
         }
 
-        for (uint32_t index = 0; string[index] != '\0'; index++) [[likely]] {
+        for (size_t index = 0; string[index] != '\0'; index++) [[likely]] {
             if (!is_digit(string[index])) [[unlikely]] {
                 status = status::INVALID_PARAMETER | status::flags::PARAM_B;
                 goto cleanup;

@@ -90,7 +90,7 @@ namespace stdlib::memory
         destination_byte = static_cast<uint8_t* const>(destination);
         source_byte      = static_cast<const uint8_t* const>(source);
 
-        for (uint32_t byte_index = 0; 
+        for (size_t byte_index = 0; 
              byte_index < byte_size; 
              byte_index++) [[likely]] {
             destination_byte[byte_index] = source_byte[byte_index];
@@ -151,7 +151,7 @@ namespace stdlib::memory
             reinterpret_cast<uint32_t>(destination_byte) >= 
             reinterpret_cast<uint32_t>(source_byte) + 
             byte_size) [[likely]] {
-            for (uint32_t byte_index = 0; 
+            for (size_t byte_index = 0; 
                  byte_index < byte_size; 
                  byte_index++) [[likely]] {
                 destination_byte[byte_index] = source_byte[byte_index];
@@ -161,7 +161,7 @@ namespace stdlib::memory
             destination_byte += byte_size;
             source_byte      += byte_size;
         
-            for (uint32_t byte_index = byte_size; 
+            for (size_t byte_index = byte_size; 
                  byte_index > 0; 
                  --byte_index) [[likely]] {
                 destination_byte[byte_index - 1] = source_byte[byte_index - 1];
@@ -210,7 +210,7 @@ namespace stdlib::memory
         destination_byte = static_cast<uint8_t* const>(destination);
         byte             = static_cast<uint8_t>(value);
         
-        for (uint32_t byte_index = 0; 
+        for (size_t byte_index = 0; 
              byte_index < byte_size; 
              byte_index++) [[likely]] {
             destination_byte[byte_index] = byte;

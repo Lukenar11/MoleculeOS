@@ -40,7 +40,7 @@ namespace shell::commands
 
         uint32_t end = redirect_pos - args.begin();
         uint32_t j   = 0;
-        for (uint32_t i = start; i < end; i++) {
+        for (size_t i = start; i < end; i++) {
             if (args[i] == '\0')
                 break;
 
@@ -211,7 +211,7 @@ namespace shell::commands
 
         buffer[size] = '\0';
 
-        for (uint32_t i = 0; buffer[i] != '\0'; i++)
+        for (size_t i = 0; buffer[i] != '\0'; i++)
             stdlib::console::put_char(buffer[i]);
 
         deallocate(ptr);

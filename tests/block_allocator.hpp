@@ -26,7 +26,7 @@ namespace tests
 
         // 2) write test pattern
         uint8_t* b = reinterpret_cast<uint8_t*>(p);
-        for (uint32_t i = 0; i < 16; ++i)
+        for (size_t i = 0; i < 16; ++i)
             b[i] = i;
 
         // 3) reallocate to 64 bytes
@@ -42,7 +42,7 @@ namespace tests
         // 4) verify copy
         uint8_t* b2 = reinterpret_cast<uint8_t*>(p);
         bool ok = true;
-        for (uint32_t i = 0; i < 16; ++i)
+        for (size_t i = 0; i < 16; ++i)
             if (b2[i] != i)
                 ok = false;
 

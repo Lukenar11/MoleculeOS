@@ -43,7 +43,7 @@ namespace shell
 
     bool Shell::tokenize_input_buffer() {
         bool tokenize_commands = true;
-        for (uint32_t i = 0; i < input_buffer_index; ++i) [[likely]] {
+        for (size_t i = 0; i < input_buffer_index; ++i) [[likely]] {
             const char_t key = input_buffer[i];
 
             if (key == '\0') [[unlikely]]
