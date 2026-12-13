@@ -83,20 +83,20 @@ namespace drivers::storage
          * @brief Polls the ATA status register until device ready is set or 
          *        an error appeared.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the polls.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]] 
-        status_t 
+        stdlib::status_t 
         wait_until_unbusy_or_error() const noexcept;
 
 
@@ -142,20 +142,20 @@ namespace drivers::storage
          * @brief Polls the ATA status register until device ready is set or 
          *        an error appeared.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the polls.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]] 
-        status_t 
+        stdlib::status_t 
         wait_until_ready_or_error() const noexcept;
 
 
@@ -180,26 +180,26 @@ namespace drivers::storage
          * @param drive_select      Drive/Head register value,
          *                          selecting master or slave.
          *
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+         * @retval `INVALID_PARAMETER`
          *          If `id_command_buffer` is a `nullptr`.
          *
          * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
          *          If `drive_select` is invalid.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an unrecoverable ATA error is reported.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the hard drive enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         try_drive_identify(_OUT_ uint16_t* const id_command_buffer,
                            _IN_  const uint8_t drive_select) const noexcept;
 
@@ -217,7 +217,7 @@ namespace drivers::storage
          * @param lba_mode          Drive/Head register base flags for the
          *                          LBA operation.
          *
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+         * @retval `INVALID_PARAMETER`
          *          If the pointer to `id_command_buffer` is `nullptr`.
          * 
          * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B` 
@@ -229,20 +229,20 @@ namespace drivers::storage
          * @retval `status::INVALID_PARAMETER | status::flags::PARAM_D`
          *          If the `control_register` port is invalid.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the `IDENTIFY` operation.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the hard drive enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]] 
-        status_t 
+        stdlib::status_t 
         identify_drive(_OUT_ uint16_t* const id_command_buffer,
                        _IN_  const uint8_t drive_select,
                        _IN_  const uint16_t io_base,
@@ -257,13 +257,13 @@ namespace drivers::storage
          * @param io_port          Base I/O port of the ATA channel.
          * @param control_register Control register port of the ATA channel.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the `IDENTIFY` operation.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::ATA_NO_DEVICE`
@@ -273,7 +273,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]]
-        status_t 
+        stdlib::status_t 
         probe_and_configure_channel(_IN_ const uint16_t io_port,
                                     _IN_ const uint16_t control_register) 
                                     noexcept;
@@ -286,7 +286,7 @@ namespace drivers::storage
          * @param io_port          Base I/O port of the ATA channel.
          * @param control_register Control register port of the ATA channel.
          *
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A`
+         * @retval `INVALID_PARAMETER`
          *          If `io_port` is not a valid ATA channel.
          *
          * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
@@ -295,20 +295,20 @@ namespace drivers::storage
          * @retval `status::ATA_NO_DEVICE`
          *          If no device is configured.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If probing fails with an unrecoverable ATA error.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         init_channel(_IN_ const uint16_t io_port, 
                      _IN_ const uint16_t control_register) noexcept;
 
@@ -320,20 +320,20 @@ namespace drivers::storage
          * @param buffer       Pointer to a buffer for the sector data.
          * @param sector_count Number of sectors to transfer.
          * 
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the polls.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         wait_until_sector_transfer_ready() const noexcept;
 
 
@@ -350,20 +350,20 @@ namespace drivers::storage
          * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_B`
          *          If `sector_count` is `0`.
          * 
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the transfer or polls.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]] 
-        status_t
+        stdlib::status_t
         transfer_sector_data(_INOUT_ uint16_t*& buffer,
                              _IN_    const uint32_t sector_count) const noexcept;
 
@@ -385,20 +385,20 @@ namespace drivers::storage
          * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_C`
          *          If `sector_count` is `0`.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the polls.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]] 
-        status_t 
+        stdlib::status_t 
         start_pio_transfer(_INOUT_ uint16_t*& buffer,
                            _IN_    const uint32_t relative_lba,
                            _IN_    const uint32_t sector_count) const noexcept;
@@ -421,20 +421,20 @@ namespace drivers::storage
          * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_C`
          *          If `chunk` is `0`.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the polls.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         try_chunk_transfer(_INOUT_ uint16_t*& buffer,
                            _IN_    const uint32_t relative_lba,
                            _IN_    const uint32_t chunk) const noexcept;
@@ -467,20 +467,20 @@ namespace drivers::storage
          * @retval `status::ATA_NO_DEVICE`
          *          If no device is configured.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the transfer.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
          *          Default case.
          */   
         [[nodiscard]]
-        status_t 
+        stdlib::status_t 
         execute_transfer_request(_INOUT_ uint16_t*& buffer,
                                  _IN_    const uint32_t buffer_size,
                                  _IN_    uint32_t relative_lba,
@@ -512,13 +512,13 @@ namespace drivers::storage
          * @retval `status::ATA_NO_DEVICE`
          *          If no device is found.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If initialisation fails with an unrecoverable ATA error.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          * 
          * @retval `status::FAIL`
@@ -529,7 +529,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         init(_OUT_ Storage_Capabilities& capabilities) noexcept override;
 
 
@@ -559,13 +559,13 @@ namespace drivers::storage
          * @retval `status::ATA_NO_DEVICE`
          *          If no device is configured.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the transfer.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
@@ -573,7 +573,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         load_sectors(_INOUT_ Block_Device_Operation& operation) 
                      noexcept override;
 
@@ -604,13 +604,13 @@ namespace drivers::storage
          * @retval `status::ATA_NO_DEVICE`
          *          If no device is configured.
          *
-         * @retval `status::ATA_ERROR`
+         * @retval `stdlib::Status::IO_ERROR`
          *          If an error is reported during the transfer.
          *
-         * @retval `status::ATA_DEVICE_FAULT`
+         * @retval `stdlib::Status::DEVICE_FAULT`
          *          If the device enters an error state.
          *
-         * @retval `status::ATA_TIMEOUT`
+         * @retval `stdlib::Status::TIMEOUT`
          *          If no response is received in the timeout period.
          *
          * @retval `status::SUCCESS`
@@ -618,7 +618,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        status_t
+        stdlib::status_t
         store_sectors(_INOUT_ Block_Device_Operation& operation) 
                       noexcept override;
 
