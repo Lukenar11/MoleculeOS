@@ -10,6 +10,8 @@ namespace drivers::storage
 {
     class Block_Device final {
     private:
+        static constexpr uint32_t MAX_ALLOWED_SECTOR_COUNT = 256;
+
         Programmable_IO driver;
         Storage_Capabilities capabilities;
 

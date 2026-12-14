@@ -37,13 +37,13 @@ SECTIONS
         *(COMMON) 
 
         . = ALIGN(16);
-        stack_bottom = .;
+        _stack_bottom_ = .;
         . += 16 * 1024;
-        stack_top = .;
+        _stack_top_ = .;
 
         . = ALIGN(16);
-        heap_start = .;
+        _heap_start_ = .;
         . += 2048 * 1024;
-        heap_end = .;
+        _heap_end_ = .;
     }
 }

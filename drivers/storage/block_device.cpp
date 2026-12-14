@@ -107,6 +107,11 @@ namespace drivers::storage
             goto cleanup;
         }
 
+        if (sector_count > MAX_ALLOWED_SECTOR_COUNT) [[unlikely]] {
+            status = stdlib::Status::TOO_LARGE;
+            goto cleanup;
+        }
+
     cleanup:
         return status;
     }

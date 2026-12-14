@@ -22,8 +22,8 @@ namespace
 {
     _C_API_
     extern "C" { 
-        extern uint8_t heap_start;
-        extern uint8_t heap_end;
+        extern uint8_t _heap_start_;
+        extern uint8_t _heap_end_;
     }
     
     terminal::Terminal user_terminal;
@@ -36,8 +36,8 @@ namespace kernel
     [[noreturn]]
     void 
     main() noexcept {
-        heap::init(&heap_start, &heap_end);
-
+        heap::init(&_heap_start_, &_heap_end_);
+        
         user_terminal.init();
 
         while (true) {

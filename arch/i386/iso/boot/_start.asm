@@ -16,8 +16,8 @@
 ;
 
 extern platform_bootstrap
-extern stack_bottom
-extern stack_top
+extern _stack_bottom_
+extern _stack_top_
 global _start
 
 %define DATA_SEGMENT_SELECTOR 0x10
@@ -83,6 +83,6 @@ _start:
     jmp 0x08:.flush
 
 .flush:
-    mov esp, stack_top
+    mov esp, _stack_top_
     jmp platform_bootstrap
     

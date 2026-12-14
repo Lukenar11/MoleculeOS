@@ -31,10 +31,8 @@ namespace drivers::storage
     class Programmable_IO : public Interface<Programmable_IO, 
                                              Block_Device_Operation> {
     private:
-        static constexpr uint32_t MAX_ALLOWED_SECTOR_COUNT = 256;
-        static constexpr uint32_t CHUNK_SECTORS            = 8;
-
-        static constexpr uint32_t MAX_RETRIES = 4;
+        static constexpr uint32_t CHUNK_SECTORS = 8;
+        static constexpr uint32_t MAX_RETRIES   = 4;
 
         static constexpr uint32_t SECTOR_SIZE      = 512;                                
         static constexpr uint32_t SECTOR_WORD_SIZE = SECTOR_SIZE / 

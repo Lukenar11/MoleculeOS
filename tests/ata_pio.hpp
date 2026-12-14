@@ -61,9 +61,9 @@ namespace tests
         stdlib::console::put_hex(stdlib::byte_input(Programmable_IO::status_port()));
 
         if (Programmable_IO::execute_transfer_request(ptr, 
-                                           lba, 
-                                           sectors, 
-                                           drivers::storage::Driver_Operations::READ) != status::SUCCESS)
+                                                      lba, 
+                                                      sectors, 
+                                                      drivers::storage::Driver_Operations::READ) != status::SUCCESS)
             stdlib::console::put_string("\nRead Success\n\n");
         else
             stdlib::console::put_string("\nRead NOT Success\n\n");
