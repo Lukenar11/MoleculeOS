@@ -262,9 +262,9 @@ namespace
 
             cursor_cell.symbol = ' ';
 
-            status = output_driver.set_symbol_at(cursor_x, 
-                                                     cursor_y, 
-                                                     cursor_cell);
+            status = (status_t)output_driver.set_symbol_at(cursor_x, 
+                                                 cursor_y, 
+                                                 cursor_cell);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
             }
@@ -296,7 +296,7 @@ namespace
         for (size_t puted_spaces = 0; 
              puted_spaces < 4 - (cursor_x % 4);
              puted_spaces++) [[likely]] {
-            status = output_driver.set_symbol_at(cursor_x, 
+            status = (status_t)output_driver.set_symbol_at(cursor_x, 
                                                      cursor_y, 
                                                      cursor_cell);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -332,7 +332,7 @@ namespace
     handle_normal_char(_IN_ const char_t symbol) noexcept {
         cursor_cell.symbol = symbol;
 
-        status_t status = output_driver.set_symbol_at(cursor_x, 
+        status_t status = (status_t)output_driver.set_symbol_at(cursor_x, 
                                                           cursor_y, 
                                                           cursor_cell);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -517,7 +517,7 @@ namespace stdlib::console
         cursor_x = 0;
         cursor_y = 0;
 
-        status_t status = output_driver.fill_screen({});
+        status_t status = (status_t)output_driver.fill_screen({});
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
         }

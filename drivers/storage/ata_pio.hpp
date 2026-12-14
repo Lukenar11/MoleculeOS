@@ -31,8 +31,10 @@ namespace drivers::storage
     class Programmable_IO : public Interface<Programmable_IO, 
                                              Block_Device_Operation> {
     private:
-        static constexpr uint32_t CHUNK_SECTORS = 8;
-        static constexpr uint32_t MAX_RETRIES   = 4;
+        static constexpr uint32_t MAX_ALLOWED_SECTOR_COUNT = 256;
+        static constexpr uint32_t CHUNK_SECTORS            = 8;
+
+        static constexpr uint32_t MAX_RETRIES = 4;
 
         static constexpr uint32_t SECTOR_SIZE      = 512;                                
         static constexpr uint32_t SECTOR_WORD_SIZE = SECTOR_SIZE / 
@@ -94,7 +96,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]] 
-        stdlib::status_t 
+        _status_t 
         wait_until_unbusy_or_error() const noexcept;
 
 
@@ -153,7 +155,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]] 
-        stdlib::status_t 
+        _status_t 
         wait_until_ready_or_error() const noexcept;
 
 
@@ -197,7 +199,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         try_drive_identify(_OUT_ uint16_t* const id_command_buffer,
                            _IN_  const uint8_t drive_select) const noexcept;
 
@@ -240,7 +242,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]] 
-        stdlib::status_t 
+        _status_t 
         identify_drive(_OUT_ uint16_t* const id_command_buffer,
                        _IN_  const uint8_t drive_select,
                        _IN_  const uint16_t io_base,
@@ -271,7 +273,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]]
-        stdlib::status_t 
+        _status_t 
         probe_and_configure_channel(_IN_ const uint16_t io_port,
                                     _IN_ const uint16_t control_register) 
                                     noexcept;
@@ -306,33 +308,9 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         init_channel(_IN_ const uint16_t io_port, 
                      _IN_ const uint16_t control_register) noexcept;
-
-
-        /**
-         * @brief Waits until the ATA status register indicates that a sector
-         *        transfer can proceed.
-         * 
-         * @param buffer       Pointer to a buffer for the sector data.
-         * @param sector_count Number of sectors to transfer.
-         * 
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the polls.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
-         *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
-         */
-        [[nodiscard]]
-        stdlib::status_t
-        wait_until_sector_transfer_ready() const noexcept;
 
 
         /**
@@ -361,7 +339,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]] 
-        stdlib::status_t
+        _status_t
         transfer_sector_data(_INOUT_ uint16_t*& buffer,
                              _IN_    const uint32_t sector_count) const noexcept;
 
@@ -396,7 +374,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]] 
-        stdlib::status_t 
+        _status_t 
         start_pio_transfer(_INOUT_ uint16_t*& buffer,
                            _IN_    const uint32_t relative_lba,
                            _IN_    const uint32_t sector_count) const noexcept;
@@ -432,7 +410,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         try_chunk_transfer(_INOUT_ uint16_t*& buffer,
                            _IN_    const uint32_t relative_lba,
                            _IN_    const uint32_t chunk) const noexcept;
@@ -478,9 +456,8 @@ namespace drivers::storage
          *          Default case.
          */   
         [[nodiscard]]
-        stdlib::status_t 
+        _status_t 
         execute_transfer_request(_INOUT_ uint16_t*& buffer,
-                                 _IN_    const uint32_t buffer_size,
                                  _IN_    uint32_t relative_lba,
                                  _IN_    uint32_t sector_count) noexcept;
 
@@ -527,7 +504,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         init(_OUT_ Storage_Capabilities& capabilities) noexcept override;
 
 
@@ -571,7 +548,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         load_sectors(_INOUT_ Block_Device_Operation& operation) 
                      noexcept override;
 
@@ -616,7 +593,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         store_sectors(_INOUT_ Block_Device_Operation& operation) 
                       noexcept override;
 

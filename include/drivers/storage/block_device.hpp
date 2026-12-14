@@ -10,8 +10,6 @@ namespace drivers::storage
 {
     class Block_Device final {
     private:
-        static constexpr uint32_t MAX_ALLOWED_SECTOR_COUNT = 256;
-
         Programmable_IO driver;
         Storage_Capabilities capabilities;
 
@@ -46,7 +44,7 @@ namespace drivers::storage
          *          Default case.
          */
         [[nodiscard]] 
-        status_t 
+        _status_t 
         validate_transfer_request(_IN_ const uint16_t* const buffer,
                                   _IN_ const uint32_t buffer_size,
                                   _IN_ const uint32_t relative_lba, 
@@ -54,10 +52,17 @@ namespace drivers::storage
     
 
     public:
-        Block_Device() noexcept;
+        _API_
+        Block_Device() noexcept = default;
 
         
+        _API_
         ~Block_Device() noexcept = default;
+
+
+        _API_
+        void
+        init() noexcept;
 
 
         /**
@@ -100,7 +105,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        status_t
+        _status_t
         load_sectors(_INOUT_ Block_Device_Operation& operation) noexcept;
 
 
@@ -144,7 +149,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        status_t
+        _status_t
         store_sectors(_INOUT_ Block_Device_Operation& operation) noexcept;
 
 

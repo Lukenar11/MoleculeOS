@@ -62,7 +62,7 @@ namespace drivers::vga
          *          default case
          */
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         convert_color(_INOUT_ uint16_t& color) noexcept;
 
 
@@ -84,7 +84,7 @@ namespace drivers::vga
          *          default case
          */
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         endcode_symbol_colors(_OUT_ uint16_t& encoded_foreground_color,
                               _OUT_ uint16_t& encoded_background_color,
                               _IN_  const Text_Cell symbol) noexcept;
@@ -105,7 +105,7 @@ namespace drivers::vga
          *          default case.
          */
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
                               _IN_  const Text_Cell& symbol) noexcept;
 
@@ -154,7 +154,7 @@ namespace drivers::vga
          */
         _API_
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         fill_screen(_IN_ const Text_Cell& symbol) noexcept override;
 
 
@@ -173,7 +173,7 @@ namespace drivers::vga
          */
         _API_
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
                       _IN_ const Text_Cell& symbol) noexcept override;

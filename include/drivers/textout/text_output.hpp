@@ -90,7 +90,7 @@ namespace drivers::textout
          */
         _API_
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         fill_screen(_IN_ Text_Cell symbol) noexcept;
 
 
@@ -115,7 +115,7 @@ namespace drivers::textout
          */
         _API_
         [[nodiscard]]
-        stdlib::status_t
+        _status_t
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
                       _IN_ Text_Cell symbol) noexcept;
@@ -138,7 +138,7 @@ namespace drivers::textout
          */
         _API_
         [[nodiscard]]
-        status_t
+        _status_t
         get_symbol_at(_OUT_ Text_Cell& symbol,
                       _IN_  const uint32_t x,
                       _IN_  const uint32_t y) noexcept;

@@ -37,7 +37,7 @@ namespace kernel
     void 
     main() noexcept {
         heap::init(&_heap_start_, &_heap_end_);
-        
+
         user_terminal.init();
 
         while (true) {

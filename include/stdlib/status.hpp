@@ -131,7 +131,7 @@ namespace stdlib
         IO_ERROR       = 0x4000'0004,
         DEVICE_FAULT   = 0x4000'0005,
     };
-
-
-    using status_t = Status;
 } // namespace stdlib
+
+
+using _status_t = stdlib::Status;

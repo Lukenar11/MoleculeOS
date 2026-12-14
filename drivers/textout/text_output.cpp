@@ -93,9 +93,9 @@ namespace drivers::textout
      */
     _API_
     [[nodiscard]]
-    stdlib::status_t
+    _status_t
     Text_Output::fill_screen(_IN_ Text_Cell symbol) noexcept {
-        stdlib::status_t status     = stdlib::Status::SUCCESS;
+        _status_t status     = stdlib::Status::SUCCESS;
         bool_t symbol_was_sanitized = false;
 
         symbol = sanitize_symbol(symbol_was_sanitized, symbol);
@@ -130,11 +130,11 @@ namespace drivers::textout
      */
     _API_
     [[nodiscard]]
-    stdlib::status_t
+    _status_t
     Text_Output::set_symbol_at(_IN_ const uint32_t x,
                                _IN_ const uint32_t y,
                                _IN_ Text_Cell symbol) noexcept {
-        stdlib::status_t status = stdlib::Status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         if (x >= Backend::screen_width() || 
             y >= Backend::screen_height()) [[unlikely]] {
@@ -172,11 +172,11 @@ namespace drivers::textout
      */
     _API_
     [[nodiscard]]
-    stdlib::status_t
+    _status_t
     Text_Output::get_symbol_at(_OUT_ Text_Cell& symbol,
                                _IN_  const uint32_t x,
                                _IN_  const uint32_t y) noexcept {
-        stdlib::status_t status = stdlib::Status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         symbol = {};
 
@@ -201,7 +201,6 @@ namespace drivers::textout
      */
     _API_
     [[nodiscard]]
-    static
     uint32_t
     Text_Output::screen_width() noexcept {
         return Backend::screen_width();
@@ -217,7 +216,6 @@ namespace drivers::textout
      */
     _API_
     [[nodiscard]]
-    static
     uint32_t
     Text_Output::screen_height() noexcept {
         return Backend::screen_height();

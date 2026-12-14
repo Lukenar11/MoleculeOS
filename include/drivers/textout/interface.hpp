@@ -47,7 +47,7 @@ namespace drivers::textout
         _API_ 
         [[nodiscard]]
         virtual
-        stdlib::status_t 
+        _status_t 
         fill_screen(_IN_ const T& symbol) noexcept = 0;
 
 
@@ -61,7 +61,7 @@ namespace drivers::textout
         _API_ 
         [[nodiscard]]
         virtual
-        stdlib::status_t 
+        _status_t 
         set_symbol_at(_IN_ const uint32_t x,
                       _IN_ const uint32_t y,
                       _IN_ const T& symbol) noexcept = 0;

@@ -66,7 +66,7 @@ typedef char char_t;
 typedef void anyptr_t;
 
 #ifdef _ARCHITECTURE_I386_
-typedef uint32_t size_t
+typedef uint32_t size_t;
 #else
 #   error Architecture is not supported!
 #endif

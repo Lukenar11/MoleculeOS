@@ -61,7 +61,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         virtual
-        status_t
+        _status_t
         init(_OUT_ Storage_Capabilities& capabilities) noexcept = 0;
 
 
@@ -78,7 +78,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         virtual 
-        status_t
+        _status_t
         load_sectors(_INOUT_ T& operation) noexcept = 0;
 
 
@@ -95,7 +95,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         virtual
-        status_t
+        _status_t
         store_sectors(_INOUT_ T& operation) noexcept = 0;
 
 

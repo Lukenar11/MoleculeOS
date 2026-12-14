@@ -60,9 +60,9 @@ namespace drivers::vga
      *          default case
      */
     [[nodiscard]]
-    stdlib::status_t
+    _status_t
     Text_Mode::convert_color(_INOUT_ uint16_t& color) noexcept {
-        stdlib::status_t status = stdlib::Status::INVALID_PARAMETER;
+        _status_t status = stdlib::Status::INVALID_PARAMETER;
 
         struct Color_Mapping final {
             TA source;
@@ -119,11 +119,11 @@ namespace drivers::vga
      *          default case
      */
     [[nodiscard]]
-    stdlib::status_t
+    _status_t
     Text_Mode::endcode_symbol_colors(_OUT_ uint16_t& encoded_foreground_color,
                                      _OUT_ uint16_t& encoded_background_color,
                                      _IN_  const Text_Cell symbol) noexcept {
-        stdlib::status_t status = stdlib::Status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         uint16_t 
         foreground_color = static_cast<uint16_t>(symbol.foreground_color);
@@ -166,15 +166,15 @@ namespace drivers::vga
      *          default case
      */
     [[nodiscard]]
-    stdlib::status_t
+    _status_t
     Text_Mode::assemble_buffer_entry(_OUT_ uint16_t& buffer_entry,
                                      _IN_  const Text_Cell& symbol) noexcept {
         uint16_t foreground_color = 0;
         uint16_t background_color = 0;
 
-        stdlib::status_t status = endcode_symbol_colors(foreground_color, 
-                                                        background_color, 
-                                                        symbol);
+        _status_t status = endcode_symbol_colors(foreground_color, 
+                                                 background_color, 
+                                                 symbol);
 
         buffer_entry = 0;
 
@@ -213,7 +213,7 @@ namespace drivers::vga
     Text_Cell
     Text_Mode::disassemble_buffer_entry(_IN_ const uint16_t buffer_entry) 
                                         noexcept {
-        stdlib::status_t status = stdlib::Status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
         Text_Cell text_cell     = {};
 
         uint16_t foreground_color = (buffer_entry >> FOREGROUND_SHIFT) & 
@@ -266,10 +266,10 @@ namespace drivers::vga
      */
     _API_ 
     [[nodiscard]]
-    stdlib::status_t 
+    _status_t 
     Text_Mode::fill_screen(_IN_ const Text_Cell& symbol) noexcept {
         uint16_t buffer_entry         = 0;
-        const stdlib::status_t status = assemble_buffer_entry(buffer_entry, 
+        const _status_t status = assemble_buffer_entry(buffer_entry, 
                                                               symbol);
 
         if (status == stdlib::Status::SUCCESS) [[likely]] {
@@ -298,12 +298,12 @@ namespace drivers::vga
      */
     _API_ 
     [[nodiscard]]
-    stdlib::status_t 
+    _status_t 
     Text_Mode::set_symbol_at(_IN_ const uint32_t x,
                              _IN_ const uint32_t y,
                              _IN_ const Text_Cell& symbol) noexcept {
         uint16_t buffer_entry         = 0;
-        const stdlib::status_t status = assemble_buffer_entry(buffer_entry, 
+        const _status_t status = assemble_buffer_entry(buffer_entry, 
                                                               symbol);
 
         if (status == stdlib::Status::SUCCESS) [[likely]] {
