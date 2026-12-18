@@ -1,6 +1,6 @@
 #pragma once
 
-#include "drivers/storage/ata_pio.hpp"
+#include "drivers/storage/ata_programmable_io.hpp"
 
 #include <include/stdlib/sal.hpp>
 #include <include/stdlib/types.hpp>

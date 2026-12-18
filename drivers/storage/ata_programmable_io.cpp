@@ -10,7 +10,7 @@
  */
 
 
-#include "ata_pio.hpp"
+#include "ata_programmable_io.hpp"
 
 #include <include/stdlib/array.hpp>
 #include <include/stdlib/platform_io.hpp>
