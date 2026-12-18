@@ -123,6 +123,18 @@ namespace drivers::storage
     /**
      * @brief Polls the ATA status register until busy clears or 
      *        an error appeared.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t 
@@ -130,7 +142,7 @@ namespace drivers::storage
         _status_t status   = stdlib::Status::TIMEOUT;
         uint8_t ata_status = 0;
 
-        for (diff_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
+        for (diff_t timeout = MAX_POLLS; timeout >= 0; --timeout) [[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
             if (ata_status & static_cast<uint8_t>(Driver_Status::BSY)) {
@@ -202,7 +214,7 @@ namespace drivers::storage
 
         uint8_t ata_status = 0;
         
-        for (diff_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
+        for (diff_t timeout = MAX_POLLS; timeout >= 0; --timeout) [[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
             if (!(ata_status & static_cast<uint8_t>(Driver_Status::BSY)) && 
@@ -218,6 +230,9 @@ namespace drivers::storage
      * 
      * @param retries 
      *        Retry counter that may be adjusted for certain errors.
+     * 
+     * @return `true`/`false` 
+     *          If the ATA error is not retryable.
      */
     [[nodiscard]]
     bool_t
@@ -246,6 +261,18 @@ namespace drivers::storage
     /**
      * @brief Polls the ATA status register until device ready is set or 
      *        an error appeared.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t
@@ -253,7 +280,7 @@ namespace drivers::storage
         _status_t status   = stdlib::Status::TIMEOUT;
         uint8_t ata_status = 0;
 
-        for (diff_t timeout = 5'000'000; timeout >= 0; --timeout)[[likely]] {
+        for (diff_t timeout = MAX_POLLS; timeout >= 0; --timeout)[[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
             if (ata_status & static_cast<uint8_t>(Driver_Status::BSY)) {
@@ -309,6 +336,18 @@ namespace drivers::storage
      *                          `IDENTIFY` data.
      * @param drive_select      Drive/Head register value,
      *                          selecting master or slave.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t
@@ -365,6 +404,18 @@ namespace drivers::storage
      * @param control_register  Control register port of the ATA channel.
      * @param lba_mode          Drive/Head register base flags for the
      *                          LBA operation.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t
@@ -400,6 +451,21 @@ namespace drivers::storage
      *
      * @param io_port          Base I/O port of the ATA channel.
      * @param control_register Control register port of the ATA channel.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If LBA-Addressing are not supported.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t
@@ -466,6 +532,15 @@ namespace drivers::storage
     }
 
 
+    /**
+     * @brief Checks if an ATA channel is valid.
+     * 
+     * @param io_port          Base I/O port of the ATA channel.
+     * @param control_register Control register port of the ATA channel.
+     * 
+     * @return `true`/`false`
+     *          If the ATA channel is valid or not valid
+     */
     [[nodiscard]]
     bool_t
     ATA_Programmable_IO::is_valid_channel(_IN_ const uint16_t io_port,
@@ -488,6 +563,21 @@ namespace drivers::storage
      *
      * @param io_port          Base I/O port of the ATA channel.
      * @param control_register Control register port of the ATA channel.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If LBA-Addressing are not supported.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t
@@ -524,6 +614,18 @@ namespace drivers::storage
      *
      * @param buffer       Pointer to a buffer for the sector data.
      * @param sector_count Number of sectors to transfer.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t 
@@ -553,6 +655,7 @@ namespace drivers::storage
             }
 
             buffer += SECTOR_WORD_SIZE;
+
             delay();
         }
 
@@ -560,6 +663,26 @@ namespace drivers::storage
     }
 
 
+    /**
+     * @brief Performs a `PIO` read or write operation for 
+     *        a given number of sectors, flushes the hard-drive cache and 
+     *        waits if an `WRITE` operation is performed.
+     * 
+     * @param buffer       Pointer to a buffer for sector data.
+     * @param sector_count Number of sectors to transfer.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
+     */
     [[nodiscard]]
     _status_t
     ATA_Programmable_IO::run_pio_transfer(_INOUT_ uint16_t*& buffer,
@@ -588,8 +711,20 @@ namespace drivers::storage
      *        at a specific LBA address.
      *
      * @param buffer       Pointer to a buffer for sector data.
-     * @param relative_lba LBA start address.
+     * @param absolute_lba absolute LBA start address.
      * @param sector_count Number of sectors to transfer.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t 
@@ -641,8 +776,20 @@ namespace drivers::storage
      *        with error and retries handling.
      *
      * @param buffer       Pointer to a buffer for sector data.
-     * @param relative_lba LBA start address.
-     * @param chunk        Number of sectors in this transfer chunk.
+     * @param absolute_lba LBA start address.
+     * @param sector_count Number of sectors to read or write.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
     _status_t
@@ -685,6 +832,24 @@ namespace drivers::storage
     }
 
 
+    /**
+     * @brief Checks whether a memory access operation is within the
+     *        allowed LBA range.
+     *
+     * @param relative_lba absolute LBA start address.
+     * @param absolute_lba LBA start address.
+     * @param sector_count Number of sectors to read or write.
+     * 
+     * @retval `OUT_OF_BOUNDS`
+     *          If the relative and 
+     *          absolute LBA is to smal or is to not supported.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If LBA-Addressing are not supported.
+     * 
+     * @retval `SUCCESS`
+     *          default case
+     */
     [[nodiscard]]
     _status_t
     ATA_Programmable_IO::validate_transfer_request(_IN_ const uint32_t relative_lba,
@@ -722,6 +887,25 @@ namespace drivers::storage
      * @param buffer       Pointer to a buffer for sector data.
      * @param relative_lba LBA start address.
      * @param sector_count Number of sectors to transfer.
+     * 
+     * @retval `OUT_OF_BOUNDS`
+     *          If the relative and 
+     *          absolute LBA is to smal or is to not supported.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If LBA-Addressing are not supported.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */ 
     [[nodiscard]]
     _status_t
@@ -786,6 +970,24 @@ namespace drivers::storage
      * @brief Initializes the ATA-PIO driver.
      * 
      * @param capabilities Properties about the storage access driver.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If LBA-Addressing are not supported.
+     * 
+     * @retval `INTERNAL_ERROR`
+     *          If an internal unknown error occurs.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]
@@ -840,6 +1042,25 @@ namespace drivers::storage
      *
      * @param operation Operation struct with buffer pointer,
      *                  start LBA and sector count.
+     * 
+     * @retval `OUT_OF_BOUNDS`
+     *          If the relative and 
+     *          absolute LBA is to smal or is to not supported.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If LBA-Addressing are not supported.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]
@@ -866,6 +1087,25 @@ namespace drivers::storage
      *
      * @param operation Operation struct with buffer pointer,
      *                  start LBA and sector count.
+     * 
+     * @retval `OUT_OF_BOUNDS`
+     *          If the relative and 
+     *          absolute LBA is to smal or is to not supported.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If LBA-Addressing are not supported.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]

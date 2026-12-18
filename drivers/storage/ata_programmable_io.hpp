@@ -36,6 +36,7 @@ namespace drivers::storage
         static constexpr uint32_t CHUNK_SECTORS            = 8;
 
         static constexpr uint32_t MAX_RETRIES = 4;
+        static constexpr diff_t MAX_POLLS     = 5'000'000;
 
         static constexpr uint32_t SECTOR_SIZE      = 512;                                
         static constexpr uint32_t SECTOR_WORD_SIZE = SECTOR_SIZE / 
@@ -80,20 +81,20 @@ namespace drivers::storage
 
 
         /**
-         * @brief Polls the ATA status register until device ready is set or 
+         * @brief Polls the ATA status register until busy clears or 
          *        an error appeared.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the polls.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * 
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]] 
         _status_t 
@@ -130,7 +131,7 @@ namespace drivers::storage
          * @param retries 
          *        Retry counter that may be adjusted for certain errors.
          * 
-         * @return `true/false` 
+         * @return `true`/`false` 
          *          If the ATA error is not retryable.
          */
         [[nodiscard]]
@@ -141,18 +142,18 @@ namespace drivers::storage
         /**
          * @brief Polls the ATA status register until device ready is set or 
          *        an error appeared.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the polls.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * 
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]] 
         _status_t 
@@ -179,24 +180,18 @@ namespace drivers::storage
          *                          `IDENTIFY` data.
          * @param drive_select      Drive/Head register value,
          *                          selecting master or slave.
-         *
-         * @retval `INVALID_PARAMETER`
-         *          If `id_command_buffer` is a `nullptr`.
-         *
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-         *          If `drive_select` is invalid.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an unrecoverable ATA error is reported.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the hard drive enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * 
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]]
         _status_t
@@ -216,30 +211,18 @@ namespace drivers::storage
          * @param control_register  Control register port of the ATA channel.
          * @param lba_mode          Drive/Head register base flags for the
          *                          LBA operation.
-         *
-         * @retval `INVALID_PARAMETER`
-         *          If the pointer to `id_command_buffer` is `nullptr`.
          * 
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B` 
-         *          If `drive_select` is invalid.
-         *
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
-         *          If `io_base` is not a valid ATA channel.
-         *
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_D`
-         *          If the `control_register` port is invalid.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the `IDENTIFY` operation.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the hard drive enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]] 
         _status_t 
@@ -256,21 +239,21 @@ namespace drivers::storage
          *
          * @param io_port          Base I/O port of the ATA channel.
          * @param control_register Control register port of the ATA channel.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the `IDENTIFY` operation.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * 
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no channel is configured.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `UNSUPPORTED_OPERATION`
+         *          If LBA-Addressing are not supported.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]]
         _status_t 
@@ -279,6 +262,15 @@ namespace drivers::storage
                                     noexcept;
 
 
+        /**
+         * @brief Checks if an ATA channel is valid.
+         * 
+         * @param io_port          Base I/O port of the ATA channel.
+         * @param control_register Control register port of the ATA channel.
+         * 
+         * @return `true`/`false`
+         *          If the ATA channel is valid or not valid
+         */
         [[nodiscard]]
         bool_t
         is_valid_channel(_IN_ const uint16_t io_port,
@@ -292,27 +284,21 @@ namespace drivers::storage
          *
          * @param io_port          Base I/O port of the ATA channel.
          * @param control_register Control register port of the ATA channel.
-         *
-         * @retval `INVALID_PARAMETER`
-         *          If `io_port` is not a valid ATA channel.
-         *
-         * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-         *          If the `control_register` port is invalid.
-         *
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no device is configured.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If probing fails with an unrecoverable ATA error.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * 
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `UNSUPPORTED_OPERATION`
+         *          If LBA-Addressing are not supported.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]]
         _status_t
@@ -326,24 +312,18 @@ namespace drivers::storage
          *
          * @param buffer       Pointer to a buffer for the sector data.
          * @param sector_count Number of sectors to transfer.
-         *
-         * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-         *          If `buffer` is a `nullptr`.
          * 
-         * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_B`
-         *          If `sector_count` is `0`.
-         * 
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the transfer or polls.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]] 
         _status_t
@@ -351,6 +331,26 @@ namespace drivers::storage
                              _IN_    const uint32_t sector_count) const noexcept;
 
 
+        /**
+         * @brief Performs a `PIO` read or write operation for 
+         *        a given number of sectors, flushes the hard-drive cache and 
+         *        waits if an `WRITE` operation is performed.
+         * 
+         * @param buffer       Pointer to a buffer for sector data.
+         * @param sector_count Number of sectors to transfer.
+         * 
+         * @retval `TIMEOUT`
+         *          If no response is received in the timeout period.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
+         */
         [[nodiscard]]
         _status_t
         run_pio_transfer(_INOUT_ uint16_t*& buffer,
@@ -362,29 +362,20 @@ namespace drivers::storage
          *        at a specific LBA address.
          *
          * @param buffer       Pointer to a buffer for sector data.
-         * @param relative_lba LBA start address.
+         * @param absolute_lba absolute LBA start address.
          * @param sector_count Number of sectors to transfer.
-         *
-         * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-         *          If `buffer` is a `nullptr`.
-         *
-         * @retval `status::ATA_INVALID_LBA | status::flags::PARAM_B`
-         *          If `relative_lba` is outside the valid partition range.
-         *
-         * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_C`
-         *          If `sector_count` is `0`.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the polls.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * 
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]] 
         _status_t 
@@ -398,29 +389,20 @@ namespace drivers::storage
          *        with error and retries handling.
          *
          * @param buffer       Pointer to a buffer for sector data.
-         * @param relative_lba LBA start address.
-         * @param chunk        Number of sectors in this transfer chunk.
+         * @param absolute_lba LBA start address.
+         * @param sector_count Number of sectors to read or write.
          * 
-         * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-         *          If `buffer` is a `nullptr`.
-         *
-         * @retval `status::ATA_INVALID_LBA | status::flags::PARAM_B`
-         *          If `relative_lba` is outside the valid partition range.
-         *
-         * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_C`
-         *          If `chunk` is `0`.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the polls.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]]
         _status_t
@@ -429,6 +411,24 @@ namespace drivers::storage
                            _IN_    const uint32_t sector_count) const noexcept;
 
 
+        /**
+         * @brief Checks whether a memory access operation is within the
+         *        allowed LBA range.
+         *
+         * @param relative_lba absolute LBA start address.
+         * @param absolute_lba LBA start address.
+         * @param sector_count Number of sectors to read or write.
+         * 
+         * @retval `OUT_OF_BOUNDS`
+         *          If the relative and 
+         *          absolute LBA is to smal or is to not supported.
+         * 
+         * @retval `UNSUPPORTED_OPERATION`
+         *          If LBA-Addressing are not supported.
+         * 
+         * @retval `SUCCESS`
+         *          default case
+         */
         [[nodiscard]]
         _status_t
         validate_transfer_request(_IN_ const uint32_t relative_lba,
@@ -442,40 +442,28 @@ namespace drivers::storage
          *        operations over a specific sector range.
          *
          * @param buffer       Pointer to a buffer for sector data.
-         * @param buffer_size  Buffer byte size.
          * @param relative_lba LBA start address.
          * @param sector_count Number of sectors to transfer.
          * 
-         * @note If `sector_count` is `0`, the `sector_count` is set to `256`.
+         * @retval `OUT_OF_BOUNDS`
+         *          If the relative and 
+         *          absolute LBA is to smal or is to not supported.
          * 
-         * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-         *          If `buffer` is a `nullptr`.
-         *
-         * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_B`
-         *          If `buffer_size` is too small for the requested transfer.
+         * @retval `UNSUPPORTED_OPERATION`
+         *          If LBA-Addressing are not supported.
          * 
-         * @retval `status::ATA_INVALID_LBA | status::flags::PARAM_C`
-         *          If `relative_lba` is outside the valid partition range or 
-         *          the requested transfer range exceeds the partition length.
-         *
-         * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_D`
-         *          If `sector_count` exceeds the allowed maximum sectorcount.
-         * 
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no device is configured.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the transfer.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
-         */   
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
+         */ 
         [[nodiscard]]
         _status_t 
         execute_transfer_request(_INOUT_ uint16_t*& buffer,
@@ -505,23 +493,23 @@ namespace drivers::storage
          * 
          * @param capabilities Properties about the storage access driver.
          * 
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no device is found.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If initialisation fails with an unrecoverable ATA error.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
          * 
-         * @retval `status::FAIL`
-         *          Internal driver error.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `UNSUPPORTED_OPERATION`
+         *          If LBA-Addressing are not supported.
+         * 
+         * @retval `INTERNAL_ERROR`
+         *          If an internal unknown error occurs.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         _API_
         [[nodiscard]]
@@ -530,42 +518,30 @@ namespace drivers::storage
 
 
         /**
-         * @brief Performings chunked read
+         * @brief Performs chunked read
          *        operations over a specific sector range.
          *
          * @param operation Operation struct with buffer pointer,
          *                  start LBA and sector count.
          * 
-         * @note If `operation.sector_count` is `0`, 
-         *       the `operation.sector_count` isset to `256`.
+         * @retval `OUT_OF_BOUNDS`
+         *          If the relative and 
+         *          absolute LBA is to smal or is to not supported.
          * 
-         * @retval `status::NULL_POINTER`
-         *          If `buffer` is a `nullptr`.
-         *
-         * @retval `status::BUFFER_TOO_SMALL`
-         *          If `buffer_size` is too small for the requested transfer.
+         * @retval `UNSUPPORTED_OPERATION`
+         *          If LBA-Addressing are not supported.
          * 
-         * @retval `status::ATA_INVALID_LBA`
-         *          If `relative_lba` is outside the valid partition range or 
-         *          the requested transfer range exceeds the partition length.
-         *
-         * @retval `status::ATA_INVALID_SECTOR_COUNT`
-         *          If `sector_count` exceeds the allowed maximum sectorcount.
-         * 
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no device is configured.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the transfer.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         _API_
         [[nodiscard]]
@@ -575,42 +551,30 @@ namespace drivers::storage
 
 
         /**
-         * @brief Performings chunked write
+         * @brief Performs chunked write
          *        operations over a specific sector range.
          *
          * @param operation Operation struct with buffer pointer,
          *                  start LBA and sector count.
          * 
-         * @note If `operation.sector_count` is `0`, 
-         *       the `operation.sector_count` isset to `256`.
+         * @retval `OUT_OF_BOUNDS`
+         *          If the relative and 
+         *          absolute LBA is to smal or is to not supported.
          * 
-         * @retval `status::NULL_POINTER`
-         *          If `buffer` is a `nullptr`.
-         *
-         * @retval `status::BUFFER_TOO_SMALL`
-         *          If `buffer_size` is too small for the requested transfer.
+         * @retval `UNSUPPORTED_OPERATION`
+         *          If LBA-Addressing are not supported.
          * 
-         * @retval `status::ATA_INVALID_LBA`
-         *          If `relative_lba` is outside the valid partition range or 
-         *          the requested transfer range exceeds the partition length.
-         *
-         * @retval `status::ATA_INVALID_SECTOR_COUNT`
-         *          If `sector_count` exceeds the allowed maximum sectorcount.
-         * 
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no device is configured.
-         *
-         * @retval `stdlib::Status::IO_ERROR`
-         *          If an error is reported during the transfer.
-         *
-         * @retval `stdlib::Status::DEVICE_FAULT`
-         *          If the device enters an error state.
-         *
-         * @retval `stdlib::Status::TIMEOUT`
+         * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * 
+         * @retval `IO_ERROR`
+         *          If an error is reported during the polls.
+         * 
+         * @retval `DEVICE_FAULT`
+         *          If the device enters an error state.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         _API_
         [[nodiscard]]
