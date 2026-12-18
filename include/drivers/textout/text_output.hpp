@@ -15,7 +15,10 @@
 #   include "arch/i386/drivers/vga/text_mode.hpp"
 
 
-using Text_Output_Backend = drivers::vga::Text_Mode;
+namespace
+{
+    using Text_Output_Backend = drivers::vga::Text_Mode;
+} // namespace
 #else
 #   error Architecture is not supported!
 #endif

@@ -2,6 +2,7 @@
 
 #include <include/stdlib/status.hpp>
 
+
 namespace kernel::sys
 {
     void 
@@ -27,7 +28,6 @@ namespace drivers::storage
                                             _IN_ const uint32_t block_offset,
                                             _IN_ const uint32_t to_transfer) 
                                             const noexcept {
-
         _status_t status = stdlib::Status::SUCCESS;
 
         uint32_t required_bytes = 0;

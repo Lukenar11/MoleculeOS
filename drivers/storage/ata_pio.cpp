@@ -19,26 +19,12 @@
 namespace drivers::storage
 {
     /**
-     * @brief Defines driver action states.
-     * 
-     * @note This is an abstract representation of the 
-     *       user requested driver operation and 
-     *       has nothing to do with the ATA protocol.
-     */
-    enum class Programmable_IO::Driver_Action : uint8_t {
-        NONE  = 0x00,
-        READ  = 0x01,
-        WRITE = 0x02
-    };
-
-
-    /**
      * @brief Defines the available ATA status codes.
      * 
      * @details The values ​​correspond to the status codes from the 
      *          ATA status register, defined by the ATA specification.
      */
-    enum class Programmable_IO::ATA_Status : uint8_t {
+    enum class ATA_Programmable_IO::Driver_Status : uint8_t {
         ERR  = 0x01,
         DRQ  = 0x08,
         DF   = 0x20,
@@ -53,7 +39,7 @@ namespace drivers::storage
      * @details The values ​​correspond to the error codes from the 
      *          ATA error register, defined by the ATA specification.
      */
-    enum class Programmable_IO::ATA_Error : uint8_t {
+    enum class ATA_Programmable_IO::Driver_Error : uint8_t {
         AMNF  = 0x01,
         TK0NF = 0x02,
         ABRT  = 0x04,
@@ -71,7 +57,7 @@ namespace drivers::storage
      * @details The values correspond to the command register codes
      *          defined by the ATA specification.
      */
-    enum class Programmable_IO::ATA_Command : uint8_t {
+    enum class ATA_Programmable_IO::Driver_Command : uint8_t {
         READ_SECTORS    = 0x20,
         WRITE_SECTORS   = 0x30,
         FLUSH_CACHE     = 0xE7,
@@ -85,7 +71,7 @@ namespace drivers::storage
      * @details The values correspond to the control register bits,
      *          defined by the ATA specification.
      */
-    enum class Programmable_IO::ATA_Control : uint8_t {
+    enum class ATA_Programmable_IO::Driver_Control : uint8_t {
         DCR_DEFAULT = 0x00,
         RST         = 0x04
     };
@@ -97,7 +83,7 @@ namespace drivers::storage
      * @details The values correspond to the standard primary and secondary
      *          ATA channel base addresses for the data and control registers.
      */
-    enum class Programmable_IO::ATA_Port : uint16_t {
+    enum class ATA_Programmable_IO::Driver_Port : uint16_t {
         IDE_SECONDARY_IO_BASE  = 0x0170,
         IDE_PRIMARY_IO_BASE    = 0x01F0,
         IDE_SECONDARY_DCR_BASE = 0x0376,
@@ -112,11 +98,25 @@ namespace drivers::storage
      *          used to select the master or slave device and to prepare the
      *          Drive/Head register for ATA access.
      */
-    enum class Programmable_IO::ATA_Device : uint8_t {
+    enum class ATA_Programmable_IO::Driver_Device : uint8_t {
         MASTER_SELECT = 0xA0,
         SLAVE_SELECT  = 0xB0,
         MASTER        = 0xE0,
         SLAVE         = 0xF0
+    };
+
+
+    /**
+     * @brief Defines driver action states.
+     * 
+     * @note This is an abstract representation of the 
+     *       user requested driver operation and 
+     *       has nothing to do with the ATA protocol.
+     */
+    enum class ATA_Programmable_IO::Driver_Action : uint8_t {
+        NONE  = 0x00,
+        READ  = 0x01,
+        WRITE = 0x02
     };
 
 
@@ -126,29 +126,29 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t 
-    Programmable_IO::wait_until_unbusy_or_error() const noexcept {
+    ATA_Programmable_IO::wait_until_unbusy_or_error() const noexcept {
         _status_t status   = stdlib::Status::TIMEOUT;
         uint8_t ata_status = 0;
 
         for (diff_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
-            if (ata_status & static_cast<uint8_t>(ATA_Status::BSY)) {
+            if (ata_status & static_cast<uint8_t>(Driver_Status::BSY)) {
                 continue;
             }
 
-            if (ata_status & static_cast<uint8_t>(ATA_Status::ERR)) {
+            if (ata_status & static_cast<uint8_t>(Driver_Status::ERR)) {
                 status = stdlib::Status::IO_ERROR;
                 break;
             }
 
-            if (ata_status & static_cast<uint8_t>(ATA_Status::DF)) {
+            if (ata_status & static_cast<uint8_t>(Driver_Status::DF)) {
                 status = stdlib::Status::DEVICE_FAULT;
                 break;
             }
 
-            if (!(ata_status & static_cast<uint8_t>(ATA_Status::DRDY)) ||
-                 (ata_status & static_cast<uint8_t>(ATA_Status::DRQ))) {
+            if (!(ata_status & static_cast<uint8_t>(Driver_Status::DRDY)) ||
+                 (ata_status & static_cast<uint8_t>(Driver_Status::DRQ))) {
                 continue;
             }
 
@@ -173,7 +173,7 @@ namespace drivers::storage
      *          a delay of 500 ns is introduced as a safety measure.
      */
     void 
-    Programmable_IO::delay() const noexcept {
+    ATA_Programmable_IO::delay() const noexcept {
         for (size_t ns_delay = 0; ns_delay < 5; ns_delay++) [[likely]] {
             stdlib::byte_input(identify_data.device_control_register);
         }
@@ -185,9 +185,9 @@ namespace drivers::storage
      *        until the controller is operational again.
      */
     void 
-    Programmable_IO::reset_driver() const noexcept {
+    ATA_Programmable_IO::reset_driver() const noexcept {
         stdlib::byte_output(identify_data.device_control_register, 
-                            static_cast<uint8_t>(ATA_Control::RST));
+                            static_cast<uint8_t>(Driver_Control::RST));
 
         // 10µs delay
         for (size_t reset_delay = 0; reset_delay < 20; reset_delay++) 
@@ -196,7 +196,7 @@ namespace drivers::storage
         }
 
         stdlib::byte_output(identify_data.device_control_register, 
-                            static_cast<uint8_t>(ATA_Control::DCR_DEFAULT));
+                            static_cast<uint8_t>(Driver_Control::DCR_DEFAULT));
 
         delay();
 
@@ -205,8 +205,8 @@ namespace drivers::storage
         for (diff_t timeout = 5'000'000; timeout >= 0; --timeout) [[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
-            if (!(ata_status & static_cast<uint8_t>(ATA_Status::BSY)) && 
-                 (ata_status & static_cast<uint8_t>(ATA_Status::DRDY))) {
+            if (!(ata_status & static_cast<uint8_t>(Driver_Status::BSY)) && 
+                 (ata_status & static_cast<uint8_t>(Driver_Status::DRDY))) {
                 break;
             }
         }
@@ -221,8 +221,8 @@ namespace drivers::storage
      */
     [[nodiscard]]
     bool_t
-    Programmable_IO::handle_retryable_ata_error(_INOUT_ int32_t& retries) 
-                                                const noexcept {
+    ATA_Programmable_IO::handle_retryable_ata_error(_INOUT_ int32_t& retries) 
+                                                    const noexcept {
         bool_t is_retryable = false;
 
         const 
@@ -230,11 +230,11 @@ namespace drivers::storage
 
         reset_driver();
 
-        if (error_register & (static_cast<uint8_t>(ATA_Error::MC) |
-                              static_cast<uint8_t>(ATA_Error::MCR))) {
+        if (error_register & (static_cast<uint8_t>(Driver_Error::MC) |
+                              static_cast<uint8_t>(Driver_Error::MCR))) {
             is_retryable = true;
         }
-        else if (error_register & static_cast<uint8_t>(ATA_Error::TK0NF)) {
+        else if (error_register & static_cast<uint8_t>(Driver_Error::TK0NF)) {
             retries      = 1;
             is_retryable = true;
         }
@@ -249,28 +249,28 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t
-    Programmable_IO::wait_until_ready_or_error() const noexcept {
+    ATA_Programmable_IO::wait_until_ready_or_error() const noexcept {
         _status_t status   = stdlib::Status::TIMEOUT;
         uint8_t ata_status = 0;
 
         for (diff_t timeout = 5'000'000; timeout >= 0; --timeout)[[likely]] {
             ata_status = stdlib::byte_input(identify_data.status_port);
 
-            if (ata_status & static_cast<uint8_t>(ATA_Status::BSY)) {
+            if (ata_status & static_cast<uint8_t>(Driver_Status::BSY)) {
                 continue;
             }
 
-            if (ata_status & static_cast<uint8_t>(ATA_Status::ERR)) {
+            if (ata_status & static_cast<uint8_t>(Driver_Status::ERR)) {
                 status = stdlib::Status::IO_ERROR;
                 break;
             }
 
-            if (ata_status & static_cast<uint8_t>(ATA_Status::DF)) {
+            if (ata_status & static_cast<uint8_t>(Driver_Status::DF)) {
                 status = stdlib::Status::DEVICE_FAULT;
                 break;
             }
 
-            if (ata_status & static_cast<uint8_t>(ATA_Status::DRQ)) {
+            if (ata_status & static_cast<uint8_t>(Driver_Status::DRQ)) {
                 status = stdlib::Status::SUCCESS;
                 break;
             }
@@ -288,14 +288,14 @@ namespace drivers::storage
      *                     selecting master or slave.
      */
     void
-    Programmable_IO::issue_identify_command(_IN_ const uint8_t drive_select) 
-                                            const noexcept {
+    ATA_Programmable_IO::issue_identify_command(_IN_ const uint8_t drive_select) 
+                                                const noexcept {
         stdlib::byte_output(identify_data.io_port_base + 6, 
                             drive_select);
         delay();
 
         stdlib::byte_output(identify_data.io_port_base + 7, 
-                            static_cast<uint8_t>(ATA_Command::IDENTIFY_DEVICE));
+                            static_cast<uint8_t>(Driver_Command::IDENTIFY_DEVICE));
         delay();
     };
 
@@ -312,9 +312,9 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t
-    Programmable_IO::try_drive_identify(_OUT_ uint16_t* const id_command_buffer,
-                                        _IN_  const uint8_t drive_select) 
-                                        const noexcept {
+    ATA_Programmable_IO::try_drive_identify(_OUT_ uint16_t* const id_command_buffer,
+                                            _IN_  const uint8_t drive_select) 
+                                            const noexcept {
         _status_t status = stdlib::Status::SUCCESS;
 
         reset_driver();
@@ -368,12 +368,12 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t
-    Programmable_IO::identify_drive(_OUT_ uint16_t* const id_command_buffer,
-                                    _IN_  const uint8_t drive_select,
-                                    _IN_  const uint16_t io_base,
-                                    _IN_  const uint16_t control_register,
-                                    _IN_  const uint8_t lba_mode)
-                                    noexcept {
+    ATA_Programmable_IO::identify_drive(_OUT_ uint16_t* const id_command_buffer,
+                                        _IN_  const uint8_t drive_select,
+                                        _IN_  const uint16_t io_base,
+                                        _IN_  const uint16_t control_register,
+                                        _IN_  const uint8_t lba_mode)
+                                        noexcept {
         _status_t status = stdlib::Status::SUCCESS;
 
         identify_data.io_port_base            = io_base;
@@ -403,11 +403,11 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t
-    Programmable_IO::probe_and_configure_channel(_IN_ const uint16_t io_port,
-                                                 _IN_ const uint16_t control_register)
-                                                 noexcept {
-        _status_t status = stdlib::Status::NO_DEVICE;
-        uint32_t storage_size   = 0;
+    ATA_Programmable_IO::probe_and_configure_channel(_IN_ const uint16_t io_port,
+                                                     _IN_ const uint16_t control_register)
+                                                     noexcept {
+        _status_t status      = stdlib::Status::NO_DEVICE;
+        uint32_t storage_size = 0;
 
         stdlib::Array<uint16_t, SECTOR_WORD_SIZE> id_command_buffer;
 
@@ -417,13 +417,13 @@ namespace drivers::storage
         }
         devices[] = {
             { 
-                static_cast<uint8_t>(ATA_Device::MASTER_SELECT), 
-                static_cast<uint8_t>(ATA_Device::MASTER)
+                static_cast<uint8_t>(Driver_Device::MASTER_SELECT), 
+                static_cast<uint8_t>(Driver_Device::MASTER)
             },
         
             {
-                static_cast<uint8_t>(ATA_Device::SLAVE_SELECT),  
-                static_cast<uint8_t>(ATA_Device::SLAVE)
+                static_cast<uint8_t>(Driver_Device::SLAVE_SELECT),  
+                static_cast<uint8_t>(Driver_Device::SLAVE)
             }
         };
 
@@ -468,17 +468,17 @@ namespace drivers::storage
 
     [[nodiscard]]
     bool_t
-    Programmable_IO::is_valid_channel(_IN_ const uint16_t io_port,
-                                      _IN_ const uint16_t control_register) 
-                                      const noexcept {
+    ATA_Programmable_IO::is_valid_channel(_IN_ const uint16_t io_port,
+                                          _IN_ const uint16_t control_register) 
+                                          const noexcept {
         return (io_port == 
-                static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_IO_BASE) &&
+                static_cast<uint16_t>(Driver_Port::IDE_PRIMARY_IO_BASE) &&
                 control_register == 
-                static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_DCR_BASE)) ||
+                static_cast<uint16_t>(Driver_Port::IDE_PRIMARY_DCR_BASE)) ||
                (io_port == 
-                static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_IO_BASE) &&
+                static_cast<uint16_t>(Driver_Port::IDE_SECONDARY_IO_BASE) &&
                 control_register == 
-                static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_DCR_BASE));
+                static_cast<uint16_t>(Driver_Port::IDE_SECONDARY_DCR_BASE));
     }
 
 
@@ -491,9 +491,9 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t
-    Programmable_IO::init_channel(_IN_ const uint16_t io_port,
-                                  _IN_ const uint16_t control_register) 
-                                  noexcept {
+    ATA_Programmable_IO::init_channel(_IN_ const uint16_t io_port,
+                                      _IN_ const uint16_t control_register) 
+                                      noexcept {
         _status_t status = stdlib::Status::SUCCESS;
 
         if (!is_valid_channel(io_port, control_register)) [[unlikely]] {
@@ -527,9 +527,9 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t 
-    Programmable_IO::transfer_sector_data(_INOUT_ uint16_t*& buffer,
-                                          _IN_    const uint32_t sector_count) 
-                                          const noexcept { 
+    ATA_Programmable_IO::transfer_sector_data(_INOUT_ uint16_t*& buffer,
+                                              _IN_    const uint32_t sector_count) 
+                                              const noexcept { 
         _status_t status = stdlib::Status::SUCCESS;
 
         for (size_t sector = 0; sector < sector_count; sector++) [[likely]] {
@@ -562,9 +562,9 @@ namespace drivers::storage
 
     [[nodiscard]]
     _status_t
-    Programmable_IO::run_pio_transfer(_INOUT_ uint16_t*& buffer,
-                                      _IN_    const uint32_t sector_count) 
-                                      const noexcept {
+    ATA_Programmable_IO::run_pio_transfer(_INOUT_ uint16_t*& buffer,
+                                          _IN_    const uint32_t sector_count) 
+                                          const noexcept {
         _status_t status = transfer_sector_data(buffer, sector_count);
 
         if (status == stdlib::Status::SUCCESS) [[unlikely]] {
@@ -573,7 +573,7 @@ namespace drivers::storage
             if (status == stdlib::Status::SUCCESS &&
                 driver_action == Driver_Action::WRITE) [[likely]] {
                 stdlib::byte_output(identify_data.io_port_base + 7,
-                                    static_cast<uint8_t>(ATA_Command::FLUSH_CACHE));
+                                    static_cast<uint8_t>(Driver_Command::FLUSH_CACHE));
                     
                 status = wait_until_unbusy_or_error();
             }
@@ -593,10 +593,10 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t 
-    Programmable_IO::start_pio_transfer(_INOUT_ uint16_t*& buffer,
-                                        _IN_    const uint32_t absolute_lba,
-                                        _IN_    const uint32_t sector_count) 
-                                        const noexcept {
+    ATA_Programmable_IO::start_pio_transfer(_INOUT_ uint16_t*& buffer,
+                                            _IN_    const uint32_t absolute_lba,
+                                            _IN_    const uint32_t sector_count) 
+                                            const noexcept {
         _status_t status = wait_until_unbusy_or_error();
 
         if (status == stdlib::Status::SUCCESS) [[likely]] {   
@@ -620,11 +620,11 @@ namespace drivers::storage
 
             if (driver_action == Driver_Action::READ) {
                 stdlib::byte_output(identify_data.io_port_base + 7, 
-                                    static_cast<uint8_t>(ATA_Command::READ_SECTORS));
+                                    static_cast<uint8_t>(Driver_Command::READ_SECTORS));
             }
             else {
                 stdlib::byte_output(identify_data.io_port_base + 7, 
-                                    static_cast<uint8_t>(ATA_Command::WRITE_SECTORS));
+                                    static_cast<uint8_t>(Driver_Command::WRITE_SECTORS));
             }
 
             delay();
@@ -646,10 +646,10 @@ namespace drivers::storage
      */
     [[nodiscard]]
     _status_t
-    Programmable_IO::try_chunk_transfer(_INOUT_ uint16_t*& buffer,
-                                        _IN_    const uint32_t absolute_lba,
-                                        _IN_    const uint32_t sector_count) 
-                                        const noexcept {
+    ATA_Programmable_IO::try_chunk_transfer(_INOUT_ uint16_t*& buffer,
+                                            _IN_    const uint32_t absolute_lba,
+                                            _IN_    const uint32_t sector_count) 
+                                            const noexcept {
         _status_t status = stdlib::Status::TIMEOUT;
 
         for (diff_t retries = MAX_RETRIES; retries >= 0; --retries) 
@@ -687,10 +687,10 @@ namespace drivers::storage
 
     [[nodiscard]]
     _status_t
-    Programmable_IO::validate_transfer_request(_IN_ const uint32_t relative_lba,
-                                               _IN_ const uint32_t absolute_lba,
-                                               _IN_ const uint32_t sector_count) 
-                                               const noexcept {
+    ATA_Programmable_IO::validate_transfer_request(_IN_ const uint32_t relative_lba,
+                                                   _IN_ const uint32_t absolute_lba,
+                                                   _IN_ const uint32_t sector_count) 
+                                                   const noexcept {
         _status_t status = stdlib::Status::SUCCESS;
 
         if (identify_data.lba_start_address > ATA_LBA28_MAX ||
@@ -725,10 +725,10 @@ namespace drivers::storage
      */ 
     [[nodiscard]]
     _status_t
-    Programmable_IO::execute_transfer_request(_INOUT_ uint16_t*& buffer,
-                                              _IN_    uint32_t relative_lba,
-                                              _IN_    uint32_t sector_count)
-                                              noexcept {
+    ATA_Programmable_IO::execute_transfer_request(_INOUT_ uint16_t*& buffer,
+                                                  _IN_    uint32_t relative_lba,
+                                                  _IN_    uint32_t sector_count)
+                                                  noexcept {
         _status_t status      = stdlib::Status::SUCCESS;
         uint32_t absolute_lba = identify_data.lba_start_address + relative_lba;
         uint32_t chunk        = 0;
@@ -776,7 +776,7 @@ namespace drivers::storage
      * @brief Nulls the ATA-PIO driver.
      */
     _API_
-    Programmable_IO::Programmable_IO() noexcept :
+    ATA_Programmable_IO::ATA_Programmable_IO() noexcept :
         driver_action(Driver_Action::NONE),
         identify_data({}) {
     }
@@ -790,7 +790,8 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     _status_t 
-    Programmable_IO::init(_OUT_ Storage_Capabilities& capabilities) noexcept {
+    ATA_Programmable_IO::init(_OUT_ Storage_Capabilities& capabilities) 
+                              noexcept {
         _status_t status = stdlib::Status::SUCCESS;
 
         const struct Channel final { 
@@ -799,12 +800,12 @@ namespace drivers::storage
         }
         channels[] = {
             {
-                static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_IO_BASE),   
-                static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_DCR_BASE)
+                static_cast<uint16_t>(Driver_Port::IDE_PRIMARY_IO_BASE),   
+                static_cast<uint16_t>(Driver_Port::IDE_PRIMARY_DCR_BASE)
             },
             {
-                static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_IO_BASE), 
-                static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_DCR_BASE)
+                static_cast<uint16_t>(Driver_Port::IDE_SECONDARY_IO_BASE), 
+                static_cast<uint16_t>(Driver_Port::IDE_SECONDARY_DCR_BASE)
             }
         };
 
@@ -843,8 +844,8 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     _status_t
-    Programmable_IO::load_sectors(_INOUT_ Block_Device_Operation& operation)
-                                  noexcept {
+    ATA_Programmable_IO::load_sectors(_INOUT_ Block_Device_Operation& operation)
+                                      noexcept {
         driver_action = Driver_Action::READ;
 
         uint16_t* buffer_begin = operation.buffer;
@@ -869,8 +870,8 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     _status_t
-    Programmable_IO::store_sectors(_INOUT_ Block_Device_Operation& operation) 
-                                   noexcept {
+    ATA_Programmable_IO::store_sectors(_INOUT_ Block_Device_Operation& operation) 
+                                       noexcept {
         driver_action = Driver_Action::WRITE;
 
         uint16_t* buffer_begin = operation.buffer;

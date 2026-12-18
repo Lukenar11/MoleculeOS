@@ -10,7 +10,7 @@ namespace drivers::storage
 {
     class Block_Device final {
     private:
-        Programmable_IO driver;
+        ATA_Programmable_IO driver;
         Storage_Capabilities capabilities;
 
 
@@ -166,7 +166,7 @@ namespace drivers::storage
         inline
         uint32_t
         sector_size() noexcept {
-            return Programmable_IO::sector_size();
+            return ATA_Programmable_IO::sector_size();
         }
     };
 } // namespace drivers::storage

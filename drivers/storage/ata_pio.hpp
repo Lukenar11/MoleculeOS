@@ -29,7 +29,7 @@ namespace drivers::storage
      *          based on a starting LBA28 address and 
      *          a number of sectors to be transferred.
      */
-    class Programmable_IO : public Interface<Programmable_IO, 
+    class ATA_Programmable_IO : public Interface<ATA_Programmable_IO, 
                                              Block_Device_Operation> {
     private:
         static constexpr uint32_t MAX_ALLOWED_SECTOR_COUNT = 256;
@@ -47,12 +47,12 @@ namespace drivers::storage
         static constexpr uint8_t NIBBLE_MASK = 0x0F;
         static constexpr uint8_t BYTE_MASK   = 0xFF;
 
-        enum class ATA_Status  : uint8_t;
-        enum class ATA_Error   : uint8_t;
-        enum class ATA_Command : uint8_t;
-        enum class ATA_Control : uint8_t;
-        enum class ATA_Port    : uint16_t;
-        enum class ATA_Device  : uint8_t;
+        enum class Driver_Status  : uint8_t;
+        enum class Driver_Error   : uint8_t;
+        enum class Driver_Command : uint8_t;
+        enum class Driver_Control : uint8_t;
+        enum class Driver_Port    : uint16_t;
+        enum class Driver_Device  : uint8_t;
 
         enum class Driver_Action : uint8_t;
 
@@ -488,7 +488,7 @@ namespace drivers::storage
          * @brief Nulls the ATA-PIO driver.
          */
         _API_
-        Programmable_IO() noexcept;
+        ATA_Programmable_IO() noexcept;
 
 
         /**
@@ -497,7 +497,7 @@ namespace drivers::storage
          * @note Is declared as default.
          */
         _API_
-        ~Programmable_IO() noexcept = default;
+        ~ATA_Programmable_IO() noexcept = default;
 
 
         /**
