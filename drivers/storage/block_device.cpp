@@ -112,7 +112,7 @@ namespace drivers::storage
     Block_Device::init() noexcept {
         _status_t status = driver.init(capabilities);
 
-        if (status != ::stdlib::Status::SUCCESS) [[unlikely]] {
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
             kernel::sys::panic("Block_Device init failed!");
         }
     }
@@ -135,7 +135,7 @@ namespace drivers::storage
                                                      operation.block_offset,
                                                      operation.block_count);
 
-        if (status == ::stdlib::Status::SUCCESS) [[likely]] {
+        if (status == stdlib::Status::SUCCESS) [[likely]] {
             status = driver.load_sectors(operation);
         }
         
@@ -160,7 +160,7 @@ namespace drivers::storage
                                                      operation.block_offset,
                                                      operation.block_count);
 
-        if (status == ::stdlib::Status::SUCCESS) [[likely]] {
+        if (status == stdlib::Status::SUCCESS) [[likely]] {
             status = driver.store_sectors(operation);
         }
 
