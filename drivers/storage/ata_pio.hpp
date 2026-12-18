@@ -6,6 +6,7 @@
  * @author    Lukenar11 (Luke Matthes)
  *
  * @note The driver only supports 28-Bit LBA's, for the sake of simplicity.
+ * @note The driver is used as hardware-backend for the block-device driver.
  */
 
 
@@ -40,7 +41,6 @@ namespace drivers::storage
         static constexpr uint32_t SECTOR_WORD_SIZE = SECTOR_SIZE / 
                                                      sizeof(uint16_t);
 
-        static constexpr uint32_t ATA_LBA28_OVERFLOW  = 0xFFFFFFFF;
         static constexpr uint32_t ATA_LBA28_MAX       = 0x0FFFFFFF;
         static constexpr uint16_t ATA_LBA_SUPPORT_BIT = 0x0200;
 
@@ -279,6 +279,13 @@ namespace drivers::storage
                                     noexcept;
 
 
+        [[nodiscard]]
+        bool_t
+        is_valid_channel(_IN_ const uint16_t io_port,
+                         _IN_ const uint16_t control_register) 
+                         const noexcept;
+
+
         /**
          * @brief Initializes one ATA channel and 
          *        retries probing on transient errors.
@@ -344,6 +351,12 @@ namespace drivers::storage
                              _IN_    const uint32_t sector_count) const noexcept;
 
 
+        [[nodiscard]]
+        _status_t
+        run_pio_transfer(_INOUT_ uint16_t*& buffer,
+                         _IN_    const uint32_t sector_count) const noexcept;
+
+
         /**
          * @brief Executes a complete ATA-PIO read or write operation starting
          *        at a specific LBA address.
@@ -376,7 +389,7 @@ namespace drivers::storage
         [[nodiscard]] 
         _status_t 
         start_pio_transfer(_INOUT_ uint16_t*& buffer,
-                           _IN_    const uint32_t relative_lba,
+                           _IN_    const uint32_t absolute_lba,
                            _IN_    const uint32_t sector_count) const noexcept;
 
 
@@ -412,8 +425,16 @@ namespace drivers::storage
         [[nodiscard]]
         _status_t
         try_chunk_transfer(_INOUT_ uint16_t*& buffer,
-                           _IN_    const uint32_t relative_lba,
-                           _IN_    const uint32_t chunk) const noexcept;
+                           _IN_    const uint32_t absolute_lba,
+                           _IN_    const uint32_t sector_count) const noexcept;
+
+
+        [[nodiscard]]
+        _status_t
+        validate_transfer_request(_IN_ const uint32_t relative_lba,
+                                  _IN_ const uint32_t absolute_lba,
+                                  _IN_ const uint32_t sector_count) 
+                                  const noexcept;
 
 
         /**

@@ -6,6 +6,7 @@
  * @author    Lukenar11 (Luke Matthes)
  *
  * @note The driver only supports 28-Bit LBA's, for the sake of simplicity.
+ * @note The driver is used as hardware-backend for the block-device driver.
  */
 
 
@@ -322,32 +323,30 @@ namespace drivers::storage
         for (diff_t retries = MAX_RETRIES; retries >= 0; --retries) 
              [[likely]] {
             status = wait_until_ready_or_error();
-            switch (status) {
-            case stdlib::Status::IO_ERROR:
-                if (handle_retryable_ata_error(retries)) {
-                    delay();
-                    issue_identify_command(drive_select);
-                    continue;
-                }
-                break;
 
-            case stdlib::Status::SUCCESS:
+            if (status == stdlib::Status::SUCCESS) {
                 stdlib::word_input_stream(identify_data.io_port_base, 
                                           SECTOR_WORD_SIZE, 
                                           id_command_buffer);
                 break;
+            }
+            else if (status == stdlib::Status::IO_ERROR &&
+                     handle_retryable_ata_error(retries)) {
+                delay();
+                issue_identify_command(drive_select);
 
-            default:
+                continue;
+            }
+            else {
                 if (retries == 0) {
                     break;
                 }
 
                 reset_driver();
                 issue_identify_command(drive_select);
+
                 continue;
             }
-
-            break;
         }
 
         return status;
@@ -385,6 +384,7 @@ namespace drivers::storage
         identify_data.lba_flags               = lba_mode;
 
         status = try_drive_identify(id_command_buffer, drive_select);
+        
         if (status == stdlib::Status::SUCCESS) [[likely]] {
             identify_data.lba_supported = id_command_buffer[49] & 
                                           ATA_LBA_SUPPORT_BIT;
@@ -411,12 +411,11 @@ namespace drivers::storage
 
         stdlib::Array<uint16_t, SECTOR_WORD_SIZE> id_command_buffer;
 
-        struct Device_Config final {
+        const struct Device_Config final {
             uint8_t drive_select = 0;
             uint8_t lba_mode     = 0;
-        };
-
-        const Device_Config devices[] = {
+        }
+        devices[] = {
             { 
                 static_cast<uint8_t>(ATA_Device::MASTER_SELECT), 
                 static_cast<uint8_t>(ATA_Device::MASTER)
@@ -435,16 +434,12 @@ namespace drivers::storage
                                     control_register,
                                     device.lba_mode);
 
-            if (status != stdlib::Status::SUCCESS) {
-                if (status == stdlib::Status::IO_ERROR ||
-                    status == stdlib::Status::TIMEOUT ||
-                    status == stdlib::Status::DEVICE_FAULT) {
-                    reset_driver();
-                }
-            
-                continue;
+            if (status == stdlib::Status::IO_ERROR ||
+                status == stdlib::Status::TIMEOUT ||
+                status == stdlib::Status::DEVICE_FAULT) {
+                reset_driver();
             }
-            
+
             if (!identify_data.lba_supported) {
                 status = stdlib::Status::UNSUPPORTED_OPERATION;
                 continue;
@@ -471,6 +466,22 @@ namespace drivers::storage
     }
 
 
+    [[nodiscard]]
+    bool_t
+    Programmable_IO::is_valid_channel(_IN_ const uint16_t io_port,
+                                      _IN_ const uint16_t control_register) 
+                                      const noexcept {
+        return (io_port == 
+                static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_IO_BASE) &&
+                control_register == 
+                static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_DCR_BASE)) ||
+               (io_port == 
+                static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_IO_BASE) &&
+                control_register == 
+                static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_DCR_BASE));
+    }
+
+
     /**
      * @brief Initializes one ATA channel and 
      *        retries probing on transient errors.
@@ -485,20 +496,15 @@ namespace drivers::storage
                                   noexcept {
         _status_t status = stdlib::Status::SUCCESS;
 
-        if ((io_port != 
-             static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_IO_BASE) ||
-             control_register != 
-             static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_DCR_BASE)) &&
-            (io_port != 
-             static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_IO_BASE) ||
-             control_register != 
-             static_cast<uint16_t>(ATA_Port::IDE_SECONDARY_DCR_BASE))) {
+        if (!is_valid_channel(io_port, control_register)) [[unlikely]] {
             status = stdlib::Status::INVALID_PARAMETER;
         }
         else [[likely]] {
             for (diff_t retries = MAX_RETRIES; retries >= 0; --retries) 
                  [[unlikely]] {
-                status = probe_and_configure_channel(io_port, control_register);
+                status = probe_and_configure_channel(io_port, 
+                                                     control_register);
+
                 if (status == stdlib::Status::NO_DEVICE || 
                     status == stdlib::Status::SUCCESS) {
                     break;
@@ -530,7 +536,8 @@ namespace drivers::storage
             delay();
 
             status = wait_until_ready_or_error();
-            if (status != stdlib::Status::SUCCESS) {
+
+            if (status != stdlib::Status::SUCCESS) [[likely]] {
                 break;
             }
 
@@ -547,6 +554,29 @@ namespace drivers::storage
 
             buffer += SECTOR_WORD_SIZE;
             delay();
+        }
+
+        return status;
+    }
+
+
+    [[nodiscard]]
+    _status_t
+    Programmable_IO::run_pio_transfer(_INOUT_ uint16_t*& buffer,
+                                      _IN_    const uint32_t sector_count) 
+                                      const noexcept {
+        _status_t status = transfer_sector_data(buffer, sector_count);
+
+        if (status == stdlib::Status::SUCCESS) [[unlikely]] {
+            status = wait_until_unbusy_or_error();
+
+            if (status == stdlib::Status::SUCCESS &&
+                driver_action == Driver_Action::WRITE) [[likely]] {
+                stdlib::byte_output(identify_data.io_port_base + 7,
+                                    static_cast<uint8_t>(ATA_Command::FLUSH_CACHE));
+                    
+                status = wait_until_unbusy_or_error();
+            }
         }
 
         return status;
@@ -577,7 +607,7 @@ namespace drivers::storage
             delay();
 
             stdlib::byte_output(identify_data.io_port_base + 2, 
-                            static_cast<uint8_t>(sector_count));
+                                static_cast<uint8_t>(sector_count));
 
             stdlib::byte_output(identify_data.io_port_base + 3, 
                                 (absolute_lba >> 0) & BYTE_MASK);
@@ -599,19 +629,7 @@ namespace drivers::storage
 
             delay();
 
-            status = transfer_sector_data(buffer, sector_count);
-
-            if (status == stdlib::Status::SUCCESS) [[unlikely]] {
-                status = wait_until_unbusy_or_error();
-
-                if (status == stdlib::Status::SUCCESS &&
-                    driver_action == Driver_Action::WRITE) {
-                    stdlib::byte_output(identify_data.io_port_base + 7,
-                                        static_cast<uint8_t>(ATA_Command::FLUSH_CACHE));
-                        
-                    status = wait_until_unbusy_or_error();
-                }
-            }
+            status = run_pio_transfer(buffer, sector_count);
         }
 
         return status;
@@ -629,23 +647,22 @@ namespace drivers::storage
     [[nodiscard]]
     _status_t
     Programmable_IO::try_chunk_transfer(_INOUT_ uint16_t*& buffer,
-                                        _IN_ const uint32_t absolute_lba,
-                                        _IN_ const uint32_t chunk) 
+                                        _IN_    const uint32_t absolute_lba,
+                                        _IN_    const uint32_t sector_count) 
                                         const noexcept {
-        _status_t status         = stdlib::Status::TIMEOUT;
-        uint16_t* attempt_buffer = nullptr;
+        _status_t status = stdlib::Status::TIMEOUT;
 
-        for (int32_t retries = MAX_RETRIES; retries >= 0; --retries) {
-            attempt_buffer = buffer;
+        for (diff_t retries = MAX_RETRIES; retries >= 0; --retries) 
+             [[likely]] {
+            status = start_pio_transfer(buffer, 
+                                        absolute_lba, 
+                                        sector_count);
 
-            status = start_pio_transfer(attempt_buffer, absolute_lba, chunk);
-
-            if (status == stdlib::Status::SUCCESS) {
-                buffer = attempt_buffer;
+            if (status == stdlib::Status::SUCCESS) [[likely]] {
                 break;
             }
 
-            if (status == stdlib::Status::IO_ERROR) {
+            if (status == stdlib::Status::IO_ERROR) [[unlikely]] {
                 if (handle_retryable_ata_error(retries)) {
                     delay();
                     continue;
@@ -655,7 +672,7 @@ namespace drivers::storage
             }
 
             if (status == stdlib::Status::TIMEOUT ||
-                status == stdlib::Status::DEVICE_FAULT) {
+                status == stdlib::Status::DEVICE_FAULT) [[unlikely]] {
                 reset_driver();
                 delay();
                 continue;
@@ -664,6 +681,36 @@ namespace drivers::storage
             break;
         }
 
+        return status;
+    }
+
+
+    [[nodiscard]]
+    _status_t
+    Programmable_IO::validate_transfer_request(_IN_ const uint32_t relative_lba,
+                                               _IN_ const uint32_t absolute_lba,
+                                               _IN_ const uint32_t sector_count) 
+                                               const noexcept {
+        _status_t status = stdlib::Status::SUCCESS;
+
+        if (identify_data.lba_start_address > ATA_LBA28_MAX ||
+            relative_lba > (ATA_LBA28_MAX - identify_data.lba_start_address)) 
+            [[unlikely]] {
+            status = stdlib::Status::OUT_OF_BOUNDS;
+            goto cleanup;
+        }
+
+        if (!identify_data.lba_supported) [[unlikely]] {
+            status = stdlib::Status::UNSUPPORTED_OPERATION;
+            goto cleanup;
+        }
+
+        if ((sector_count - 1) > (ATA_LBA28_MAX - absolute_lba)) [[unlikely]] {
+            status = stdlib::Status::OUT_OF_BOUNDS;
+            goto cleanup;
+        }
+
+    cleanup:
         return status;
     }
 
@@ -680,49 +727,40 @@ namespace drivers::storage
     _status_t
     Programmable_IO::execute_transfer_request(_INOUT_ uint16_t*& buffer,
                                               _IN_    uint32_t relative_lba,
-                                              _IN_    uint32_t to_transfer) noexcept {
-        _status_t status     = stdlib::Status::SUCCESS;
-        uint32_t chunk       = 0;
-        uint32_t current_lba = 0;
+                                              _IN_    uint32_t sector_count)
+                                              noexcept {
+        _status_t status      = stdlib::Status::SUCCESS;
+        uint32_t absolute_lba = identify_data.lba_start_address + relative_lba;
+        uint32_t chunk        = 0;
+        
+        status = validate_transfer_request(relative_lba, 
+                                           absolute_lba, 
+                                           sector_count);
 
-        if (identify_data.lba_start_address > ATA_LBA28_MAX ||
-            relative_lba > (ATA_LBA28_MAX - identify_data.lba_start_address)) 
-            [[unlikely]] {
-            status = stdlib::Status::OUT_OF_BOUNDS;
-            goto cleanup;
-        }
-
-        if (!identify_data.lba_supported) [[unlikely]] {
-            status = stdlib::Status::UNSUPPORTED_OPERATION;
-            goto cleanup;
-        }
-
-        current_lba = identify_data.lba_start_address + relative_lba;
-
-        if ((to_transfer - 1) > (ATA_LBA28_MAX - current_lba)) [[unlikely]] {
-            status = stdlib::Status::OUT_OF_BOUNDS;
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
             goto cleanup;
         }
 
         status = wait_until_unbusy_or_error();
 
-        if (status == stdlib::Status::SUCCESS) {
-            while (to_transfer > 0) {
-                if (to_transfer > CHUNK_SECTORS) {
+        if (status == stdlib::Status::SUCCESS) [[likely]] {
+            while (sector_count > 0) [[likely]] {
+                if (sector_count > CHUNK_SECTORS) {
                     chunk = CHUNK_SECTORS;
                 }
                 else {
-                    chunk = to_transfer;
+                    chunk = sector_count;
                 }
 
-                status = try_chunk_transfer(buffer, current_lba, chunk);
+                status = try_chunk_transfer(buffer, absolute_lba, chunk);
+
                 if (status != stdlib::Status::SUCCESS) [[unlikely]] {
                     break;
                 }
 
-                current_lba  += chunk;
+                absolute_lba += chunk;
                 relative_lba += chunk;
-                to_transfer  -= chunk;
+                sector_count -= chunk;
             }
         }
 
@@ -755,12 +793,11 @@ namespace drivers::storage
     Programmable_IO::init(_OUT_ Storage_Capabilities& capabilities) noexcept {
         _status_t status = stdlib::Status::SUCCESS;
 
-        struct Channel final { 
+        const struct Channel final { 
             uint16_t io_port          = 0;
             uint16_t control_register = 0;
-        };
-
-        const Channel channels[] = {
+        }
+        channels[] = {
             {
                 static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_IO_BASE),   
                 static_cast<uint16_t>(ATA_Port::IDE_PRIMARY_DCR_BASE)
@@ -773,6 +810,7 @@ namespace drivers::storage
 
         for (const auto& channel : channels) [[likely]] {
             status = init_channel(channel.io_port, channel.control_register);
+
             if (status != stdlib::Status::SUCCESS) [[unlikely]] {
                 continue;
             }
@@ -809,10 +847,10 @@ namespace drivers::storage
                                   noexcept {
         driver_action = Driver_Action::READ;
 
-        uint16_t* buffer_begin  = operation.buffer;
-        _status_t status = execute_transfer_request(operation.buffer, 
-                                                           operation.block_offset, 
-                                                           operation.block_count);
+        uint16_t* buffer_begin = operation.buffer;
+        _status_t status       = execute_transfer_request(operation.buffer, 
+                                                          operation.block_offset, 
+                                                          operation.block_count);
 
         operation.resume_cursor = operation.buffer;
         operation.buffer        = buffer_begin;
@@ -835,10 +873,10 @@ namespace drivers::storage
                                    noexcept {
         driver_action = Driver_Action::WRITE;
 
-        uint16_t* buffer_begin  = operation.buffer;
-        _status_t status = execute_transfer_request(operation.buffer, 
-                                                           operation.block_offset, 
-                                                           operation.block_count);
+        uint16_t* buffer_begin = operation.buffer;
+        _status_t status       = execute_transfer_request(operation.buffer, 
+                                                          operation.block_offset, 
+                                                          operation.block_count);
 
         operation.resume_cursor = operation.buffer;
         operation.buffer        = buffer_begin;
