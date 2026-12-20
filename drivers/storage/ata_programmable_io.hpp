@@ -252,6 +252,9 @@ namespace drivers::storage
          * @retval `UNSUPPORTED_OPERATION`
          *          If LBA-Addressing are not supported.
          * 
+         * @retval `NO_DEVICE`
+         *          If no block-device was found.
+         * 
          * @retval `SUCCESS`
          *          default case
          */
@@ -285,6 +288,9 @@ namespace drivers::storage
          * @param io_port          Base I/O port of the ATA channel.
          * @param control_register Control register port of the ATA channel.
          * 
+         * @retval `INVALID_PARAMETER`
+         *          If the given ATA channel parameters are invalid. 
+         * 
          * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
          * 
@@ -296,6 +302,9 @@ namespace drivers::storage
          * 
          * @retval `UNSUPPORTED_OPERATION`
          *          If LBA-Addressing are not supported.
+         *
+         * @retval `NO_DEVICE`
+         *          If no block-device was found.
          * 
          * @retval `SUCCESS`
          *          default case
@@ -507,6 +516,9 @@ namespace drivers::storage
          * 
          * @retval `INTERNAL_ERROR`
          *          If an internal unknown error occurs.
+         * 
+         * @retval `NO_DEVICE`
+         *          If no block-device was found.
          * 
          * @retval `SUCCESS`
          *          default case

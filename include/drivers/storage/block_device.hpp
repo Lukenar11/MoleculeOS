@@ -15,33 +15,38 @@ namespace drivers::storage
 
 
         /**
-         * @brief Checks whether a memory access operation is within the
-         *        allowed LBA range.
+         * @brief Validates a block transfer request before execution.
          *
-         * @param buffer       Pointer to a buffer for sector data.
-         * @param buffer_size  Buffer byte size.
-         * @param relative_lba LBA start address.
-         * @param to_transfer  Number of sectors to read or write.
+         * @param buffer           Pointer to the destination/source buffer.
+         * @param buffer_byte_size Buffer size in bytes.
+         * @param block_offset     Block index relative to the 
+         *                         device start block.
+         * @param to_transfer      Number of blocks to transfer.
          *
-         * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-         *          If `buffer` is a `nullptr`.
+         * @retval `NO_DEVICE`
+         *          If no block-device was found.
          * 
-         * @retval `status::BUFFER_TOO_SMALL | status::flags::PARAM_B`
-         *          If `buffer_size` is too small for the requested transfer.
-         *
-         * @retval `status::ATA_INVALID_LBA | status::flags::PARAM_C`
-         *          If `relative_lba` is outside the valid partition range or 
-         *          the requested transfer range exceeds the partition length.
-         *
-         * @retval `status::ATA_INVALID_SECTOR_COUNT | status::flags::PARAM_D`
-         *          If `to_transfer` is `0` or exceeds the 
-         *          allowed maximum sectorcount.
+         * @retval `NULL_POINTER`
+         *          If the buffer-pointer is a `nullptr`.
          * 
-         * @retval `status::ATA_NO_DEVICE`
-         *          If no device is configured.
-         *
-         * @retval `status::SUCCESS`
-         *          Default case.
+         * @retval `INTERNAL_ERROR`
+         *          If an internal unknown error occurs.
+         * 
+         * @retval `INVALID_PARAMETER`
+         *          If the blocks to transfer is `0`.
+         * 
+         * @retval `TOO_LARGE`
+         *          If the blocks to transfer exceed the 
+         *          maximum allowed amount.
+         * 
+         * @retval `OUT_OF_BOUNDS`
+         *          If the block-offset is too smal or to high.
+         * 
+         * @retval `TOO_SMALL`
+         *          If the buffer size is too smal.
+         * 
+         * @retval `SUCCESS`
+         *          default case
          */
         [[nodiscard]] 
         _status_t 
@@ -78,10 +83,30 @@ namespace drivers::storage
          *                  start-block and block-count.
          * 
          * @retval `OUT_OF_BOUNDS`
-         *          If the address is to smal or is to not supported.
+         *          If the address is to smal or is to not supported or
+         *          if the block-offset is too smal or to high.
          * 
          * @retval `UNSUPPORTED_OPERATION`
          *          If the addressing-format are not supported.
+         * 
+         * @retval `NO_DEVICE`
+         *          If no block-device was found.
+         * 
+         * @retval `NULL_POINTER`
+         *          If the buffer-pointer is a `nullptr`.
+         * 
+         * @retval `INTERNAL_ERROR`
+         *          If an internal unknown error occurs.
+         * 
+         * @retval `INVALID_PARAMETER`
+         *          If the blocks to transfer is `0`.
+         * 
+         * @retval `TOO_LARGE`
+         *          If the blocks to transfer exceed the 
+         *          maximum allowed amount.
+         * 
+         * @retval `TOO_SMALL`
+         *          If the buffer size is too smal.
          * 
          * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
@@ -109,10 +134,30 @@ namespace drivers::storage
          *                  start-block and block-count.
          * 
          * @retval `OUT_OF_BOUNDS`
-         *          If the address is to smal or is to not supported.
+         *          If the address is to smal or is to not supported or
+         *          if the block-offset is too smal or to high.
          * 
          * @retval `UNSUPPORTED_OPERATION`
          *          If the addressing-format are not supported.
+         * 
+         * @retval `NO_DEVICE`
+         *          If no block-device was found.
+         * 
+         * @retval `NULL_POINTER`
+         *          If the buffer-pointer is a `nullptr`.
+         * 
+         * @retval `INTERNAL_ERROR`
+         *          If an internal unknown error occurs.
+         * 
+         * @retval `INVALID_PARAMETER`
+         *          If the blocks to transfer is `0`.
+         * 
+         * @retval `TOO_LARGE`
+         *          If the blocks to transfer exceed the 
+         *          maximum allowed amount.
+         * 
+         * @retval `TOO_SMALL`
+         *          If the buffer size is too smal.
          * 
          * @retval `TIMEOUT`
          *          If no response is received in the timeout period.
