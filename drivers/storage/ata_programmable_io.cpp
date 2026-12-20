@@ -734,13 +734,15 @@ namespace drivers::storage
                                             const noexcept {
         _status_t status = wait_until_unbusy_or_error();
 
-        if (status == stdlib::Status::SUCCESS) [[likely]] {   
+        if (status == stdlib::Status::SUCCESS) [[likely]] { 
+            // transmits LBA-address flags  
             stdlib::byte_output(identify_data.io_port_base + 6,
                                 ((absolute_lba >> 24) & NIBBLE_MASK) | 
                                 identify_data.lba_flags);
                             
             delay();
 
+            // transmits the LBA-Address
             stdlib::byte_output(identify_data.io_port_base + 2, 
                                 static_cast<uint8_t>(sector_count));
 
@@ -753,6 +755,7 @@ namespace drivers::storage
             stdlib::byte_output(identify_data.io_port_base + 5, 
                                 (absolute_lba >> 16) & BYTE_MASK);
 
+            // transmits the LBA-command (READ/WRITE)
             if (driver_action == Driver_Action::READ) {
                 stdlib::byte_output(identify_data.io_port_base + 7, 
                                     static_cast<uint8_t>(Driver_Command::READ_SECTORS));
@@ -1123,5 +1126,20 @@ namespace drivers::storage
         operation.buffer        = buffer_begin;
 
         return status;
+    }
+
+
+    /**
+     * @brief Gets the size of one sector.
+     * 
+     * @note Can be called without any driver initialisation.
+     * 
+     * @retval sector byte size
+     */
+    _API_
+    [[nodiscard]]
+    uint32_t
+    ATA_Programmable_IO::sector_size() noexcept {
+        return SECTOR_SIZE;
     }
 } // namespace drivers::storage

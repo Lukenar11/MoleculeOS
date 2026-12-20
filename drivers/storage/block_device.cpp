@@ -107,6 +107,11 @@ namespace drivers::storage
     }
     
 
+    /**
+     * @brief Initializes the block-device driver.
+     * 
+     * @param capabilities Properties about the storage access driver.
+     */
     _API_
     void
     Block_Device::init() noexcept {
@@ -119,11 +124,29 @@ namespace drivers::storage
 
 
     /**
-     * @brief Performings chunked read
-     *        operations over a specific sector range.
+     * @brief Performs a read
+     *        operations over a specific block range.
      *
      * @param operation Operation struct with buffer pointer,
-     *                  start LBA and sector count.
+     *                  start-block and block-count.
+     * 
+     * @retval `OUT_OF_BOUNDS`
+     *          If the address is to smal or is to not supported.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If the addressing-format are not supported.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]
@@ -144,11 +167,29 @@ namespace drivers::storage
 
 
     /**
-     * @brief Performings chunked write
-     *        operations over a specific sector range.
+     * @brief Performs a write
+     *        operations over a specific block range.
      *
      * @param operation Operation struct with buffer pointer,
-     *                  start LBA and sector count.
+     *                  start-block and block-count.^
+     * 
+     * @retval `OUT_OF_BOUNDS`
+     *          If the address is to smal or is to not supported.
+     * 
+     * @retval `UNSUPPORTED_OPERATION`
+     *          If the addressing-format are not supported.
+     * 
+     * @retval `TIMEOUT`
+     *          If no response is received in the timeout period.
+     * 
+     * @retval `IO_ERROR`
+     *          If an error is reported during the polls.
+     * 
+     * @retval `DEVICE_FAULT`
+     *          If the device enters an error state.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]
@@ -165,5 +206,20 @@ namespace drivers::storage
         }
 
         return status;
+    }
+
+
+    /**
+     * @brief Gets the size of one sector.
+     * 
+     * @note Can be called without any driver initialisation.
+     * 
+     * @retval sector byte size
+     */
+    _API_
+    [[nodiscard]] 
+    uint32_t
+    Block_Device::sector_size() noexcept {
+        return ATA_Programmable_IO::sector_size();
     }
 } // namespace drivers::storage

@@ -9,7 +9,7 @@ MODULE_NAME      := storage
 MODULE_DIRECTORY := drivers/$(MODULE_NAME)
 
 MODULE_SOURCE_FILES :=
-MODULE_SOURCE_FILES += ata_pio.cpp
+MODULE_SOURCE_FILES += ata_programmable_io.cpp
 MODULE_SOURCE_FILES += block_device.cpp
 
 MODULE_BUILD_PATH := $(BUILD_DIRECTORY)/$(MODULE_DIRECTORY)

@@ -108,8 +108,7 @@ namespace drivers::storage
          */
         _API_
         [[nodiscard]]
-        static
-        inline
+        static 
         uint32_t
         sector_size() noexcept {
             return Func::sector_size();
