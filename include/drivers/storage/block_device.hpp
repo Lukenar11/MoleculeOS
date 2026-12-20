@@ -11,7 +11,6 @@ namespace
 {
     using Driver = drivers::storage::ATA_Programmable_IO;
 } // namespace
-
 #else
 #   error Configuration is not supported!
 #endif
