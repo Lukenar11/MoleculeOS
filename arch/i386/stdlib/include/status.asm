@@ -1,5 +1,5 @@
 ; 
-; brief: Defines status-codes and a status type.
+; brief: Defines status-codes.
 ; 
 ; copyright: Copyright (c) 2026 Lukenar11 (Luke Matthes)
 ; license:   https://github.com/Lukenar11/MoleculeOS/blob/main/LICENSE
