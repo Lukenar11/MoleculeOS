@@ -202,13 +202,14 @@ To run it, use the following command:
 
 ---
 
-## Selecting the **Compiler**, **Linker**, and **Architecture**
+## Selecting the **Compiler**, **Linker**, **Architecture**, and **configurations**
 
-For all build commands, the **compiler**, **linker*, and **target architecture** can be specified using optional variables.
+For all build commands, the **compiler**, **linker*, **target architecture**, and **general configurations** can be specified using optional variables.
 
 ### Available Variables
 
 - `ARCHITECTURE` – specifies the target architecture
+- `CONFIG` – specifies general configurations
 - `C_COMPILER` – specifies the C compiler
 - `CPP_COMPILER` – specifies the C++ compiler
 - `LINKER` – specifies the linker

@@ -9,6 +9,7 @@
 
 
 ARCHITECTURE ?= i386
+CONFIG 		 ?= ata-pio
 
 CPP_COMPILER ?= clang++
 C_COMPILER   ?= clang
@@ -155,16 +156,29 @@ $(error Architecture '$(ARCHITECTURE)' is not supported!)
 endif
 
 
+ifeq ($(CONFIG), ata-pio)
+
+CONFIG_MACRO := _CONFIG_ATA_PIO_
+
+else
+
+$(error GCC target '$(C_COMPILER_TARGET)' is unsupported!)
+
+endif
+
+
 CPP_COMPILER_FLAGS += -fno-rtti
 CPP_COMPILER_FLAGS += -fno-exceptions
 CPP_COMPILER_FLAGS += -fno-threadsafe-statics
 CPP_COMPILER_FLAGS += $(GENERAL_COMPILER_FLAGS)
 CPP_COMPILER_FLAGS += -std=c++20
 CPP_COMPILER_FLAGS += -D$(ARCHITECTURE_MACRO)
+CPP_COMPILER_FLAGS += -D$(CONFIG_MACRO)
 
 C_COMPILER_FLAGS += $(GENERAL_COMPILER_FLAGS)
 C_COMPILER_FLAGS += -std=c17
 C_COMPILER_FLAGS += -D$(ARCHITECTURE_MACRO)
+C_COMPILER_FLAGS += -D$(CONFIG_MACRO)
 
 LINKER_FLAGS += -T $(LINKER_SCRIPT)
 LINKER_FLAGS += -static

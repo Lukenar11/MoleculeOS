@@ -283,6 +283,6 @@ namespace drivers::storage
     [[nodiscard]] 
     uint32_t
     Block_Device::block_size() noexcept {
-        return ATA_Programmable_IO::block_size();
+        return Driver::block_size();
     }
 } // namespace drivers::storage

@@ -10,6 +10,7 @@
             "includePath": [
                 "${workspaceFolder}",
 
+                "${workspaceFolder}/arch/i386/drivers/vga",
                 "${workspaceFolder}/arch/i386/iso",
                 "${workspaceFolder}/arch/i386/iso/boot",
                 "${workspaceFolder}/arch/i386/iso/boot/grub",
@@ -28,11 +29,12 @@
                 "${workspaceFolder}/arch/i386/stdlib/src",
 
                 "${workspaceFolder}/drivers",
-                "${workspaceFolder}/drivers/ata",
-                "${workspaceFolder}/drivers/vga",
+                "${workspaceFolder}/drivers/storage",
                 "${workspaceFolder}/drivers/ps2",
 
                 "${workspaceFolder}/include/drivers",
+                "${workspaceFolder}/include/drivers/storage",
+                "${workspaceFolder}/include/drivers/textout",
                 "${workspaceFolder}/include/kernel",
                 "${workspaceFolder}/include/shell",
                 "${workspaceFolder}/include/stdlib",
@@ -58,7 +60,8 @@
                 "${workspaceFolder}/terminal/src"
             ],
             "defines": [
-                "_ARCHITECTURE_I386_"
+                "_ARCHITECTURE_I386_",
+                "_CONFIG_ATA_PIO_"
             ]
         }
     ]

@@ -1,16 +1,27 @@
 #pragma once
 
-#include "drivers/storage/ata_programmable_io.hpp"
-
 #include <include/stdlib/sal.hpp>
 #include <include/stdlib/types.hpp>
+
+#ifdef _CONFIG_ATA_PIO_
+#   include "drivers/storage/ata_programmable_io.hpp"
+
+
+namespace
+{
+    using Driver = drivers::storage::ATA_Programmable_IO;
+} // namespace
+
+#else
+#   error Configuration is not supported!
+#endif
 
 
 namespace drivers::storage
 {
     class Block_Device final {
     private:
-        ATA_Programmable_IO driver;
+        Driver driver;
         Storage_Capabilities capabilities;
 
 
