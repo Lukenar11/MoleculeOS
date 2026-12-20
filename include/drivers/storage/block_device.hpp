@@ -98,7 +98,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         _status_t
-        load_sectors(_INOUT_ Block_Device_Operation& operation) noexcept;
+        load(_INOUT_ Block_Device_Operation& operation) noexcept;
 
 
         /**
@@ -106,7 +106,7 @@ namespace drivers::storage
          *        operations over a specific block range.
          *
          * @param operation Operation struct with buffer pointer,
-         *                  start-block and block-count.^
+         *                  start-block and block-count.
          * 
          * @retval `OUT_OF_BOUNDS`
          *          If the address is to smal or is to not supported.
@@ -129,7 +129,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         _status_t
-        store_sectors(_INOUT_ Block_Device_Operation& operation) noexcept;
+        store(_INOUT_ Block_Device_Operation& operation) noexcept;
 
 
         /**
@@ -143,6 +143,6 @@ namespace drivers::storage
         [[nodiscard]]
         static 
         uint32_t
-        sector_size() noexcept;
+        block_size() noexcept;
     };
 } // namespace drivers::storage

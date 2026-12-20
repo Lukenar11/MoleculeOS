@@ -1068,8 +1068,8 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     _status_t
-    ATA_Programmable_IO::load_sectors(_INOUT_ Block_Device_Operation& operation)
-                                      noexcept {
+    ATA_Programmable_IO::load(_INOUT_ Block_Device_Operation& operation) 
+                              noexcept {
         driver_action = Driver_Action::READ;
 
         uint16_t* buffer_begin = operation.buffer;
@@ -1113,8 +1113,8 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     _status_t
-    ATA_Programmable_IO::store_sectors(_INOUT_ Block_Device_Operation& operation) 
-                                       noexcept {
+    ATA_Programmable_IO::store(_INOUT_ Block_Device_Operation& operation) 
+                               noexcept {
         driver_action = Driver_Action::WRITE;
 
         uint16_t* buffer_begin = operation.buffer;
@@ -1139,7 +1139,7 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     uint32_t
-    ATA_Programmable_IO::sector_size() noexcept {
+    ATA_Programmable_IO::block_size() noexcept {
         return SECTOR_SIZE;
     }
 } // namespace drivers::storage

@@ -151,15 +151,14 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     _status_t
-    Block_Device::load_sectors(_INOUT_ Block_Device_Operation& operation) 
-                               noexcept {
+    Block_Device::load(_INOUT_ Block_Device_Operation& operation) noexcept {
         _status_t status = validate_transfer_request(operation.buffer,
                                                      operation.buffer_byte_size,
                                                      operation.block_offset,
                                                      operation.block_count);
 
         if (status == stdlib::Status::SUCCESS) [[likely]] {
-            status = driver.load_sectors(operation);
+            status = driver.load(operation);
         }
         
         return status;
@@ -171,7 +170,7 @@ namespace drivers::storage
      *        operations over a specific block range.
      *
      * @param operation Operation struct with buffer pointer,
-     *                  start-block and block-count.^
+     *                  start-block and block-count.
      * 
      * @retval `OUT_OF_BOUNDS`
      *          If the address is to smal or is to not supported.
@@ -194,15 +193,14 @@ namespace drivers::storage
     _API_
     [[nodiscard]]
     _status_t
-    Block_Device::store_sectors(_INOUT_ Block_Device_Operation& operation) 
-                                noexcept {
+    Block_Device::store(_INOUT_ Block_Device_Operation& operation) noexcept {
         _status_t status = validate_transfer_request(operation.buffer, 
                                                      operation.buffer_byte_size,
                                                      operation.block_offset,
                                                      operation.block_count);
 
         if (status == stdlib::Status::SUCCESS) [[likely]] {
-            status = driver.store_sectors(operation);
+            status = driver.store(operation);
         }
 
         return status;
@@ -210,16 +208,16 @@ namespace drivers::storage
 
 
     /**
-     * @brief Gets the size of one sector.
+     * @brief Gets the size of one block.
      * 
      * @note Can be called without any driver initialisation.
      * 
-     * @retval sector byte size
+     * @retval block byte size
      */
     _API_
     [[nodiscard]] 
     uint32_t
-    Block_Device::sector_size() noexcept {
-        return ATA_Programmable_IO::sector_size();
+    Block_Device::block_size() noexcept {
+        return ATA_Programmable_IO::block_size();
     }
 } // namespace drivers::storage

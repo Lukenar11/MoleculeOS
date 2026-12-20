@@ -546,8 +546,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         _status_t
-        load_sectors(_INOUT_ Block_Device_Operation& operation) 
-                     noexcept override;
+        load(_INOUT_ Block_Device_Operation& operation) noexcept override;
 
 
         /**
@@ -579,8 +578,7 @@ namespace drivers::storage
         _API_
         [[nodiscard]]
         _status_t
-        store_sectors(_INOUT_ Block_Device_Operation& operation) 
-                      noexcept override;
+        store(_INOUT_ Block_Device_Operation& operation) noexcept override;
 
 
         /**
@@ -594,6 +592,6 @@ namespace drivers::storage
         [[nodiscard]]
         static
         uint32_t
-        sector_size() noexcept;
+        block_size() noexcept;
     };
 } // namespace drivers::storage

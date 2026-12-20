@@ -66,52 +66,46 @@ namespace drivers::storage
 
 
         /**
-         * @brief Performs chunked read
-         *        operations over a specific sector range.
+         * @brief Performs a read
+         *        operations over a specific block range.
          *
          * @param operation Operation struct with buffer pointer,
-         *                  start LBA and sector count.
-         * 
-         * @note If `operation.sector_count` is `0`, 
-         *       the `operation.sector_count` isset to `256`.
+         *                  start-block and block-count.
          */ 
         _API_
         [[nodiscard]]
         virtual 
         _status_t
-        load_sectors(_INOUT_ T& operation) noexcept = 0;
+        load(_INOUT_ T& operation) noexcept = 0;
 
 
         /**
-         * @brief Performs chunked write
-         *        operations over a specific sector range.
+         * @brief Performs a write
+         *        operations over a specific block range.
          *
          * @param operation Operation struct with buffer pointer,
-         *                  start LBA and sector count.
-         * 
-         * @note If `operation.sector_count` is `0`, 
-         *       the `operation.sector_count` isset to `256`.
+         *                  start-block and block-count.
          */ 
         _API_
         [[nodiscard]]
         virtual
         _status_t
-        store_sectors(_INOUT_ T& operation) noexcept = 0;
+        store(_INOUT_ T& operation) noexcept = 0;
 
 
         /**
-         * @brief Gets the size of one sector.
+         * @brief Gets the size of one block.
          * 
          * @note Can be called without any driver initialisation.
          * 
-         * @retval sector byte size
+         * @retval block byte size
          */
         _API_
         [[nodiscard]]
         static 
         uint32_t
-        sector_size() noexcept {
-            return Func::sector_size();
+        block_size() noexcept {
+            return Func::block_size();
         }
     };
 } // namespace drivers::storage
