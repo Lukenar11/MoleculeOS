@@ -129,11 +129,11 @@ memset(_IN_ anyptr_t* destination,
  * @brief Compares the values in two diffenent memory blocks 
  *        with a specific byte size.
  *
- * @param a         pointer to destination memory block a
- * @param b         pointer to source memory block b
+ * @param a         pointer to destination memory block-a
+ * @param b         pointer to source memory block-b
  * @param byte_size memory block byte size
  *
- * @return pointer to destination memory block a
+ * @return pointer to destination memory block-a
  */
 _API_ 
 int32_t 
@@ -145,8 +145,8 @@ memcmp(_IN_ const anyptr_t* a,
 /**
  * @brief Compares 2 different strings.
  * 
- * @param string_a pointer to string a.
- * @param string_b pointer to string b.
+ * @param string_a pointer to string-a.
+ * @param string_b pointer to string-b.
  */
 _API_ 
 void_t 
@@ -175,7 +175,7 @@ strncpy(_IN_ char_t* destination,
  * 
  * @param string the string for the length calculation.
  * 
- * @return the length of `string`.
+ * @return the length of the string.
  */
 _API_ 
 uint32_t
@@ -185,17 +185,17 @@ strlen(_IN_ const char_t* string);
 /**
  * @brief Compares 2 different strings.
  * 
- * @param string_a pointer to string a.
- * @param string_b pointer to string b.
+ * @param string_a pointer to string-a.
+ * @param string_b pointer to string-b.
  * 
  * @retval `-1` 
- *          If `string_a` is less then `string_b`.
+ *          If string-a is less then string-b.
  * 
  * @retval `1` 
- *          If `string_a` is greater then `string_b`.
+ *          If string-a is greater then string-b.
  * 
  * @retval `0`
- *          If `string_a` and `string_b` are identical.
+ *          If  string-a and string-b are identical.
  */
 _API_ 
 int32_t 
@@ -206,8 +206,8 @@ strcmp(_IN_ const char_t* string_a,
 /**
  * @brief Finds a specific symbol in a string and returns the position.
  * 
- * @param string     the string to search
- * @param symbol     the symbol to search for
+ * @param string string to search
+ * @param symbol symbol to search for
  * 
  * @retval pointer to the founded char
  * @retval `NULL` if `symbol` not found
