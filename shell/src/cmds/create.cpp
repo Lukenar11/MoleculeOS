@@ -20,7 +20,7 @@ NOTES:
 
 #include "cmds/create.hpp"
 
-static void split_file_name_and_size(const stdlib::Array<char_t, 64>& args,
+static void_t split_file_name_and_size(const stdlib::Array<char_t, 64>& args,
                                      stdlib::Array<char_t, 64>& filename,
                                      uint32_t& file_size) 
                                      noexcept {
@@ -66,7 +66,7 @@ static void split_file_name_and_size(const stdlib::Array<char_t, 64>& args,
 
 namespace shell::commands
 {
-    void create(const stdlib::Array<char_t, 64>& args) noexcept {
+    void_t create(const stdlib::Array<char_t, 64>& args) noexcept {
         using namespace kernel::filesys;
         using namespace stdlib;
 

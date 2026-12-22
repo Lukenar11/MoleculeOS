@@ -22,7 +22,7 @@ NOTES:
 namespace kernel::sys
 {
     extern "C" {
-        uint32_t save_eflags(void);
-        void restore_eflags(uint32_t);
+        uint32_t save_eflags(void_t);
+        void_t restore_eflags(uint32_t);
     }
 } // namespace kernel::sys

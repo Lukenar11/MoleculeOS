@@ -25,5 +25,5 @@ NOTES:
 
 namespace shell::commands
 {
-    void help() noexcept;
+    void_t help() noexcept;
 } // namespace shell::commands

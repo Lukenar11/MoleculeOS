@@ -23,7 +23,7 @@ namespace kernel
 {                
     _API_
     [[noreturn]]
-    void 
+    void_t 
     main() noexcept;
 } // namespace kernel
 
@@ -48,7 +48,7 @@ namespace kernel
 
     _C_API_
     extern "C"
-    void 
+    void_t 
     platform_bootstrap() noexcept {
         static idt::Interrupt_Descriptor_Table idt;
 

@@ -113,7 +113,7 @@ namespace drivers::storage
          * @details Since a read operation does not take exactly 100ns,
          *          a delay of 500 ns is introduced as a safety measure.
          */
-        void 
+        void_t 
         delay() const noexcept;
 
 
@@ -121,7 +121,7 @@ namespace drivers::storage
          * @brief Performs a software reset of the hard drive and waits
          *        until the controller is operational again.
          */
-        void 
+        void_t 
         reset_driver() const noexcept;
 
 
@@ -167,7 +167,7 @@ namespace drivers::storage
          * @param drive_select Drive/Head register value, 
          *                     selecting master or slave.
          */
-        void
+        void_t
         issue_identify_command(_IN_ const uint8_t drive_select) const noexcept;
 
 

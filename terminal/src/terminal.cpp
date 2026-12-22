@@ -23,12 +23,12 @@ NOTES:
 
 namespace terminal 
 {
-    void Terminal::init() noexcept {
+    void_t Terminal::init() noexcept {
         shell::commands::info();
         draw_cursor();
     }
 
-    void Terminal::draw_cursor() noexcept {
+    void_t Terminal::draw_cursor() noexcept {
         stdlib::console::set_text_color(stdlib::console::Text_Color::CYAN, 
                                         stdlib::console::Text_Color::CYAN);
 
@@ -38,7 +38,7 @@ namespace terminal
                                         stdlib::console::Text_Color::LIGHT_GREY);
     }
 
-    void Terminal::step() noexcept {
+    void_t Terminal::step() noexcept {
         const char_t new_line = '\n';
         char_t key;
         

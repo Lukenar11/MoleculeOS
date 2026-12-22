@@ -32,6 +32,7 @@ using size_t = uint32_t;
 #endif
 
 using address_t = size_t;
+using void_t    = anyptr_t;
 
 
 static_assert(sizeof(int8_t)  == 1, "'int8_t' is not 1 Byte long!");

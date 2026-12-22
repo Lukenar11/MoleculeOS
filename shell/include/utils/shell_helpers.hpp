@@ -15,7 +15,7 @@ DESCRIPTION:
 NOTES: 
     The function pointer signature is designed to accept a 
     fixed-size 'stdlib::Array<char, 64>' 
-    containing the parsed argument string, this avoids dynamic memory usage.
+    containing the parsed argument string, this avoid_ts dynamic memory usage.
 */
 
 #pragma once
@@ -27,6 +27,6 @@ namespace shell
 {
     struct Command_Entry final {
         uint32_t hash = 0;
-        void (*function)(const stdlib::Array<char_t, 64>& args);
+        void_t (*function)(const stdlib::Array<char_t, 64>& args);
     };
 } // namespace shell

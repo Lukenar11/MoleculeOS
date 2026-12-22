@@ -30,7 +30,7 @@ namespace shell::commands
         stdlib::Array<char_t, 32> error;
     };
 
-    inline void print_command_error(const char_t* error_message) noexcept {
+    inline void_t print_command_error(const char_t* error_message) noexcept {
         stdlib::console::set_text_color(stdlib::console::Text_Color::BLACK,
                                         stdlib::console::Text_Color::YELLOW);
 
@@ -40,7 +40,7 @@ namespace shell::commands
                                         stdlib::console::Text_Color::LIGHT_GREY);
     }
 
-    inline void command_end() noexcept {
+    inline void_t command_end() noexcept {
         stdlib::console::put_char('\n');
         stdlib::console::put_char('\n');
     }

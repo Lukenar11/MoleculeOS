@@ -14,12 +14,12 @@ namespace tests
      * wird der horror.🤢
      */
 
-    void 
+    void_t 
     program_main() {
         stdlib::console::reset();
     }
 
-    void 
+    void_t 
     exec() {
         kernel::filesys::File_Entry* file_entry;
         kernel::filesys::create_file(file_entry, 
@@ -33,7 +33,7 @@ namespace tests
 
         stdlib::memory::copy_block(file_entry->file_data_ptr, program_start, 48);
 
-        auto* run_program = reinterpret_cast<void(*)()>(file_entry->file_data_ptr);
+        auto* run_program = reinterpret_cast<void_t(*)()>(file_entry->file_data_ptr);
         run_program();
 
         kernel::sys::hang();

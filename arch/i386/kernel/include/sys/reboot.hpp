@@ -20,5 +20,5 @@ NOTES:
 
 namespace kernel::sys
 {
-    void reboot() noexcept;
+    void_t reboot() noexcept;
 } // namespace kernel::sys

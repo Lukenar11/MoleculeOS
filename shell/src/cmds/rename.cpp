@@ -22,7 +22,7 @@ NOTES:
 
 namespace shell::commands
 {
-    void rename(const stdlib::Array<char_t, 64>& args) noexcept {
+    void_t rename(const stdlib::Array<char_t, 64>& args) noexcept {
         using namespace kernel::filesys;
 
         static Parsed_File_Name old_parsed_filename;

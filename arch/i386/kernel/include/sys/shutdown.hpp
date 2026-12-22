@@ -54,5 +54,5 @@ namespace
 
 namespace kernel::sys
 {
-    void shutdown() noexcept;
+    void_t shutdown() noexcept;
 } // namespace kernel::sys

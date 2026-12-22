@@ -19,8 +19,8 @@ NOTES:
 namespace kernel::sys
 {
     extern "C" {
-        void disable_interrupts();
-        void enable_interrupts();
-        void trigger_interrupt(uint32_t);
+        void_t disable_interrupts();
+        void_t enable_interrupts();
+        void_t trigger_interrupt(uint32_t);
     }
 } // namespace kernel::sys

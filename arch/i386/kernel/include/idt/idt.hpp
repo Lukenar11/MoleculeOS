@@ -67,7 +67,7 @@ namespace kernel::idt
         stdlib::Array<IDT_Entry, IDT_ENTRY_COUNT> idt;
         IDT_Descriptor_PTR idt_ptr;
 
-        void set_gate(const uint8_t index, void (*handler)()) noexcept;
+        void_t set_gate(const uint8_t index, void_t (*handler)()) noexcept;
 
     public:
         Interrupt_Descriptor_Table() noexcept;

@@ -20,7 +20,7 @@ DESCRIPTION:
 NOTES:
     The structures 'IDT_Descriptor_PTR' and 'IDT_Entry' has the 
     attribute '__attribute__((packed))', 
-    which avoids byte padding because this structures must have a 
+    which avoid_ts byte padding because this structures must have a 
     exactly from 'Intel' defined byte layout.
 */
 

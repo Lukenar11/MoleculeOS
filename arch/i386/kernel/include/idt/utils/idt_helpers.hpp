@@ -20,7 +20,7 @@ DESCRIPTION:
 NOTES:
     The structures 'IDT_Descriptor_PTR' and 'IDT_Entry' has the 
     attribute '__attribute__((packed))', 
-    which avoids byte padding because this structures must have a 
+    which avoid_ts byte padding because this structures must have a 
     exactly from 'Intel' defined byte layout.
 */
 
@@ -45,6 +45,6 @@ namespace kernel::idt
 
     struct IDT_INIT_Entry final {
         uint8_t index = 0;
-        void (*handler)();
+        void_t (*handler)();
     };
 } // namespace kernel::idt 

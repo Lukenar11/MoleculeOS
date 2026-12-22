@@ -182,7 +182,7 @@ namespace drivers::ps2
      * @param register_dump dump of all CPU registers.
      */
     _API_ 
-    void 
+    void_t 
     Keyboard_Input::handle_keypress(_IN_ kernel::Registers* register_dump) noexcept {
         if (!register_dump) [[unlikely]] {
             goto cleanup;

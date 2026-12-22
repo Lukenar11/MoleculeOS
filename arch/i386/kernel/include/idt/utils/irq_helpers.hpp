@@ -21,6 +21,6 @@ namespace kernel::idt::irq
 {
     struct IRQ_Handler_Entry final {
         uint8_t index = 0;
-        void (*handler)(kernel::Registers*);
+        void_t (*handler)(kernel::Registers*);
     };
 } // namespace kernel::irq

@@ -19,7 +19,7 @@ NOTES:
 namespace kernel::sys 
 {
     extern "C" {
-        void hang();
-        void sleep();
+        void_t hang();
+        void_t sleep();
     }
 } // namespace kernel::sys

@@ -21,7 +21,7 @@ NOTES:
 
 namespace shell
 {
-    void Shell::print_overflow_error(const char_t* error_message_for, 
+    void_t Shell::print_overflow_error(const char_t* error_message_for, 
                                      const uint32_t max_buffer_size)
                                      const noexcept {
         static const char_t* error_messages[] = {
@@ -99,7 +99,7 @@ namespace shell
         return true;
     }
 
-    void Shell::parse_commands() noexcept {
+    void_t Shell::parse_commands() noexcept {
         const uint32_t command_hash = make_hash(commands.data());
         for (const auto& entry : shell_command_table) [[likely]]
             if (entry.hash == command_hash) {
@@ -118,7 +118,7 @@ namespace shell
         set_default_text_color();
     }
 
-    constexpr void Shell::flush_pipeline() noexcept {
+    constexpr void_t Shell::flush_pipeline() noexcept {
         input_buffer.fill('\0');
         commands.fill('\0');
         args.fill('\0');
@@ -128,7 +128,7 @@ namespace shell
         args_index    = 0;
     }
 
-    void Shell::step(const char_t& key) {
+    void_t Shell::step(const char_t& key) {
         if (key == '\b') {
             if (input_buffer_index > 0) {
                 --input_buffer_index;

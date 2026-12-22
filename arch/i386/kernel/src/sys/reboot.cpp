@@ -18,7 +18,7 @@ NOTES:
 
 namespace kernel::sys
 {
-    void reboot() noexcept {
+    void_t reboot() noexcept {
         using enum drivers::ps2::Special_Keyboard_Keys;
 
         const uint8_t keyboard_ctrl     = static_cast<uint8_t>(CTRL);

@@ -122,7 +122,7 @@ namespace shell::commands
         return filename;
     }
 
-    void handle_file_instream(const stdlib::Array<char_t, 64>& filename,
+    void_t handle_file_instream(const stdlib::Array<char_t, 64>& filename,
                               const stdlib::Array<char_t, 64>& file_instream) 
                               noexcept {
         using namespace kernel::filesys;
@@ -160,7 +160,7 @@ namespace shell::commands
         kernel::filesys::close_file(handle);
     }
 
-    void handle_file_outstream(const stdlib::Array<char_t,64>& filename) noexcept {
+    void_t handle_file_outstream(const stdlib::Array<char_t,64>& filename) noexcept {
         using namespace kernel::filesys;
         using namespace kernel::heap;
 
@@ -218,7 +218,7 @@ namespace shell::commands
         kernel::filesys::close_file(handle);
     }
 
-    void echo(const stdlib::Array<char_t, 64>& args) noexcept {
+    void_t echo(const stdlib::Array<char_t, 64>& args) noexcept {
         const char_t* command_name = "echo: ";
 
         if (args[0] == '\0') [[unlikely]] {

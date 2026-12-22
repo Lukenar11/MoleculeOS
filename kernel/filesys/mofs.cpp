@@ -19,7 +19,7 @@
 
 namespace kernel::sys
 {
-    void panic(const char_t* message) noexcept;
+    void_t panic(const char_t* message) noexcept;
 } // namespace kernel::sys
 
 
@@ -1457,7 +1457,7 @@ namespace kernel::filesys
      * @brief Initializes the file system. 
      */
     _API_ 
-    void 
+    void_t 
     init() noexcept {
         file_header_table.fill({});
         open_handle_table.fill({});

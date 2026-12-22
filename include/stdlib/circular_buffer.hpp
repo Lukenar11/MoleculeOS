@@ -179,7 +179,7 @@ namespace stdlib
          */
         _API_ 
         inline 
-        void 
+        void_t 
         reset() noexcept {
             buffer_head    = 0;
             buffer_tail    = 0;

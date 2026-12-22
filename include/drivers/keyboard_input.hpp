@@ -151,7 +151,7 @@ namespace drivers::ps2
          */
         _API_ 
         static 
-        void 
+        void_t 
         handle_keypress(_IN_ kernel::Registers* register_dump) noexcept;
     };
 } // namespace drivers::ps2

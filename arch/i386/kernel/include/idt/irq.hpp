@@ -17,21 +17,21 @@ NOTES:
 namespace kernel::idt::irq
 {
     extern "C" {
-        void irq_0();   // Timer Interrupt
-        void irq_1();   // Keyboard Interrupt
-        void irq_2();   // Cascade Interrupt (used internally by the PIC)
-        void irq_3();   // COM2 Interrupt
-        void irq_4();   // COM1 Interrupt
-        void irq_5();   // LPT2 Interrupt
-        void irq_6();   // Floppy Disk Interrupt
-        void irq_7();   // LPT1 Interrupt
-        void irq_8();   // Real-Time Clock Interrupt
-        void irq_9();   // Free for peripherals (usually used for ACPI)
-        void irq_10();  // Free for peripherals (usually used for ACPI)
-        void irq_11();  // Free for peripherals (usually used for ACPI)
-        void irq_12();  // PS/2 Mouse Interrupt
-        void irq_13();  // FPU Interrupt (Math Coprocessor)
-        void irq_14();  // Primary ATA Hard Disk Interrupt
-        void irq_15();  // Secondary ATA Hard Disk Interrupt
+        void_t irq_0();   // Timer Interrupt
+        void_t irq_1();   // Keyboard Interrupt
+        void_t irq_2();   // Cascade Interrupt (used internally by the PIC)
+        void_t irq_3();   // COM2 Interrupt
+        void_t irq_4();   // COM1 Interrupt
+        void_t irq_5();   // LPT2 Interrupt
+        void_t irq_6();   // Floppy Disk Interrupt
+        void_t irq_7();   // LPT1 Interrupt
+        void_t irq_8();   // Real-Time Clock Interrupt
+        void_t irq_9();   // Free for peripherals (usually used for ACPI)
+        void_t irq_10();  // Free for peripherals (usually used for ACPI)
+        void_t irq_11();  // Free for peripherals (usually used for ACPI)
+        void_t irq_12();  // PS/2 Mouse Interrupt
+        void_t irq_13();  // FPU Interrupt (Math Coprocessor)
+        void_t irq_14();  // Primary ATA Hard Disk Interrupt
+        void_t irq_15();  // Secondary ATA Hard Disk Interrupt
     }
 } // namespace kernel::irq

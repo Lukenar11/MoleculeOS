@@ -212,7 +212,7 @@ namespace stdlib
         _API_ 
         inline 
         constexpr 
-        void 
+        void_t 
         fill(_IN_ const T& value) noexcept {
             for (size_t current = 0; current < S; current++) [[likely]] {
                 buffer[current] = value; 

@@ -153,7 +153,7 @@ cleanup:
  * @param string_b pointer to string b.
  */
 _API_
-void 
+void_t 
 strcpy(_IN_ char_t* destination, 
        _IN_ const char_t* source) 
 {
@@ -172,7 +172,7 @@ strcpy(_IN_ char_t* destination,
  * @param byte_size   string part char_t size
  */
 _API_
-void 
+void_t 
 strncpy(_IN_ char_t* destination, 
         _IN_ const char_t* source, 
         _IN_ uint32_t byte_size) 

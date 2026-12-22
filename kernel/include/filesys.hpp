@@ -20,6 +20,6 @@ namespace kernel::filesys
      * @brief Initializes the file system. 
      */
     _API_ 
-    void 
+    void_t 
     init() noexcept;
 } // namespace kernel::filesys

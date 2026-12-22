@@ -21,7 +21,7 @@ NOTES:
 namespace kernel::idt::irq
 {
     extern "C"
-    void irq_handler(Registers* reg_dump) {
+    void_t irq_handler(Registers* reg_dump) {
         const uint8_t interrupt_vector = reg_dump->interrupt_number;
         const uint8_t irq_event        = interrupt_vector - EOF;
 

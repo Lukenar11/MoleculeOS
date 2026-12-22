@@ -26,11 +26,11 @@ namespace terminal
     private:
         shell::Shell shell;
 
-        void draw_cursor() noexcept;
+        void_t draw_cursor() noexcept;
 
     public:
-        void init() noexcept;
-        void step() noexcept;
+        void_t init() noexcept;
+        void_t step() noexcept;
 
         Terminal() noexcept = default;
         ~Terminal() noexcept = default;

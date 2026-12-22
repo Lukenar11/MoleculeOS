@@ -72,7 +72,7 @@ namespace stdlib::console
      * @param foreground_color text color (default light gray)
      */
     _API_ 
-    void 
+    void_t 
     set_text_color(_IN_ const Text_Color background_color,
                    _IN_ const Text_Color foreground_color)
                    noexcept;
@@ -85,7 +85,7 @@ namespace stdlib::console
      * @param y Y coordinate
      */
     _API_ 
-    void
+    void_t
     set_cursor(_IN_ const uint32_t x, 
                _IN_ const uint32_t y) noexcept;
 

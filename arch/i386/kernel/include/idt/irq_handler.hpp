@@ -57,5 +57,5 @@ namespace
 namespace kernel::idt::irq
 {
     extern "C"
-    void irq_handler(Registers* reg_dump);
+    void_t irq_handler(Registers* reg_dump);
 } // namespace kernel::irq

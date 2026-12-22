@@ -5,7 +5,7 @@
 
 namespace kernel::sys
 {
-    void 
+    void_t 
     panic(const char_t* message) noexcept;
 } // namespace kernel::sys
 
@@ -138,7 +138,7 @@ namespace drivers::storage
      * @param capabilities Properties about the storage access driver.
      */
     _API_
-    void
+    void_t
     Block_Device::init() noexcept {
         _status_t status = driver.init(capabilities);
 

@@ -26,7 +26,7 @@ NOTES:
 
 namespace shell::commands
 {
-    inline void shutdown() noexcept { 
+    inline void_t shutdown() noexcept { 
         kernel::sys::shutdown(); 
     }
 } // namespace shell::commands

@@ -22,7 +22,7 @@ NOTES:
 
 namespace shell::commands
 {
-    void list() noexcept {
+    void_t list() noexcept {
         using namespace kernel::filesys;
 
         stdlib::console::reset();

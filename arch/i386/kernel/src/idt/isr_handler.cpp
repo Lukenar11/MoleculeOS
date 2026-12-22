@@ -22,7 +22,7 @@ NOTES:
 namespace kernel::idt::isr
 {
     extern "C"
-    void isr_handler(const Registers* reg_dump) {
+    void_t isr_handler(const Registers* reg_dump) {
 
         stdlib::console::reset();
         stdlib::console::set_text_color(stdlib::console::Text_Color::BLACK,

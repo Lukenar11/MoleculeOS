@@ -81,7 +81,7 @@ namespace drivers::storage
          * @param capabilities Properties about the storage access driver.
          */
         _API_
-        void
+        void_t
         init() noexcept;
 
 

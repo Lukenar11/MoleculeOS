@@ -4,7 +4,7 @@
 #include <include/kernel/sys.hpp>
 
 
-static void test_file_read() noexcept
+static void_t test_file_read() noexcept
 {
     kernel::filesys::Handle handle;
     stdlib::Array<char, 14> buffer;
@@ -66,7 +66,7 @@ static void test_file_read() noexcept
 
 namespace tests
 {
-    void test_file_buffer() noexcept {
+    void_t test_file_buffer() noexcept {
         test_file_read();
 
         kernel::filesys::Handle handle;

@@ -24,7 +24,7 @@ namespace kernel::heap
      * @param heap_end   memory pool end address
      */
     _API_ 
-    void 
+    void_t 
     init(_IN_ const uint8_t* const heap_begin, 
          _IN_ const uint8_t* const heap_end) noexcept;
 } // namespace kernel::heap

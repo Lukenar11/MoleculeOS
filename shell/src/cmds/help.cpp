@@ -23,7 +23,7 @@ NOTES:
 
 namespace shell::commands
 {
-    void help() noexcept {
+    void_t help() noexcept {
         static const char_t help_message[] = {
             "Command syntax:\n"
             "\t- [Command]\n"

@@ -26,7 +26,7 @@ NOTES:
 
 namespace shell::commands
 {
-    inline void clear() noexcept { 
+    inline void_t clear() noexcept { 
         stdlib::console::reset(); 
     }
 } // namespace shell::commands

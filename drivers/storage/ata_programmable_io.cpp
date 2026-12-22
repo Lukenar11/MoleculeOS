@@ -184,7 +184,7 @@ namespace drivers::storage
      * @details Since a read operation does not take exactly 100ns,
      *          a delay of 500 ns is introduced as a safety measure.
      */
-    void 
+    void_t 
     ATA_Programmable_IO::delay() const noexcept {
         for (size_t ns_delay = 0; ns_delay < 5; ns_delay++) [[likely]] {
             stdlib::byte_input(identify_data.device_control_register);
@@ -196,7 +196,7 @@ namespace drivers::storage
      * @brief Performs a software reset of the hard drive and waits
      *        until the controller is operational again.
      */
-    void 
+    void_t 
     ATA_Programmable_IO::reset_driver() const noexcept {
         stdlib::byte_output(identify_data.device_control_register, 
                             static_cast<uint8_t>(Driver_Control::RST));
@@ -314,7 +314,7 @@ namespace drivers::storage
      * @param drive_select Drive/Head register value, 
      *                     selecting master or slave.
      */
-    void
+    void_t
     ATA_Programmable_IO::issue_identify_command(_IN_ const uint8_t drive_select) 
                                                 const noexcept {
         stdlib::byte_output(identify_data.io_port_base + 6, 

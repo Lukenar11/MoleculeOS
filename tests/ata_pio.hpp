@@ -9,7 +9,7 @@
 
 namespace tests
 {
-    void read_sector() noexcept {
+    void_t read_sector() noexcept {
         using namespace drivers::ata;
 
         stdlib::console::reset();
@@ -41,7 +41,7 @@ namespace tests
         kernel::sys::hang();
     }
 
-    void read_sector_with_heap() noexcept {
+    void_t read_sector_with_heap() noexcept {
         using namespace drivers::ata;
 
         stdlib::console::reset();
@@ -80,7 +80,7 @@ namespace tests
         kernel::sys::hang();
     }
 
-    void multiple_reads() noexcept {
+    void_t multiple_reads() noexcept {
         using namespace drivers::ata;
 
         stdlib::console::reset();
@@ -107,7 +107,7 @@ namespace tests
         kernel::sys::hang();
     }
 
-    void read_and_write_sector() noexcept {
+    void_t read_and_write_sector() noexcept {
         using namespace drivers::ata;
 
         stdlib::Array<uint16_t, 256> buffer;

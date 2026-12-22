@@ -7,7 +7,7 @@
 
 namespace tests
 {
-    void reallocate() noexcept {
+    void_t reallocate() noexcept {
         stdlib::console::reset();
         stdlib::console::put_string("=== reallocate basic test ===\n");
 
@@ -65,7 +65,7 @@ namespace tests
         kernel::sys::hang();
     }
 
-    void reallocate_special() noexcept {
+    void_t reallocate_special() noexcept {
         stdlib::console::reset();
         stdlib::console::put_string("=== reallocate special cases ===\n");
 
@@ -85,7 +85,7 @@ namespace tests
         kernel::sys::hang();
     }
 
-    // void deallocate() noexcept {
+    // void_t deallocate() noexcept {
     //     stdlib::console::reset();
     //     stdlib::console::put_string("=== deallocate checks ===\n");
 // 
@@ -107,7 +107,7 @@ namespace tests
     //     kernel::sys::hang();
     // }
 
-    // void get_allocation_info() noexcept {
+    // void_t get_allocation_info() noexcept {
     //     stdlib::console::reset();
     //     stdlib::console::put_string("=== get_allocation_info test ===\n");
 // 

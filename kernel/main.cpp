@@ -34,7 +34,7 @@ namespace kernel
 {                
     _API_
     [[noreturn]]
-    void 
+    void_t 
     main() noexcept {
         heap::init(&_heap_start_, &_heap_end_);
 

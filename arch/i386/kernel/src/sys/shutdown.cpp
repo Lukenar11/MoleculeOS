@@ -23,7 +23,7 @@ NOTES:
 
 namespace kernel::sys
 {
-    void shutdown() noexcept {
+    void_t shutdown() noexcept {
         // if (storemgr::save_filesystem() != status::SUCCESS) [[unlikely]] {
         //     sys::panic("save failed");
         // }

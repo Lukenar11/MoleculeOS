@@ -4,7 +4,7 @@
 #include <include/stdlib/types.hpp>
 #include <include/kernel/filesys.hpp>
 
-static void fs_print(bool_t ok, const char_t* message) noexcept {
+static void_t fs_print(bool_t ok, const char_t* message) noexcept {
     if (ok)
         stdlib::console::put_string("[ OK ] ");
     else
@@ -16,7 +16,7 @@ static void fs_print(bool_t ok, const char_t* message) noexcept {
 
 namespace tests
 {
-    void create_file() noexcept {
+    void_t create_file() noexcept {
         using namespace kernel::filesys;
 
         stdlib::console::reset();
@@ -28,7 +28,7 @@ namespace tests
         fs_print(a->used_data_byte_size == 0, "create_file: used size = 0");
     }
 
-    void write_file() noexcept {
+    void_t write_file() noexcept {
         using namespace kernel::filesys;
         
         File_Header* a = find_file("test", "txt");
@@ -39,7 +39,7 @@ namespace tests
 
     }
 
-    void read_file() noexcept {
+    void_t read_file() noexcept {
         using namespace kernel::filesys;
 
         File_Header* a = find_file("test", "txt");
@@ -53,7 +53,7 @@ namespace tests
             fs_print(buffer[i] == expected[i], "read_file: content matches");
     }
 
-    void append_file() noexcept {
+    void_t append_file() noexcept {
         using namespace kernel::filesys;
         
         File_Header* a = find_file("test", "txt");
@@ -66,7 +66,7 @@ namespace tests
                  "append_file: used size updated");
     }
 
-    void clear_file() noexcept {
+    void_t clear_file() noexcept {
         using namespace kernel::filesys;
         
         File_Header* a = find_file("test", "txt");
@@ -84,7 +84,7 @@ namespace tests
             // fs_print(buffer[i] == 0, "clear_file: all bytes zero");
     }
 
-    void rename_file() noexcept {
+    void_t rename_file() noexcept {
         using namespace kernel::filesys;
         
         fs_print(rename_file("test", "txt",
@@ -98,7 +98,7 @@ namespace tests
                  "rename_file: old name removed");
     }
 
-    void copy_file() noexcept {
+    void_t copy_file() noexcept {
         using namespace kernel::filesys;
         
         fs_print(copy_file("log", "bin",
@@ -115,7 +115,7 @@ namespace tests
                  "copy_file: used size matches");
     }
 
-    void delete_file() noexcept {
+    void_t delete_file() noexcept {
         using namespace kernel::filesys;
         
         fs_print(delete_file("log", "bin"),
@@ -125,7 +125,7 @@ namespace tests
                  "delete_file: file removed");
     }
 
-    void error_cases() noexcept {
+    void_t error_cases() noexcept {
         using namespace kernel::filesys;
         
         File_Header* a = find_file("backup", "bin");
@@ -147,7 +147,7 @@ namespace tests
                  "copy_file: dest exists fails");
     }
 
-    void resize_file_size() noexcept {
+    void_t resize_file_size() noexcept {
         using namespace kernel::filesys;
 
         stdlib::console::reset();

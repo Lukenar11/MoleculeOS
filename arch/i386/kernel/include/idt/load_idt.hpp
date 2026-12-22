@@ -21,5 +21,5 @@ NOTES:
 namespace kernel::idt
 {
     extern "C"
-    void load_idt(uint32_t);
+    void_t load_idt(uint32_t);
 } // namespace kernel::idt

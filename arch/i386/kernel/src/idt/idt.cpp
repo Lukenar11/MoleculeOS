@@ -24,8 +24,8 @@ NOTES:
 
 namespace kernel::idt 
 {
-    void Interrupt_Descriptor_Table::set_gate(const uint8_t index, 
-                                              void (*handler)()) noexcept {
+    void_t Interrupt_Descriptor_Table::set_gate(const uint8_t index, 
+                                              void_t (*handler)()) noexcept {
         const uint32_t base = reinterpret_cast<uint32_t>(handler);
 
         IDT_Entry& idt_entry = idt[index];

@@ -27,7 +27,7 @@ NOTES:
 
 namespace
 {
-    inline constexpr void print_reg_dump(const char_t* label, 
+    inline constexpr void_t print_reg_dump(const char_t* label, 
                                          const uint32_t value) noexcept {
         stdlib::console::put_string(label);
         stdlib::console::put_hex(value);
@@ -37,5 +37,5 @@ namespace
 namespace kernel::idt::isr
 {
     extern "C"
-    void isr_handler(const Registers* reg_dump);
+    void_t isr_handler(const Registers* reg_dump);
 } // namespace kernel::isr

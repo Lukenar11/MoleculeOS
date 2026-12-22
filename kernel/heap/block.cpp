@@ -46,7 +46,7 @@ namespace
      * @param block_index Index of the memory blocks to use.
      */
     inline 
-    void
+    void_t
     set_block_used(_IN_ const uint32_t block_index) noexcept {
         const uint32_t bitmap_index = block_index >> BITMAP_WORD_SHIFT;
         const uint32_t used_block   = ~(BITMAP_BIT << (block_index & BITMAP_WORD_MASK));
@@ -61,7 +61,7 @@ namespace
      * @param block_index Index of the memory blocks to free. 
      */
     inline 
-    void 
+    void_t 
     set_block_free(_IN_ const uint32_t block_index) noexcept {
         const uint32_t bitmap_index = block_index >> BITMAP_WORD_SHIFT;
         const uint32_t free_block   = (BITMAP_BIT << (block_index & BITMAP_WORD_MASK));
@@ -134,7 +134,7 @@ namespace
      * @param start_address Heap area start address. 
      * @param end_address   Heap area end address. 
      */
-    void 
+    void_t 
     setup_metadata_layout(_IN_ uint32_t start_address,
                           _IN_ uint32_t end_address) noexcept {
         uint32_t allocation_sizes_bytes = 0;
@@ -590,7 +590,7 @@ namespace kernel::heap
      * @param heap_end   memory pool end address
      */
     _API_ 
-    void
+    void_t
     init(_IN_ const uint8_t* const heap_begin,
          _IN_ const uint8_t* const heap_end) noexcept {
         setup_metadata_layout(reinterpret_cast<uint32_t>(heap_begin), 

@@ -71,6 +71,9 @@ typedef uint32_t size_t;
 #   error Architecture is not supported!
 #endif
 
+typedef anyptr_t void_t;
+
+
 /**
  * @brief Copys a memory block with a specific byte size.
  *
@@ -146,7 +149,7 @@ memcmp(_IN_ const anyptr_t* a,
  * @param string_b pointer to string b.
  */
 _API_ 
-void 
+void_t 
 strcpy(_IN_ char_t* destination, 
        _IN_ const char_t* source);
 
@@ -161,7 +164,7 @@ strcpy(_IN_ char_t* destination,
  * @param byte_size   string part char size
  */
 _API_ 
-void 
+void_t 
 strncpy(_IN_ char_t* destination, 
         _IN_ const char_t* source, 
         _IN_ uint32_t byte_size);

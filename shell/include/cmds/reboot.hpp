@@ -26,7 +26,7 @@ NOTES:
 
 namespace shell::commands
 {
-    inline void reboot() noexcept { 
+    inline void_t reboot() noexcept { 
         kernel::sys::reboot(); 
     }
 } // namespace shell::commands

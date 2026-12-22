@@ -41,18 +41,18 @@ namespace
     }
 
     constexpr shell::Command_Entry shell_command_table[] = {
-        {make_hash("help"),      [](auto& _)    -> void {shell::commands::help();}},
-        {make_hash("info"),      [](auto& _)    -> void {shell::commands::info();}},
-        {make_hash("clear"),     [](auto& _)    -> void {shell::commands::clear();}},
-        {make_hash("reboot"),    [](auto& _)    -> void {shell::commands::reboot();}},
-        {make_hash("shutdown"),  [](auto& _)    -> void {shell::commands::shutdown();}},
-        {make_hash("echo"),      [](auto& args) -> void {shell::commands::echo(args);}},
-        {make_hash("create"),    [](auto& args) -> void {shell::commands::create(args);}},
-        {make_hash("list"),      [](auto& _)    -> void {shell::commands::list();}},
-        {make_hash("remove"),    [](auto& args) -> void {shell::commands::remove(args);}},
-        {make_hash("rename"),    [](auto& args) -> void {shell::commands::rename(args);}},
-        {make_hash("copy"),      [](auto& args) -> void {shell::commands::copy(args);}},
-        {make_hash("exists"),    [](auto& args) -> void {shell::commands::exists(args);}},
+        {make_hash("help"),      [](auto& _)    -> void_t {shell::commands::help();}},
+        {make_hash("info"),      [](auto& _)    -> void_t {shell::commands::info();}},
+        {make_hash("clear"),     [](auto& _)    -> void_t {shell::commands::clear();}},
+        {make_hash("reboot"),    [](auto& _)    -> void_t {shell::commands::reboot();}},
+        {make_hash("shutdown"),  [](auto& _)    -> void_t {shell::commands::shutdown();}},
+        {make_hash("echo"),      [](auto& args) -> void_t {shell::commands::echo(args);}},
+        {make_hash("create"),    [](auto& args) -> void_t {shell::commands::create(args);}},
+        {make_hash("list"),      [](auto& _)    -> void_t {shell::commands::list();}},
+        {make_hash("remove"),    [](auto& args) -> void_t {shell::commands::remove(args);}},
+        {make_hash("rename"),    [](auto& args) -> void_t {shell::commands::rename(args);}},
+        {make_hash("copy"),      [](auto& args) -> void_t {shell::commands::copy(args);}},
+        {make_hash("exists"),    [](auto& args) -> void_t {shell::commands::exists(args);}},
     };
 }
 
@@ -68,28 +68,28 @@ namespace shell
         uint32_t commands_index = 0;
         uint32_t args_index = 0;
 
-        static inline void set_error_message_text_color() noexcept {
+        static inline void_t set_error_message_text_color() noexcept {
             stdlib::console::set_text_color(stdlib::console::Text_Color::BLACK,
                                             stdlib::console::Text_Color::LIGHT_MAGENTA);
         }
 
-        static inline void set_default_text_color() noexcept {
+        static inline void_t set_default_text_color() noexcept {
             stdlib::console::set_text_color(stdlib::console::Text_Color::BLACK,
                                             stdlib::console::Text_Color::LIGHT_GREY);
         }
 
-        void print_overflow_error(const char_t* error_message_for, 
+        void_t print_overflow_error(const char_t* error_message_for, 
                                   const uint32_t max_buffer_size) const noexcept;
 
         bool_t validate_tokens() noexcept;
 
         bool_t tokenize_input_buffer();
-        void parse_commands() noexcept;
+        void_t parse_commands() noexcept;
             
-        constexpr void flush_pipeline() noexcept;
+        constexpr void_t flush_pipeline() noexcept;
 
     public:
-        void step(const char_t& key);
+        void_t step(const char_t& key);
 
         Shell() noexcept  = default;
         ~Shell() noexcept = default;
