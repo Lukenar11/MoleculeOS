@@ -335,7 +335,7 @@ namespace
             goto cleanup;
         }
 
-        status = stdlib::string::get_length(name_length, name);
+        status = (status_t)stdlib::string::get_length(name_length, name);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
@@ -352,7 +352,7 @@ namespace
             goto cleanup;
         }
 
-        status = stdlib::string::get_length(format_length, format);
+        status = (status_t)stdlib::string::get_length(format_length, format);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
@@ -435,9 +435,9 @@ namespace
             file_header.format_hash == format_hash) {
             // hash collisions guard, by comparing the full strings.
             if (stdlib::string::compare(file_header.name.data(), 
-                                        name) == status::EQUAL_TO && 
+                                        name) == stdlib::Status::EQUAL_TO && 
                 stdlib::string::compare(file_header.format.data(), 
-                                        format) == status::EQUAL_TO) {
+                                        format) == stdlib::Status::EQUAL_TO) {
                 is_match = true;
             }
         }
@@ -666,13 +666,13 @@ namespace
             goto cleanup;
         }
 
-        status = stdlib::string::copy(header->name.data(), name);
+        status = (status_t)stdlib::string::copy(header->name.data(), name);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
         }
         
-        status = stdlib::string::copy(header->format.data(), format);
+        status = (status_t)stdlib::string::copy(header->format.data(), format);
         if (status != status::SUCCESS) [[unlikely]] {
             status = status::FAIL;
             goto cleanup;
@@ -1794,14 +1794,14 @@ namespace kernel::filesys
         case status::NOT_FOUND:
             file_header = handle_metadata->header;
             
-            status = stdlib::string::copy(file_header->name.data(), 
+            status = (status_t)stdlib::string::copy(file_header->name.data(), 
                                           new_name);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;
                 goto cleanup;
             }
             
-            status = stdlib::string::copy(file_header->format.data(), 
+            status = (status_t)stdlib::string::copy(file_header->format.data(), 
                                           new_format);
             if (status != status::SUCCESS) [[unlikely]] {
                 status = status::FAIL;

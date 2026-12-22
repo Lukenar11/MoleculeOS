@@ -24,33 +24,33 @@ namespace
      * @param destination pointer to validate
      * @param source      pointer to validate
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `destination` is `nullptr`
+     * @retval `NULL_POINTER`
+     *          If the destination or source is a `nullptr` is empty.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `source` is `nullptr` or empty.
+     * @retval `INVALID_PARAMETER`
+     *          If the destination or source is a `nullptr` is empty.
      * 
-     * @retval `status::SUCCESS`
-     *          If all pointer are valid.
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
-    status_t
+    _status_t
     validate_destination_and_source(_IN_ const char_t* const destination,
                                     _IN_ const char_t* const source) noexcept {
-        status_t status = status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         if (!destination) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_A;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
 
         if (!source) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_B;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
         
         if (source[0] == '\0') [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_B;
+            status = stdlib::Status::INVALID_PARAMETER;
         }
 
     cleanup:
@@ -66,60 +66,61 @@ namespace stdlib::string
      * 
      * @note The destination buffer must be at least `byte_size` bytes long.
      * 
-     * @param destination pointer to destination string
-     * @param source      pointer to source string
+     * @param destination pointer to destination-string
+     * @param source      pointer to source-string
      * @param byte_size   string part char_t size
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `destination` is `nullptr`.
-     *
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `source` is `nullptr` or empty.
+     * @retval `NULL_POINTER`
+     *          If the destination or source is a `nullptr`.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
-     *          If `byte_size` is `0` or `1`.
+     * @retval `INVALID_PARAMETER`
+     *          If the destination or source is empty.
      * 
-     * @retval `status::BUFFER_OVERFLOW`
-     *          If `source` does not fit into the destination buffer.
+     * @retval `TOO_SMAL`
+     *          If the byte-size is too smal.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `OVERFLOW`
+     *          If the source-string does not fit into the destination buffer.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
     [[nodiscard]] 
-    status_t
+    _status_t
     copy_part(_IN_ char_t* const destination,
               _IN_ const char_t* const source,
               _IN_ const uint32_t byte_size) noexcept {
-        status_t status = status::SUCCESS;
-        uint32_t index  = 0;
+        _status_t status = stdlib::Status::SUCCESS;
+        uint32_t byte   = 0;
 
         status = validate_destination_and_source(destination, source);
-        if (status != status::SUCCESS) [[unlikely]] {
+
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
             goto cleanup;
         }
 
         if (destination == source) [[unlikely]] {
-            status = status::SUCCESS;
+            status = stdlib::Status::SUCCESS;
             goto cleanup;
         }
 
         if (byte_size <= 1) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_C;
+            status = stdlib::Status::TOO_SMALL;
             goto cleanup;
         }
 
-        while (index + 1 < byte_size && source[index] != '\0') [[likely]] {
-            destination[index] = source[index];
-            index++;
+        while (byte + 1 < byte_size && source[byte] != '\0') [[likely]] {
+            destination[byte] = source[byte];
+            byte             += 1;
         }
 
-        if (source[index] != '\0') [[unlikely]] {
-            status = status::BUFFER_OVERFLOW;
+        if (source[byte] != '\0') [[unlikely]] {
+            status = stdlib::Status::OVERFLOW;
             goto cleanup;
         }
 
-        destination[index] = '\0';
+        destination[byte] = '\0';
 
     cleanup:
         return status;
@@ -131,39 +132,43 @@ namespace stdlib::string
      * 
      * @note The destination buffer must be large enough for the full string.
      * 
-     * @param destination pointer to destination string
-     * @param source      pointer to source string
+     * @param destination pointer to destination-string
+     * @param source      pointer to source-string
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `destination` is `nullptr`.
-     *
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `source` is `nullptr` or empty.
+     * @retval `NULL_POINTER`
+     *          If the destination or source is a `nullptr`.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `INVALID_PARAMETER`
+     *          If the destination or source is empty.
+     * 
+     * @retval `TOO_SMAL`
+     *          If the byte-size is too smal.
+     * 
+     * @retval `SUCCESS`
+     *          default case.
      */
     _API_  
     [[nodiscard]]
-    status_t 
+    _status_t 
     copy(_IN_ char_t* const destination, 
          _IN_ const char_t* const source) noexcept {
-        status_t status = status::SUCCESS;
-        uint32_t index  = 0;
+        _status_t status = stdlib::Status::SUCCESS;
+        uint32_t index   = 0;
 
         status = validate_destination_and_source(destination, source);
-        if (status != status::SUCCESS) [[unlikely]] {
+
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
             goto cleanup;
         }
 
         if (destination == source) [[unlikely]] {
-            status = status::SUCCESS;
+            status = stdlib::Status::SUCCESS;
             goto cleanup;
         }
 
         while (source[index] != '\0') [[likely]] {
             destination[index] = source[index];
-            index++;
+            index             += 1;
         }
 
         destination[index] = '\0';
@@ -180,34 +185,34 @@ namespace stdlib::string
      * @param string     the string to search
      * @param symbol     the symbol to search for
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string` is a `nullptr`
+     * @retval `NULL_POINTER`
+     *          If the string is a `nullptr`.
      * 
-     * @retval `status::NOT_FOUND`
-     *          If `symbol` was not found.
+     * @retval `NOT_FOUND`
+     *          If the symbol was not found.
      * 
-     * @retval `status::SUCCESS` 
-     *          Default case.
+     * @retval `SUCCESS` 
+     *          default case
      */
     _API_ 
     [[nodiscard]] 
-    status_t 
+    _status_t 
     find_char(_OUT_ const char_t*& found_char,
               _IN_  const char_t* const string, 
               _IN_  const int32_t symbol) noexcept {
-        status_t status = status::NOT_FOUND;
+        _status_t status = stdlib::Status::NOT_FOUND;
 
         found_char = nullptr;
 
         if (!string) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_B;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
 
         for (size_t index = 0; string[index] != '\0'; index++) [[likely]] {
             if (string[index] == static_cast<char>(symbol)) {
                 found_char = &string[index];
-                status     = status::SUCCESS;
+                status     = stdlib::Status::SUCCESS;
 
                 break;
             }
@@ -224,31 +229,37 @@ namespace stdlib::string
      * @param length the final string length. 
      * @param string the string for the length calculation.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string` is a `nullptr` or empty.
+     * @retval `NULL_POINTER`
+     *          If the destination or source is a `nullptr`.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `INVALID_PARAMETER`
+     *          If the destination or source is empty.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_  
     [[nodiscard]]
-    status_t 
+    _status_t 
     get_length(_OUT_ uint32_t& length,
                _IN_  const char_t* const string) noexcept {
-        status_t status = status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         length = 0;
 
-        if (!string || string[0] == '\0') [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_B;
+        if (!string) [[unlikely]] {
+            status = stdlib::Status::NULL_POINTER;
+            goto cleanup;
+        }
+
+        if (string[0] == '\0') [[unlikely]] {
+            status = stdlib::Status::INVALID_PARAMETER;
             goto cleanup;
         }
 
         while (string[length] != '\0') [[likely]] {
-            length++;
+            length += 1;
         }
-
-        status = status::SUCCESS;
 
     cleanup:
         return status;
@@ -258,60 +269,57 @@ namespace stdlib::string
     /**
      * @brief Compares 2 different strings.
      * 
-     * @param string_a pointer to string a.
-     * @param string_b pointer to string b.
+     * @param string_a pointer to string-a.
+     * @param string_b pointer to string-b.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `string_a` is `nullptr`.
+     * @retval `NULL_POINTER`
+     *          If string-a or string-b is a `nullptr`.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string_b` is `nullptr`.
+     * @retval `LESS_THAN` 
+     *          If string_a is less then string-b.
      * 
-     * @retval `status::LESS_THAN` 
-     *          If `string_a` is less then `string_b`.
+     * @retval `GREATER_THAN` 
+     *          If string-a is greater then string-b.
      * 
-     * @retval `status::GREATER_THAN` 
-     *          If `string_a` is greater then `string_b`.
-     * 
-     * @retval `status::EQUAL_TO`
-     *          If `string_a` and `string_b` are identical.
+     * @retval `EQUAL_TO`
+     *          If string-a and string-b are identical.
      */
     _API_  
     [[nodiscard]]
-    status_t 
+    _status_t 
     compare(_IN_ const char_t* const string_a, 
             _IN_ const char_t* const string_b) noexcept {
-        status_t status = status::EQUAL_TO;
-        uint32_t index  = 0;
+        _status_t status      = stdlib::Status::EQUAL_TO;
+        uint32_t symbol_index = 0;
 
         if (!string_a) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_A;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
 
         if (!string_b) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_B;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
 
         if (string_a == string_b) [[unlikely]] {
-            status = status::EQUAL_TO;
+            status = stdlib::Status::EQUAL_TO;
             goto cleanup;
         }
 
-        while (string_a[index] != '\0' && 
-               string_a[index] == string_b[index]) [[likely]] {
-            index++;
+        while (string_a[symbol_index] != '\0' && 
+               string_a[symbol_index] == string_b[symbol_index]) [[likely]] {
+            symbol_index += 1;
         }
 
-        if (string_a[index] < string_b[index]) {
-            status = status::LESS_THAN;
+        if (string_a[symbol_index] < string_b[symbol_index]) {
+            status = stdlib::Status::LESS_THAN;
         } 
-        else if (string_a[index] > string_b[index]) {
-            status = status::GREATER_THAN;
+        else if (string_a[symbol_index] > string_b[symbol_index]) {
+            status = stdlib::Status::GREATER_THAN;
         }
         else {
-            status = status::EQUAL_TO;
+            status = stdlib::Status::EQUAL_TO;
         }
 
     cleanup:
@@ -325,30 +333,30 @@ namespace stdlib::string
      * @param value  converted value.
      * @param string string for converting.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string` is a `nullptr`.
+     * @retval `NULL_POINTER`
+     *          If the string is a `nullptr`.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If one or more char/chars in `string` is not a value.
+     * @retval `INVALID_PARAMETER`
+     *          If one or more char/chars in the string is not a valid value.
      * 
-     * @retval `status::EMPTY`
-     *          If the length of `string` is empty.
+     * @retval `EMPTY`
+     *          If the string is empty.
      * 
-     * @retval `status::BUFFER_OVERFLOW`
-     *          If `string` triggers an overflow.
+     * @retval `OVERFLOW`
+     *          If the string triggers an overflow.
      * 
-     * @retval `status::BUFFER_UNDERFLOW`
-     *          If `string` triggers an underflow.
+     * @retval `BUFFER_UNDERFLOW`
+     *          If the string triggers an underflow.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]
-    status_t
+    _status_t
     to_int(_OUT_ int32_t& value,
            _IN_  const char_t* string) noexcept {
-        status_t status              = status::SUCCESS;
+        _status_t status             = stdlib::Status::SUCCESS;
         uint32_t string_length       = 0;
         bool_t is_negative           = false;
         uint32_t limit               = 0;
@@ -356,22 +364,23 @@ namespace stdlib::string
         uint32_t magnitude           = 0;
         const uint32_t ten           = 10;
         const uint32_t ascii_0       = '0';
-        const uint32_t int32_min_abs = INT32_MAX + 1u;
+        const uint32_t int32_min_abs = stdlib::INT32_MAX + 1;
 
         value = 0;
 
         if (!string) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_B;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
 
         status = get_length(string_length, string);
-        if (status != status::SUCCESS) [[unlikely]] {
+
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
             goto cleanup;
         }
 
         if (string_length == 0) [[unlikely]] {
-            status = status::EMPTY;
+            status = stdlib::Status::EMPTY;
             goto cleanup;
         }
 
@@ -380,7 +389,7 @@ namespace stdlib::string
             string++;
 
             if (string_length <= 1) [[unlikely]] {
-                status = status::EMPTY;
+                status = stdlib::Status::EMPTY;
                 goto cleanup;
             }
 
@@ -388,24 +397,24 @@ namespace stdlib::string
         }
         else {
             is_negative = false;
-            limit       = INT32_MAX;
+            limit       = stdlib::INT32_MAX;
         }
 
-        for (size_t index = 0; string[index] != '\0'; index++) [[likely]] {
-            if (!is_digit(string[index])) [[unlikely]] {
-                status = status::INVALID_PARAMETER | status::flags::PARAM_B;
+        for (size_t symbol = 0; string[symbol] != '\0'; symbol++) [[likely]] {
+            if (!is_digit(string[symbol])) [[unlikely]] {
+                status = stdlib::Status::INVALID_PARAMETER;
                 goto cleanup;
             }
 
-            digit = static_cast<uint32_t>(string[index] - ascii_0);
+            digit = static_cast<uint32_t>(string[symbol] - ascii_0);
 
             if (magnitude > limit / ten ||
                 (magnitude == limit / ten && digit > limit % ten)) [[unlikely]] {
                 if (is_negative) {
-                    status = status::BUFFER_UNDERFLOW;
+                    status = stdlib::Status::UNDERFLOW;
                 }
                 else {
-                    status = status::BUFFER_OVERFLOW;
+                    status = stdlib::Status::OVERFLOW;
                 }
 
                 goto cleanup;

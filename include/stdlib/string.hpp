@@ -23,28 +23,28 @@ namespace stdlib::string
      * 
      * @note The destination buffer must be at least `byte_size` bytes long.
      * 
-     * @param destination pointer to destination string
-     * @param source      pointer to source string
+     * @param destination pointer to destination-string
+     * @param source      pointer to source-string
      * @param byte_size   string part char_t size
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `destination` is `nullptr`.
-     *
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `source` is `nullptr` or empty.
+     * @retval `NULL_POINTER`
+     *          If the destination or source is a `nullptr`.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_C`
-     *          If `byte_size` is `0` or `1`.
+     * @retval `INVALID_PARAMETER`
+     *          If the destination or source is empty.
      * 
-     * @retval `status::BUFFER_OVERFLOW`
-     *          If `source` does not fit into the destination buffer.
+     * @retval `TOO_SMAL`
+     *          If the byte-size is too smal.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `OVERFLOW`
+     *          If the source-string does not fit into the destination buffer.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
     [[nodiscard]]
-    status_t
+    _status_t
     copy_part(_IN_ char_t* const destination_ptr,
               _IN_ const char_t* const source_ptr,
               _IN_ const uint32_t byte_size) noexcept;
@@ -53,24 +53,26 @@ namespace stdlib::string
     /**
      * @brief Copys the content of a string in another string.
      * 
-     * @note The destination buffer must be large enough for the 
-     *       full string.
+     * @note The destination buffer must be large enough for the full string.
      * 
-     * @param destination_ptr pointer to destination string
-     * @param source_ptr      pointer to source string
+     * @param destination pointer to destination-string
+     * @param source      pointer to source-string
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `destination` is `nullptr`.
-     *
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `source` is `nullptr` or empty.
+     * @retval `NULL_POINTER`
+     *          If the destination or source is a `nullptr`.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `INVALID_PARAMETER`
+     *          If the destination or source is empty.
+     * 
+     * @retval `TOO_SMAL`
+     *          If the byte-size is too smal.
+     * 
+     * @retval `SUCCESS`
+     *          default case.
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     copy(_IN_ char_t* const destination_ptr, 
          _IN_ const char_t* const source_ptr) noexcept;
 
@@ -82,18 +84,18 @@ namespace stdlib::string
      * @param string     the string to search
      * @param symbol     the symbol to search for
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string` is a `nullptr`
+     * @retval `NULL_POINTER`
+     *          If the string is a `nullptr`.
      * 
-     * @retval `status::NOT_FOUND`
-     *          If `symbol` was not found.
+     * @retval `NOT_FOUND`
+     *          If the symbol was not found.
      * 
-     * @retval `status::SUCCESS` 
-     *          Default case.
+     * @retval `SUCCESS` 
+     *          default case
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     find_char(_OUT_ const char_t*& found_char,
               _IN_  const char_t* const string, 
               _IN_  const int32_t symbol) noexcept;
@@ -105,15 +107,18 @@ namespace stdlib::string
      * @param length the final string length. 
      * @param string the string for the length calculation.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string` is a `nullptr` or empty.
+     * @retval `NULL_POINTER`
+     *          If the destination or source is a `nullptr`.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `INVALID_PARAMETER`
+     *          If the destination or source is empty.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     get_length(_OUT_ uint32_t& length,
                _IN_  const char_t* const string) noexcept;
 
@@ -121,27 +126,24 @@ namespace stdlib::string
     /**
      * @brief Compares 2 different strings.
      * 
-     * @param string_a pointer to string a.
-     * @param string_b pointer to string b.
+     * @param string_a pointer to string-a.
+     * @param string_b pointer to string-b.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `string_a` is `nullptr`.
+     * @retval `NULL_POINTER`
+     *          If string-a or string-b is a `nullptr`.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string_b` is `nullptr`.
+     * @retval `LESS_THAN` 
+     *          If string_a is less then string-b.
      * 
-     * @retval `status::LESS_THAN` 
-     *          If `string_a` is less then `string_b`.
+     * @retval `GREATER_THAN` 
+     *          If string-a is greater then string-b.
      * 
-     * @retval `status::GREATER_THAN` 
-     *          If `string_a` is greater then `string_b`.
-     * 
-     * @retval `status::EQUAL_TO`
-     *          If `string_a` and `string_b` are identical.
+     * @retval `EQUAL_TO`
+     *          If string-a and string-b are identical.
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     compare(_IN_ const char_t* const string_a, 
             _IN_ const char_t* const string_b) noexcept;
 
@@ -152,27 +154,27 @@ namespace stdlib::string
      * @param value  converted value.
      * @param string string for converting.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `string` is a `nullptr`.
+     * @retval `NULL_POINTER`
+     *          If the string is a `nullptr`.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If one or more char/chars in `string` is not a value.
+     * @retval `INVALID_PARAMETER`
+     *          If one or more char/chars in the string is not a valid value.
      * 
-     * @retval `status::EMPTY`
-     *          If the length of `string` is empty.
+     * @retval `EMPTY`
+     *          If the string is empty.
      * 
-     * @retval `status::BUFFER_OVERFLOW`
-     *          If `string` triggers an overflow.
+     * @retval `OVERFLOW`
+     *          If the string triggers an overflow.
      * 
-     * @retval `status::BUFFER_UNDERFLOW`
-     *          If `string` triggers an underflow.
+     * @retval `BUFFER_UNDERFLOW`
+     *          If the string triggers an underflow.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
     [[nodiscard]]
-    status_t 
+    _status_t 
     to_int(_OUT_ int32_t& value,
            _IN_  const char_t* string) noexcept;
 

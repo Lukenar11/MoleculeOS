@@ -59,7 +59,7 @@ namespace
 
         buffer_count = 0;
 
-        status = (_status_t)stdlib::string::get_length(buffer_length, buffer);
+        status = stdlib::string::get_length(buffer_length, buffer);
 
         if (status != stdlib::Status::SUCCESS) [[unlikely]] {
             status = stdlib::Status::INTERNAL_ERROR;
@@ -125,8 +125,7 @@ namespace
         }
 
         if (value != 0) [[unlikely]] {
-            status = (_status_t)stdlib::string::get_length(buffer_length, 
-                                                           buffer);
+            status = stdlib::string::get_length(buffer_length, buffer);
             
             if (status != stdlib::Status::SUCCESS) [[unlikely]] {
                 status = stdlib::Status::INTERNAL_ERROR;
