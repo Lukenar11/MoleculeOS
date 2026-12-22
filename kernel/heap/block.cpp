@@ -205,7 +205,7 @@ namespace
         allocable_bytes = align_up(all_memory_blocks * sizeof(uint16_t), 
                                    MEMORY_BLOCK_SIZE);
 
-        status = stdlib::memory::set_block(allocation_sizes, 
+        status = (status_t)stdlib::memory::set_block(allocation_sizes, 
                                            MEMORY_NULL, 
                                            allocable_bytes);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -216,7 +216,7 @@ namespace
                                            sizeof(uint32_t),
                                            MEMORY_BLOCK_SIZE);
 
-        status = stdlib::memory::set_block(memory_bitmap, 
+        status = (status_t)stdlib::memory::set_block(memory_bitmap, 
                                            ALL_BLOCKS_FREE, 
                                            memory_bitmap_byte_size);
 
@@ -560,7 +560,7 @@ namespace
             memory_block_byte_size = new_byte_size;
         }
     
-        status = stdlib::memory::copy_block(new_memory_block, 
+        status = (status_t)stdlib::memory::copy_block(new_memory_block, 
                                             memory_block, 
                                             memory_block_byte_size);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -721,7 +721,7 @@ namespace kernel::heap
 
         memory_block_byte_size = align_up(byte_size, MEMORY_BLOCK_SIZE);
 
-        status = stdlib::memory::set_block(memory_block, 
+        status = (status_t)stdlib::memory::set_block(memory_block, 
                                            MEMORY_NULL, 
                                            memory_block_byte_size);
         if (status != status::SUCCESS) [[unlikely]] {

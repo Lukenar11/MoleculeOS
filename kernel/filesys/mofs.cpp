@@ -1032,7 +1032,7 @@ namespace
             handle.resume_cursor_ = handle.buffer_;
 
             if (file_header->used_byte_size > 0) {
-                status = stdlib::memory::copy_block(handle.buffer_,
+                status = (status_t)stdlib::memory::copy_block(handle.buffer_,
                                                     file_header->data,
                                                     file_header->used_byte_size);
                 if (status != status::SUCCESS) [[unlikely]] {
@@ -1159,7 +1159,7 @@ namespace
             goto cleanup;
         }
 
-        status = stdlib::memory::copy_block(data,
+        status = (status_t)stdlib::memory::copy_block(data,
                                             handle.resume_cursor_ + offset,
                                             byte_length);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -1248,7 +1248,7 @@ namespace
             file_write_offset = offset;
         }
 
-        status = stdlib::memory::copy_block(handle.resume_cursor_ + 
+        status = (status_t)stdlib::memory::copy_block(handle.resume_cursor_ + 
                                             file_write_offset,
                                             data,
                                             byte_length);
@@ -1340,7 +1340,7 @@ namespace
                 break;
             }
 
-            status = stdlib::memory::set_block(handle.buffer_, 
+            status = (status_t)stdlib::memory::set_block(handle.buffer_, 
                                                0x00, 
                                                handle.buffer_size_);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -1349,7 +1349,7 @@ namespace
             }
 
             if (data_byte_size > 0) {
-                status = stdlib::memory::copy_block(handle.buffer_, 
+                status = (status_t)stdlib::memory::copy_block(handle.buffer_, 
                                                     data, 
                                                     data_byte_size);
                 if (status != status::SUCCESS) [[unlikely]] {
@@ -1434,7 +1434,7 @@ namespace
                 break;
             }
 
-            status = stdlib::memory::copy_block(buffer, 
+            status = (status_t)stdlib::memory::copy_block(buffer, 
                                                 handle.buffer_, 
                                                 file_size);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -1619,7 +1619,7 @@ namespace kernel::filesys
             file_header->resume_cursor  = file_header->data;
         }
         else if (file_header->used_byte_size > 0) {
-            status = stdlib::memory::copy_block(handle.buffer_,
+            status = (status_t)stdlib::memory::copy_block(handle.buffer_,
                                                 file_header->data,
                                                 file_header->used_byte_size);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -2171,7 +2171,7 @@ namespace kernel::filesys
             goto cleanup;
         }
 
-        status = stdlib::memory::set_block(handle.buffer_,
+        status = (status_t)stdlib::memory::set_block(handle.buffer_,
                                            0x00,
                                            handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -2238,7 +2238,7 @@ namespace kernel::filesys
         }
     
         if (content_size > 0) {
-            status = stdlib::memory::copy_block(file_header->data,
+            status = (status_t)stdlib::memory::copy_block(file_header->data,
                                                 handle.buffer_,
                                                 content_size);
             if (status != status::SUCCESS) [[unlikely]] {
@@ -2508,7 +2508,7 @@ namespace kernel::filesys
             goto cleanup;
         }
 
-        status = stdlib::memory::set_block(handle.buffer_, 
+        status = (status_t)stdlib::memory::set_block(handle.buffer_, 
                                            0x00, 
                                            handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -2516,7 +2516,7 @@ namespace kernel::filesys
             goto cleanup;
         }
 
-        status = stdlib::memory::set_block(handle_metadata->header->data, 
+        status = (status_t)stdlib::memory::set_block(handle_metadata->header->data, 
                                            0x00, 
                                            handle.buffer_size_);
         if (status != status::SUCCESS) [[unlikely]] {
@@ -2616,7 +2616,7 @@ namespace kernel::filesys
             goto cleanup;
         }
 
-        status = stdlib::memory::copy_block(destination_handle.resume_cursor_,
+        status = (status_t)stdlib::memory::copy_block(destination_handle.resume_cursor_,
                                             source_handle.resume_cursor_ + offset,
                                             byte_length);
         if (status != status::SUCCESS) [[unlikely]] {
