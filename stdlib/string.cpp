@@ -96,31 +96,29 @@ namespace stdlib::string
 
         status = validate_destination_and_source(destination, source);
 
-        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
-            goto cleanup;
-        }
+        if (status == stdlib::Status::SUCCESS) [[unlikely]] {
+            if (destination == source) [[unlikely]] {
+                status = stdlib::Status::SUCCESS;
+                goto cleanup;
+            }
 
-        if (destination == source) [[unlikely]] {
-            status = stdlib::Status::SUCCESS;
-            goto cleanup;
-        }
+            if (byte_size <= 1) [[unlikely]] {
+                status = stdlib::Status::TOO_SMALL;
+                goto cleanup;
+            }
 
-        if (byte_size <= 1) [[unlikely]] {
-            status = stdlib::Status::TOO_SMALL;
-            goto cleanup;
-        }
+            while (byte + 1 < byte_size && source[byte] != '\0') [[likely]] {
+                destination[byte] = source[byte];
+                byte             += 1;
+            }
 
-        while (byte + 1 < byte_size && source[byte] != '\0') [[likely]] {
-            destination[byte] = source[byte];
-            byte             += 1;
+            if (source[byte] == '\0') [[unlikely]] {
+                status = stdlib::Status::OVERFLOW;
+            }
+            else [[likely]] {
+                destination[byte] = '\0';
+            }
         }
-
-        if (source[byte] != '\0') [[unlikely]] {
-            status = stdlib::Status::OVERFLOW;
-            goto cleanup;
-        }
-
-        destination[byte] = '\0';
 
     cleanup:
         return status;
@@ -152,28 +150,25 @@ namespace stdlib::string
     _status_t 
     copy(_IN_ char_t* const destination, 
          _IN_ const char_t* const source) noexcept {
-        _status_t status = stdlib::Status::SUCCESS;
-        uint32_t index   = 0;
+        _status_t status = validate_destination_and_source(destination, 
+                                                           source);
 
-        status = validate_destination_and_source(destination, source);
+        if (status == stdlib::Status::SUCCESS) [[unlikely]] {
+            if (destination == source) [[unlikely]] {
+                status = stdlib::Status::SUCCESS;
+            }
+            else [[likely]] {
+                size_t index = 0;
 
-        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
-            goto cleanup;
+                while (source[index] != '\0') [[likely]] {
+                    destination[index] = source[index];
+                    index             += 1;
+                }
+
+                destination[index] = '\0';
+            }
         }
 
-        if (destination == source) [[unlikely]] {
-            status = stdlib::Status::SUCCESS;
-            goto cleanup;
-        }
-
-        while (source[index] != '\0') [[likely]] {
-            destination[index] = source[index];
-            index             += 1;
-        }
-
-        destination[index] = '\0';
-
-    cleanup:
         return status;
     }
 
@@ -206,19 +201,18 @@ namespace stdlib::string
 
         if (!string) [[unlikely]] {
             status = stdlib::Status::NULL_POINTER;
-            goto cleanup;
         }
+        else [[likely]] {
+            for (size_t index = 0; string[index] != '\0'; index++) [[likely]] {
+                if (string[index] == static_cast<char>(symbol)) {
+                    found_char = &string[index];
+                    status     = stdlib::Status::SUCCESS;
 
-        for (size_t index = 0; string[index] != '\0'; index++) [[likely]] {
-            if (string[index] == static_cast<char>(symbol)) {
-                found_char = &string[index];
-                status     = stdlib::Status::SUCCESS;
-
-                break;
+                    break;
+                }
             }
         }
 
-    cleanup:
         return status;
     }
 
@@ -304,22 +298,23 @@ namespace stdlib::string
 
         if (string_a == string_b) [[unlikely]] {
             status = stdlib::Status::EQUAL_TO;
-            goto cleanup;
         }
+        else [[likely]] {
+            while (string_a[symbol_index] != '\0' && 
+                   string_a[symbol_index] == string_b[symbol_index]) 
+                   [[likely]] {
+                symbol_index += 1;
+            }
 
-        while (string_a[symbol_index] != '\0' && 
-               string_a[symbol_index] == string_b[symbol_index]) [[likely]] {
-            symbol_index += 1;
-        }
-
-        if (string_a[symbol_index] < string_b[symbol_index]) {
-            status = stdlib::Status::LESS_THAN;
-        } 
-        else if (string_a[symbol_index] > string_b[symbol_index]) {
-            status = stdlib::Status::GREATER_THAN;
-        }
-        else {
-            status = stdlib::Status::EQUAL_TO;
+            if (string_a[symbol_index] < string_b[symbol_index]) {
+                status = stdlib::Status::LESS_THAN;
+            } 
+            else if (string_a[symbol_index] > string_b[symbol_index]) {
+                status = stdlib::Status::GREATER_THAN;
+            }
+            else {
+                status = stdlib::Status::EQUAL_TO;
+            }
         }
 
     cleanup:
@@ -386,7 +381,7 @@ namespace stdlib::string
 
         if (string[0] == '-') {
             is_negative = true;
-            string++;
+            string     += 1;
 
             if (string_length <= 1) [[unlikely]] {
                 status = stdlib::Status::EMPTY;
@@ -409,7 +404,8 @@ namespace stdlib::string
             digit = static_cast<uint32_t>(string[symbol] - ascii_0);
 
             if (magnitude > limit / ten ||
-                (magnitude == limit / ten && digit > limit % ten)) [[unlikely]] {
+                (magnitude == limit / ten && digit > limit % ten)) 
+                [[unlikely]] {
                 if (is_negative) {
                     status = stdlib::Status::UNDERFLOW;
                 }
