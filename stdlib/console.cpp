@@ -30,19 +30,56 @@ namespace
 
 
     /** 
-     * Makes a cursor Jump to the next line.
+     * @brief Casts a unsigned integer to a string.
+     * 
+     * @note The resulting digits are stored in reverse order.
+     * 
+     * @warning No bounds checking is performed. 
+     *          If the buffer is too small, the output will be truncated.
+     * 
+     * @param buffer       casted integer
+     * @param buffer_count size of `buffer`
+     * @param value        integer for casting
+     * 
+     * @retval `NULL_POINTER`
+     *          If the buffer is a `nullptr`
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
-    void_t 
-    new_line() noexcept {
-        cursor_x =  0;
-        cursor_y += 1;
+    [[nodiscard]]
+    _status_t 
+    convert_uint_to_digits(_INOUT_ char_t* buffer,
+                           _OUT_   uint32_t& buffer_count,
+                           _IN_    uint32_t value) noexcept {
+        _status_t status       = stdlib::Status::SUCCESS;
+        uint32_t buffer_length = 0;
+        const char_t null_char = '0';
+        const uint32_t ten     = 10;
 
-        if (cursor_y >= output_driver.screen_height()) [[unlikely]] {
-            reset();
+        buffer_count = 0;
+
+        status = (_status_t)stdlib::string::get_length(buffer_length, buffer);
+
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
+            status = stdlib::Status::INTERNAL_ERROR;
+            goto cleanup;
         }
+
+        while (value) [[likely]] {
+            if (buffer_count >= buffer_length) {
+                break;
+            }
+
+            buffer[buffer_count++] = null_char + (value % ten);
+            value                 /= ten;
+        }
+
+    cleanup:
+        return status;
     }
 
-    
+
     /** 
      * @brief Casts a integer with 
      *        a specific base to a string (eg. base 10 -> Decimal).
@@ -176,52 +213,39 @@ namespace
 
 
     /** 
-     * @brief Casts a unsigned integer to a string.
+     * @brief Outputs a number with a specific base and prefix the terminal.
      * 
-     * @note The resulting digits are stored in reverse order.
+     * @param value number output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
      * 
-     * @warning No bounds checking is performed. 
-     *          If the buffer is too small, the output will be truncated.
-     * 
-     * @param buffer       casted integer
-     * @param buffer_count size of `buffer`
-     * @param value        integer for casting
-     * 
-     * @retval `NULL_POINTER`
-     *          If the buffer is a `nullptr`
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
      * 
      * @retval `SUCCESS`
      *          default case
      */
     [[nodiscard]]
-    _status_t 
-    convert_uint_to_digits(_INOUT_ char_t* buffer,
-                           _OUT_   uint32_t& buffer_count,
-                           _IN_    uint32_t value) noexcept {
-        _status_t status       = stdlib::Status::SUCCESS;
-        uint32_t buffer_length = 0;
-        const char_t null_char = '0';
-        const uint32_t ten     = 10;
+    _status_t
+    put_base_with_prefix(_IN_ const char_t* const prefix, 
+                         _IN_ const uint32_t value,
+                         _IN_ const uint32_t base) noexcept {
+        _status_t status = put_string(prefix);
 
-        buffer_count = 0;
+        if (status == stdlib::Status::SUCCESS) [[likely]] {
+            status = put_base(value, base);
 
-        status = (_status_t)stdlib::string::get_length(buffer_length, buffer);
-
-        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
-            status = stdlib::Status::INTERNAL_ERROR;
-            goto cleanup;
-        }
-
-        while (value) [[likely]] {
-            if (buffer_count >= buffer_length) {
-                break;
+            if (status == stdlib::Status::INVALID_PARAMETER) [[unlikely]] {
+                status = stdlib::Status::INTERNAL_ERROR;
             }
-
-            buffer[buffer_count++] = null_char + (value % ten);
-            value                 /= ten;
         }
 
-    cleanup:
+        if (status == stdlib::Status::INVALID_PARAMETER ||
+            status == stdlib::Status::NULL_POINTER) [[unlikely]] {
+            status = stdlib::Status::INTERNAL_ERROR;
+        }
+
         return status;
     }
 
@@ -262,6 +286,20 @@ namespace
         }
 
         return status;
+    }
+
+
+    /** 
+     * Makes a cursor Jump to the next line.
+     */
+    void_t 
+    new_line() noexcept {
+        cursor_x =  0;
+        cursor_y += 1;
+
+        if (cursor_y >= output_driver.screen_height()) [[unlikely]] {
+            reset();
+        }
     }
 
 
@@ -359,12 +397,14 @@ namespace
     calculate_needed_lines(_OUT_ uint32_t& needed_lines, 
                            _IN_  const char_t* const text) noexcept {
         uint32_t x            = cursor_x;
+        char_t symbol         = '\0';
         const char_t new_line = '\n';
 
         needed_lines = 1;
 
-        for (size_t symbol = 0; text[symbol] != '\0'; symbol++) [[likely]] {
-            symbol = text[symbol];
+        for (size_t text_symbol = 0; text[text_symbol] != '\0'; text_symbol++) 
+             [[likely]] {
+            symbol = text[text_symbol];
 
             if (symbol == new_line) [[unlikely]] {
                 needed_lines += 1;
@@ -380,44 +420,6 @@ namespace
                 x             = 0;
             }
         }
-    }
-
-
-    /** 
-     * @brief Outputs a number with a specific base and prefix the terminal.
-     * 
-     * @param value number output
-     *
-     * @retval `INTERNAL_ERROR` 
-     *          unknown internal error
-     * 
-     * @retval `IO_ERROR`
-     *          If the symbol could not be displayed.
-     * 
-     * @retval `SUCCESS`
-     *          default case
-     */
-    [[nodiscard]]
-    _status_t
-    put_base_with_prefix(_IN_ const char_t* const prefix, 
-                         _IN_ const uint32_t value,
-                         _IN_ const uint32_t base) noexcept {
-        _status_t status = put_string(prefix);
-
-        if (status == stdlib::Status::SUCCESS) [[likely]] {
-            status = put_base(value, base);
-
-            if (status == stdlib::Status::INVALID_PARAMETER) [[unlikely]] {
-                status = stdlib::Status::INTERNAL_ERROR;
-            }
-        }
-
-        if (status == stdlib::Status::INVALID_PARAMETER &&
-            status == stdlib::Status::NULL_POINTER) [[unlikely]] {
-            status = stdlib::Status::INTERNAL_ERROR;
-        }
-
-        return status;
     }
 } // namespace
 
