@@ -26,16 +26,16 @@ namespace
     uint32_t cursor_y = 0;
         
     drivers::textout::Text_Cell cursor_cell = {};
-
     drivers::textout::Text_Output output_driver;
+
 
     /** 
      * Makes a cursor Jump to the next line.
      */
     void_t 
     new_line() noexcept {
-        cursor_x = 0;
-        cursor_y++;
+        cursor_x =  0;
+        cursor_y += 1;
 
         if (cursor_y >= output_driver.screen_height()) [[unlikely]] {
             reset();
@@ -57,25 +57,23 @@ namespace
      * @param value         integer for casting
      * @param base          integer base
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `buffer` is a `nullptr`
-     *
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_D`
-     *          If `base is not` between 2 and 16.
+     * @retval `NULL_POINTER`
+     *          If the buffer is a `nullptr` or the 
+     *          base is not between 2 and 16.
      * 
-     * @retval `status::FAIL` 
-     *          Unknown error.
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
-    status_t 
+    _status_t 
     convert_base_to_digits(_INOUT_ char_t* buffer,
                            _OUT_   uint32_t& chars_written,
                            _IN_    uint32_t value,
                            _IN_    const uint32_t base) noexcept {
-        status_t status          = status::SUCCESS;
+        _status_t status         = stdlib::Status::SUCCESS;
         uint8_t converted_number = 0;
         uint32_t buffer_length   = 0;
         const char_t null_char   = '0';
@@ -85,41 +83,35 @@ namespace
         chars_written = 0;
 
         if (!buffer) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_A;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
 
-        if (base < 2 || base > 16) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_D;
-            goto cleanup;
-        }
-
-        if (value == 0) [[unlikely]] {
-            status = status::SUCCESS;
-            goto cleanup;
-        }
-
-        status = stdlib::string::get_length(buffer_length, buffer);
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-
-            goto cleanup;
-        }
-
-        while (value) [[likely]] {
-            if (chars_written >= buffer_length) {
-                break;
+        if (value != 0) [[unlikely]] {
+            status = (_status_t)stdlib::string::get_length(buffer_length, 
+                                                           buffer);
+            
+            if (status != stdlib::Status::SUCCESS) [[unlikely]] {
+                status = stdlib::Status::INTERNAL_ERROR;
+                goto cleanup;
             }
 
-            converted_number = value % base;
-            if (converted_number < ten) {
-                buffer[chars_written++] = null_char + converted_number;
-            }
-            else {
-                buffer[chars_written++] = a + converted_number - ten;
-            }
+            while (value) [[likely]] {
+                if (chars_written >= buffer_length) {
+                    break;
+                }
 
-            value /= base;
+                converted_number = value % base;
+
+                if (converted_number < ten) {
+                    buffer[chars_written++] = null_char + converted_number;
+                }
+                else {
+                    buffer[chars_written++] = a + converted_number - ten;
+                }
+
+                value /= base;
+            }
         }
 
     cleanup:
@@ -136,25 +128,25 @@ namespace
      * @param value integer output
      * @param base  integer base
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If `base is not` between 2 and 16.
+     * @retval `INVALID_PARAMETER`
+     *          If the base is not between 2 and 16.
      * 
-     * @retval `status::FAIL`
-     *          Unknown Error.
+     * @retval `INTERNAL_ERROR`
+     *          unknown internal error
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
-    status_t 
+    _status_t 
     put_base(_IN_ const uint32_t value, 
              _IN_ const uint32_t base) noexcept {
-        status_t status       = status::SUCCESS;
+        _status_t status      = stdlib::Status::SUCCESS;
         uint32_t buffer_count = 0;
         stdlib::Array<char, 32> buffer;
 
         if (base < 2 || base > 16) [[unlikely]] {
-            status = status::INVALID_PARAMETER | status::flags::PARAM_B;
+            status = stdlib::Status::INVALID_PARAMETER;
             goto cleanup;
         }
 
@@ -167,15 +159,14 @@ namespace
                                         buffer_count, 
                                         value, 
                                         base);
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-            goto cleanup;
-        }
 
-        while (buffer_count--) [[likely]] {
-            status = put_char(buffer[buffer_count]);
-            if (status != status::SUCCESS) [[unlikely]] {
-                goto cleanup;
+        if (status == stdlib::Status::SUCCESS) [[unlikely]] {
+            while (buffer_count--) [[likely]] {
+                status = put_char(buffer[buffer_count]);
+
+                if (status != stdlib::Status::SUCCESS) [[unlikely]] {
+                    break;
+                }
             }
         }
 
@@ -196,33 +187,28 @@ namespace
      * @param buffer_count size of `buffer`
      * @param value        integer for casting
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If the buffer is a `nullptr`.
+     * @retval `NULL_POINTER`
+     *          If the buffer is a `nullptr`
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     [[nodiscard]]
-    status_t 
+    _status_t 
     convert_uint_to_digits(_INOUT_ char_t* buffer,
                            _OUT_   uint32_t& buffer_count,
                            _IN_    uint32_t value) noexcept {
-        status_t status        = status::SUCCESS;
+        _status_t status       = stdlib::Status::SUCCESS;
         uint32_t buffer_length = 0;
         const char_t null_char = '0';
         const uint32_t ten     = 10;
 
         buffer_count = 0;
 
-        if (!buffer) [[unlikely]] {
-            status = status::NULL_POINTER | status::flags::PARAM_A;
-            goto cleanup;
-        }
+        status = (_status_t)stdlib::string::get_length(buffer_length, buffer);
 
-        status = stdlib::string::get_length(buffer_length, buffer);
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
+            status = stdlib::Status::INTERNAL_ERROR;
             goto cleanup;
         }
 
@@ -246,27 +232,32 @@ namespace
      * 
      * @param symbol character output
      * 
-     * @retval `status::FAIL`
-     *          If the char_t handling fails.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::SUCCESS`
-     *          Default Case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default Case.
      */
     [[nodiscard]]
-    status_t 
+    _status_t 
     handle_backspace() noexcept {
-        status_t status = status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         if (cursor_x > 0) [[likely]] {
-            cursor_x--;
+            cursor_x -= 1;
 
             cursor_cell.symbol = ' ';
 
-            status = (status_t)output_driver.set_symbol_at(cursor_x, 
+            status = output_driver.set_symbol_at(cursor_x, 
                                                  cursor_y, 
                                                  cursor_cell);
-            if (status != status::SUCCESS) [[unlikely]] {
-                status = status::FAIL;
+
+            if (status != stdlib::Status::SUCCESS &&
+                status != stdlib::Status::IO_ERROR) [[unlikely]] {
+                status = stdlib::Status::INTERNAL_ERROR;
             }
         }
 
@@ -280,31 +271,35 @@ namespace
      * 
      * @param symbol character output
      * 
-     * @retval `status::FAIL`
-     *          If the char_t handling fails.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::SUCCESS`
-     *          Default Case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case.
      */
     [[nodiscard]]
-    status_t 
+    _status_t 
     handle_tab() noexcept {
-        status_t status = status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         cursor_cell.symbol = ' ';
 
-        for (size_t puted_spaces = 0; 
-             puted_spaces < 4 - (cursor_x % 4);
-             puted_spaces++) [[likely]] {
-            status = (status_t)output_driver.set_symbol_at(cursor_x, 
-                                                     cursor_y, 
-                                                     cursor_cell);
-            if (status != status::SUCCESS) [[unlikely]] {
-                status = status::FAIL;
+        for (size_t space = 0; space < 4 - (cursor_x % 4); space++) 
+             [[likely]] {
+            status = output_driver.set_symbol_at(cursor_x, 
+                                                 cursor_y, 
+                                                 cursor_cell);
+
+            if (status != stdlib::Status::SUCCESS &&
+                status != stdlib::Status::IO_ERROR) [[unlikely]] {
+                status = stdlib::Status::INTERNAL_ERROR;
                 break;
             }
 
-            cursor_x++;
+            cursor_x += 1;
 
             if (cursor_x >= output_driver.screen_width()) [[unlikely]] {
                 new_line();
@@ -321,32 +316,35 @@ namespace
      * 
      * @param symbol character output
      * 
-     * @retval `status::FAIL`
-     *          If the char_t handling fails.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::SUCCESS` 
-     *          Default Case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case.
      */
     [[nodiscard]]
-    status_t 
+    _status_t 
     handle_normal_char(_IN_ const char_t symbol) noexcept {
         cursor_cell.symbol = symbol;
 
-        status_t status = (status_t)output_driver.set_symbol_at(cursor_x, 
-                                                          cursor_y, 
-                                                          cursor_cell);
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-            goto cleanup;
+        _status_t status = output_driver.set_symbol_at(cursor_x, 
+                                                       cursor_y, 
+                                                       cursor_cell);
+
+        if (status != stdlib::Status::SUCCESS &&
+            status != stdlib::Status::IO_ERROR) [[unlikely]] {
+            status = stdlib::Status::INTERNAL_ERROR;
         }
 
-        cursor_x++;
+        cursor_x += 1;
 
         if (cursor_x >= output_driver.screen_width()) [[unlikely]] {
             new_line();
         }
 
-    cleanup:
         return status;
     }
 
@@ -354,61 +352,71 @@ namespace
     /** 
      * @brief Calculates all needed lines for a text output.
      * 
-     * @note This function does not modify the cursor position.
-     * 
      * @param needed_lines count of needed lines
      * @param text         text for the line calculation
-     * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B`
-     *          If `text` is a `nullptr`.
-     * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If `text` is empty.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
      */
-    [[nodiscard]]
-    status_t 
+    void_t 
     calculate_needed_lines(_OUT_ uint32_t& needed_lines, 
                            _IN_  const char_t* const text) noexcept {
-        status_t status     = status::SUCCESS;
-        uint32_t x          = cursor_x;
-        char_t symbol         = '\0';
+        uint32_t x            = cursor_x;
         const char_t new_line = '\n';
 
         needed_lines = 1;
 
-        if (!text) [[unlikely]] {
-            needed_lines = 0;
-            status       = status::NULL_POINTER | status::flags::PARAM_B;
-            goto cleanup;
-        }
+        for (size_t symbol = 0; text[symbol] != '\0'; symbol++) [[likely]] {
+            symbol = text[symbol];
 
-        if (text[0] == '\0') [[unlikely]] {
-            needed_lines = 0;
-            status       = status::INVALID_PARAMETER | status::flags::PARAM_B;
-            goto cleanup;
-        }
-
-        for (size_t text_char = 0; 
-             text[text_char] != '\0';
-             text_char++) [[likely]] {
-            symbol = text[text_char];
             if (symbol == new_line) [[unlikely]] {
-                needed_lines++;
-                x ^= x;
+                needed_lines += 1;
+                x             = 0;
+
                 continue;
             }
 
-            x++;
+            x += 1;
+
             if (x >= output_driver.screen_width()) [[unlikely]] {
-                needed_lines++;
-                x ^= x;
+                needed_lines += 1;
+                x             = 0;
+            }
+        }
+    }
+
+
+    /** 
+     * @brief Outputs a number with a specific base and prefix the terminal.
+     * 
+     * @param value number output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
+     * 
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case
+     */
+    [[nodiscard]]
+    _status_t
+    put_base_with_prefix(_IN_ const char_t* const prefix, 
+                         _IN_ const uint32_t value,
+                         _IN_ const uint32_t base) noexcept {
+        _status_t status = put_string(prefix);
+
+        if (status == stdlib::Status::SUCCESS) [[likely]] {
+            status = put_base(value, base);
+
+            if (status == stdlib::Status::INVALID_PARAMETER) [[unlikely]] {
+                status = stdlib::Status::INTERNAL_ERROR;
             }
         }
 
-    cleanup:
+        if (status == stdlib::Status::INVALID_PARAMETER &&
+            status == stdlib::Status::NULL_POINTER) [[unlikely]] {
+            status = stdlib::Status::INTERNAL_ERROR;
+        }
+
         return status;
     }
 } // namespace
@@ -417,12 +425,12 @@ namespace
 namespace stdlib::console
 {
     /** 
-     * @brief Gets the X coordinate of the cursor
+     * @brief Gets the X-coordinate of the cursor
      * 
-     * @return cursor X coordinate
+     * @return cursor X-coordinate
      */        
     _API_ 
-    [[nodiscard]] 
+    [[nodiscard]]  
     uint32_t 
     get_cursor_x() noexcept {
         return cursor_x;
@@ -430,12 +438,12 @@ namespace stdlib::console
 
 
     /** 
-     * @brief Gets the Y coordinate of the cursor
+     * @brief Gets the Y-coordinate of the cursor
      * 
-     * @return cursor Y coordinate
+     * @return cursor Y-coordinate
      */   
     _API_ 
-    [[nodiscard]] 
+    [[nodiscard]]  
     uint32_t 
     get_cursor_y() noexcept {
         return cursor_y;
@@ -448,7 +456,7 @@ namespace stdlib::console
      * @return width of the screen
      */
     _API_
-    [[nodiscard]]
+    [[nodiscard]] 
     uint32_t
     screen_width() noexcept {
         return output_driver.screen_width();
@@ -461,7 +469,7 @@ namespace stdlib::console
      * @return height of the screen
      */
     _API_
-    [[nodiscard]]
+    [[nodiscard]] 
     uint32_t
     screen_height() noexcept {
         return output_driver.screen_height();
@@ -487,39 +495,56 @@ namespace stdlib::console
     /** 
      * @brief Sets a new cursor position.
      * 
-     * @param x X coordinate
-     * @param y Y coordinate
+     * @param x X-coordinate
+     * @param y Y-coordinate
+     * 
+     * @retval `OUT_OF_BOUNCE`
+     *          If the X or Y - coordinate value is out of range.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
-    void_t
+    _status_t
     set_cursor(_IN_ const uint32_t x, 
                _IN_ const uint32_t y) noexcept {
+        _status_t status = stdlib::Status::SUCCESS;
+
         if (x < output_driver.screen_width() &&
             y < output_driver.screen_height()) [[likely]] {
             cursor_x = x;
             cursor_y = y;
         }
+        else [[unlikely]] {
+            status = stdlib::Status::OUT_OF_BOUNDS;
+        }
+
+        return status;
     }
 
 
     /**
      * @brief Clears the screen and resets the cursor.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `INTERNAL_ERROR`
+     *          unknown internal error
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_
-    status_t 
+    _status_t 
     reset() noexcept {
         cursor_x = 0;
         cursor_y = 0;
 
-        status_t status = (status_t)output_driver.fill_screen({});
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
+        _status_t status = output_driver.fill_screen({});
+
+        if (status == stdlib::Status::INVALID_PARAMETER) [[unlikely]] {
+            status = stdlib::Status::INTERNAL_ERROR;
         }
 
         return status;
@@ -531,31 +556,32 @@ namespace stdlib::console
      * 
      * @param value integer output
      *  
-     * @retval `status::FAIL`
-     *          Unknown error.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default Case.
      */
     _API_ 
-    status_t 
+    _status_t 
     put_int(_IN_ int32_t value) noexcept {
-        status_t status = status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         if (value < 0) {
             status = put_char('-');
-            if (status != status::SUCCESS) [[unlikely]] {
-                goto cleanup;
-            }
 
-            value  = static_cast<uint32_t>(-(value + 1)) + 1;
-            status = put_uint(value);
+            if (status == stdlib::Status::SUCCESS) [[likely]] {
+                value  = static_cast<uint32_t>(-(value + 1)) + 1;
+                status = put_uint(value);
+            }
         }
         else {
             status = put_uint(value);
         }
 
-    cleanup:
         return status;
     }
 
@@ -565,16 +591,19 @@ namespace stdlib::console
      * 
      * @param value integer output
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default Case.
      */
     _API_
-    status_t 
+    _status_t 
     put_uint(_IN_ const uint32_t value) noexcept {
-        status_t status     = status::SUCCESS;
+        _status_t status    = stdlib::Status::SUCCESS;
         uint32_t char_count = 0;
         stdlib::Array<char, 12> buffer;
         
@@ -584,16 +613,17 @@ namespace stdlib::console
         }
 
         status = convert_uint_to_digits(buffer.data(), char_count, value);
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-            goto cleanup;
+
+        if (status != stdlib::Status::SUCCESS) [[unlikely]] {
+            status = stdlib::Status::INTERNAL_ERROR;
         }
+        else [[likely]] {
+            while (char_count--) [[likely]] {
+                status = put_char(buffer[char_count]);
 
-        while (char_count--) [[likely]] {
-            status = put_char(buffer[char_count]);
-
-            if (status != status::SUCCESS) [[unlikely]] {
-                break;
+                if (status != stdlib::Status::SUCCESS) [[unlikely]] {
+                    break;
+                }
             }
         }
 
@@ -605,64 +635,42 @@ namespace stdlib::console
     /** 
      * @brief Outputs a hexadecimal number to the terminal.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
-     * 
      * @param value number output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
+     * 
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_  
-    status_t
+    _status_t
     put_hex(_IN_ const uint32_t value) noexcept {
-        status_t status = status::SUCCESS;
-
-        status = put_string("0x");
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-        }
-        else {
-            status = put_base(value, 16);
-            if (status == (status::INVALID_PARAMETER | 
-                           status::flags::PARAM_B)) {
-                status = status::FAIL;
-            }
-        }
-
-        return status;
+        return put_base_with_prefix("0x", value, 16);
     }
 
 
     /** 
      * @brief Outputs a binary number to the terminal.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
-     * 
      * @param value number output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
+     * 
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_   
-    status_t 
+    _status_t 
     put_bin(_IN_ const uint32_t value) noexcept {
-        status_t status = status::SUCCESS;
-
-        status = put_string("0b");
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-        }
-        else {
-            status = put_base(value, 2);
-            if (status == (status::INVALID_PARAMETER | 
-                           status::flags::PARAM_B)) {
-                status = status::FAIL;
-            }
-        }
-
-        return status;
+        return put_base_with_prefix("0b", value, 2);
     }
 
 
@@ -670,32 +678,21 @@ namespace stdlib::console
      * @brief Outputs the address of pointer to the 
      *        terminal in hexadecimal.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
-     * 
      * @param value address output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
+     * 
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_  
-    status_t 
+    _status_t 
     put_ptr(_IN_ const uint32_t value) noexcept {
-        status_t status = status::SUCCESS;
-
-        status = put_string("0x");
-        if (status != status::SUCCESS) [[unlikely]] {
-            status = status::FAIL;
-        }
-        else {
-            status = put_base(value, 16);
-            if (status == (status::INVALID_PARAMETER | 
-                           status::flags::PARAM_B)) {
-                status = status::FAIL;
-            }
-        }
-
-        return status;
+        return put_base_with_prefix("0x", value, 16);
     }
 
 
@@ -711,16 +708,19 @@ namespace stdlib::console
      * @note - `\n` -> Cursor jump to the next line.
      * @note - `\\"` -> Allows `"` as character output.
      * 
-     * @retval `status::FAIL`
-     *          If the char_t puting fails.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default Case.
      */
     _API_ 
-    status_t 
+    _status_t 
     put_char(_IN_ const char_t symbol) noexcept {
-        status_t status = status::SUCCESS;
+        _status_t status = stdlib::Status::SUCCESS;
 
         switch (symbol) {
         case '\r':
@@ -763,62 +763,48 @@ namespace stdlib::console
      * @note - `\n` -> Cursor jump to the next line.
      * @note - `\\"` -> allows `"` in the string output
      * 
-     * @retval `status::NULL_POINTER` 
-     *          If `message` is a `nullptr`.
+     * @retval `NULL_POINTER` 
+     *          If the message is a `nullptr`.
      * 
-     * @retval `status::INVALID_PARAMETER`
-     *          If `message` is empty.
+     * @retval `INVALID_PARAMETER`
+     *          If the message is empty.
      *
-     * @retval `status::FAIL` 
-     *          Unknown error.
+     * @retval `INTERNAL_ERROR` 
+     *          unknown error
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case.
      */
     _API_ 
-    status_t
+    _status_t
     put_string(_IN_ const char_t* const message) noexcept {
-        status_t status       = status::SUCCESS;
+        _status_t status      = stdlib::Status::SUCCESS;
         uint32_t needed_lines = 0;
 
         if (!message) [[unlikely]] {
-            status = status::NULL_POINTER;
+            status = stdlib::Status::NULL_POINTER;
             goto cleanup;
         }
 
         if (message[0] == '\0') [[unlikely]] {
-            status = status::INVALID_PARAMETER;
+            status = stdlib::Status::INVALID_PARAMETER;
             goto cleanup;
         }
 
-        status = calculate_needed_lines(needed_lines, message);
-        if (status != status::SUCCESS) [[unlikely]] {
-            // The `PARAM_B` flag is changed to `PARAM_A`, 
-            // so that the returned status code matches the method signature.
-            
-            if (status == (status::INVALID_PARAMETER | 
-                           status::flags::PARAM_B)) {
-                status = status::INVALID_PARAMETER;
-            }
-            else if (status == (status::NULL_POINTER | 
-                                status::flags::PARAM_B)) {
-                status = status::NULL_POINTER;
-            }
-
-            goto cleanup;
-        }
+        calculate_needed_lines(needed_lines, message);
         
         if (needed_lines > output_driver.screen_height() - cursor_y) 
             [[unlikely]] {
             reset();
         }
 
-        for (size_t current_char = 0; 
-             message[current_char] != '\0';
-             current_char++) [[likely]] {
-            status = put_char(message[current_char]);
+        for (size_t symbol = 0; message[symbol] != '\0'; symbol++) [[likely]] {
+            status = put_char(message[symbol]);
 
-            if (status != status::SUCCESS) {
+            if (status != stdlib::Status::SUCCESS) {
                 break;
             }
         }

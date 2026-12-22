@@ -9,7 +9,7 @@
 
 namespace
 {
-    using Driver = drivers::storage::ATA_Programmable_IO;
+    using Backend = drivers::storage::ATA_Programmable_IO;
 } // namespace
 #else
 #   error Configuration is not supported!
@@ -20,7 +20,7 @@ namespace drivers::storage
 {
     class Block_Device final {
     private:
-        Driver driver;
+        Backend backend;
         Storage_Capabilities capabilities;
 
 

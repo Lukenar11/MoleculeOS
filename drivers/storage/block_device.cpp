@@ -140,7 +140,7 @@ namespace drivers::storage
     _API_
     void_t
     Block_Device::init() noexcept {
-        _status_t status = driver.init(capabilities);
+        _status_t status = backend.init(capabilities);
 
         if (status != stdlib::Status::SUCCESS) [[unlikely]] {
             kernel::sys::panic("Block_Device init failed!");
@@ -203,7 +203,7 @@ namespace drivers::storage
                                                      operation.block_count);
 
         if (status == stdlib::Status::SUCCESS) [[likely]] {
-            status = driver.load(operation);
+            status = backend.load(operation);
         }
         
         return status;
@@ -265,7 +265,7 @@ namespace drivers::storage
                                                      operation.block_count);
 
         if (status == stdlib::Status::SUCCESS) [[likely]] {
-            status = driver.store(operation);
+            status = backend.store(operation);
         }
 
         return status;
@@ -283,6 +283,6 @@ namespace drivers::storage
     [[nodiscard]] 
     uint32_t
     Block_Device::block_size() noexcept {
-        return Driver::block_size();
+        return Backend::block_size();
     }
 } // namespace drivers::storage

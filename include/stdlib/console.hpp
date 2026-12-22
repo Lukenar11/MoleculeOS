@@ -20,12 +20,13 @@
 namespace stdlib::console
 {
     using Text_Color = drivers::textout::Text_Color;
+    
 
     /** 
-     * @brief Gets the X coordinate of the cursor
+     * @brief Gets the X-coordinate of the cursor
      * 
-     * @return cursor X coordinate
-     */        
+     * @return cursor X-coordinate
+     */    
     _API_ 
     [[nodiscard]] 
     uint32_t 
@@ -33,12 +34,12 @@ namespace stdlib::console
 
 
     /** 
-     * @brief Gets the Y coordinate of the cursor
+     * @brief Gets the Y-coordinate of the cursor
      * 
-     * @return cursor Y coordinate
-     */   
+     * @return cursor Y-coordinate
+     */ 
     _API_ 
-    [[nodiscard]] 
+    [[nodiscard]]  
     uint32_t 
     get_cursor_y() noexcept;
 
@@ -49,7 +50,7 @@ namespace stdlib::console
      * @return width of the screen
      */
     _API_
-    [[nodiscard]]
+    [[nodiscard]] 
     uint32_t
     screen_width() noexcept;
 
@@ -60,7 +61,7 @@ namespace stdlib::console
      * @return height of the screen
      */
     _API_
-    [[nodiscard]]
+    [[nodiscard]] 
     uint32_t
     screen_height() noexcept;
 
@@ -69,7 +70,7 @@ namespace stdlib::console
      * @brief Sets a new color for any other Terminal outputs.
      * 
      * @param background_color text background color (default black)
-     * @param foreground_color text color (default light gray)
+     * @param foreground_color text color(default light gray)
      */
     _API_ 
     void_t 
@@ -81,11 +82,17 @@ namespace stdlib::console
     /** 
      * @brief Sets a new cursor position.
      * 
-     * @param x X coordinate
-     * @param y Y coordinate
+     * @param x X-coordinate
+     * @param y Y-coordinate
+     * 
+     * @retval `OUT_OF_BOUNCE`
+     *          If the X or Y - coordinate value is out of range.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
-    void_t
+    _status_t
     set_cursor(_IN_ const uint32_t x, 
                _IN_ const uint32_t y) noexcept;
 
@@ -93,14 +100,17 @@ namespace stdlib::console
     /**
      * @brief Clears the screen and resets the cursor.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `INTERNAL_ERROR`
+     *          unknown internal error
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_  
-    status_t 
+    _status_t 
     reset() noexcept;
 
 
@@ -109,23 +119,17 @@ namespace stdlib::console
      * 
      * @param value integer output
      *  
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A` 
-     *          If x is greater then or equal to the screen width.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B` 
-     *          If y is greater then or equal to the screen height.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A` 
-     *          If the budder is a nullptr.
-     * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B` 
-     *          If the buffer_count is a nullptr.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default Case.
      */
     _API_ 
-    status_t 
+    _status_t 
     put_int(_IN_ int32_t value) noexcept;
 
 
@@ -134,55 +138,55 @@ namespace stdlib::console
      * 
      * @param value integer output
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_A` 
-     *          If x is greater then or equal to the screen width.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B` 
-     *          If y is greater then or equal to the screen height.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A` 
-     *          If the budder is a nullptr.
-     * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_B` 
-     *          If the buffer_count is a nullptr.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default Case.
      */
     _API_  
-    status_t 
+    _status_t 
     put_uint(_IN_ const uint32_t value) noexcept;
 
 
     /** 
      * @brief Outputs a hexadecimal number to the terminal.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
-     * 
      * @param value number output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
+     * 
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
-    status_t
+    _status_t
     put_hex(_IN_ const uint32_t value) noexcept;
 
 
     /** 
      * @brief Outputs a binary number to the terminal.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
-     * 
      * @param value number output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
+     * 
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_  
-    status_t 
+    _status_t 
     put_bin(_IN_ const uint32_t value) noexcept;
 
 
@@ -190,16 +194,19 @@ namespace stdlib::console
      * @brief Outputs the address of pointer to the 
      *        terminal in hexadecimal.
      * 
-     * @retval `status::FAIL`
-     *          Unknown error.
-     * 
-     * @retval `status::SUCCESS`
-     *          Default case.
-     * 
      * @param value address output
+     *
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
+     * 
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
-    status_t 
+    _status_t 
     put_ptr(_IN_ const uint32_t value) noexcept;
 
 
@@ -215,14 +222,17 @@ namespace stdlib::console
      * @note - `\n` -> Cursor jump to the next line.
      * @note - `\\"` -> Allows `"` as character output.
      * 
-     * @retval `status::FAIL`
-     *          If the char_t puting fails.
+     * @retval `INTERNAL_ERROR`
+     *          If the char handling fails.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default Case.
      */
     _API_  
-    status_t 
+    _status_t 
     put_char(_IN_ const char_t symbol) noexcept;
 
 
@@ -238,19 +248,22 @@ namespace stdlib::console
      * @note - `\n` -> Cursor jump to the next line.
      * @note - `\\"` -> allows `"` in the string output
      * 
-     * @retval `status::NULL_POINTER` 
-     *          If `message` is a `nullptr`.
+     * @retval `NULL_POINTER` 
+     *          If the message is a `nullptr`.
      * 
-     * @retval `status::INVALID_PARAMETER`
-     *          If `message` is empty.
+     * @retval `INVALID_PARAMETER`
+     *          If the message is empty.
      *
-     * @retval `status::FAIL` 
-     *          Unknown error.
+     * @retval `INTERNAL_ERROR` 
+     *          unknown error
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `IO_ERROR`
+     *          If the symbol could not be displayed.
+     * 
+     * @retval `SUCCESS`
+     *          default case.
      */
     _API_  
-    status_t
+    _status_t
     put_string(_IN_ const char_t* const message) noexcept;
 } // namespace stdlib::console

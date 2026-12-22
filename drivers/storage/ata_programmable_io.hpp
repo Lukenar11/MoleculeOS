@@ -30,7 +30,7 @@ namespace drivers::storage
      *          a number of sectors to be transferred.
      */
     class ATA_Programmable_IO : public Interface<ATA_Programmable_IO, 
-                                             Block_Device_Operation> {
+                                                 Block_Device_Operation> {
     private:
         static constexpr uint32_t MAX_ALLOWED_SECTOR_COUNT = 256;
         static constexpr uint32_t CHUNK_SECTORS            = 8;
