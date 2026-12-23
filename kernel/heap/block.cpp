@@ -515,32 +515,21 @@ namespace
         uint32_t old_memory_block_index = 0;
         uint32_t old_memory_block_size  = 0;
 
-        if (!memory_block) [[unlikely]] {
-            status = stdlib::Status::NULL_POINTER;
-            goto cleanup;
-        }
-
-        if (new_byte_size == 0) [[unlikely]] {
-            status = stdlib::Status::INVALID_PARAMETER;
-            goto cleanup;
-        }
-
         status = get_allocation_info(old_memory_block_index, 
                                      old_memory_block_size, 
                                      memory_block);
 
         if (status == stdlib::Status::SUCCESS) [[unlikely]] {
-            anyptr_t* new_memory_block = nullptr;
+            anyptr_t* new_memory_block      = nullptr;
+            uint32_t old_block_byte_size    = old_memory_block_size * 
+                                              MEMORY_BLOCK_SIZE;
+            uint32_t memory_block_byte_size = 0;
 
             status = allocate(new_memory_block, new_byte_size);
 
             if (status != stdlib::Status::SUCCESS) [[unlikely]] {
                 goto cleanup;
             }
-        
-            uint32_t old_block_byte_size    = old_memory_block_size * 
-                                              MEMORY_BLOCK_SIZE;
-            uint32_t memory_block_byte_size = 0;
 
             if (old_block_byte_size < new_byte_size) {
                 memory_block_byte_size = old_block_byte_size;
@@ -694,32 +683,24 @@ namespace kernel::heap
                    _IN_  const uint32_t byte_size) noexcept {
         sys::disable_interrupts();
 
-        _status_t status                = stdlib::Status::SUCCESS;
-        uint32_t memory_block_byte_size = 0; 
-
         memory_block = nullptr;
 
-        if (byte_size == 0) [[unlikely]] {
-            status = stdlib::Status::INVALID_PARAMETER;
-        }
-        else [[likely]] {
-            sys::enable_interrupts();
+        sys::enable_interrupts();
 
-            status = allocate(memory_block, byte_size);
+        _status_t status = allocate(memory_block, byte_size);
 
-            sys::disable_interrupts();
+        sys::disable_interrupts();
 
-            if (status == stdlib::Status::SUCCESS) [[unlikely]] {
-                memory_block_byte_size = align_up(byte_size, 
-                                                  MEMORY_BLOCK_SIZE);
+        if (status == stdlib::Status::SUCCESS) [[unlikely]] {
+            memory_block_byte_size = align_up(byte_size, 
+                                              MEMORY_BLOCK_SIZE);
 
-                status = stdlib::memory::set_block(memory_block, 
-                                                   MEMORY_NULL, 
-                                                   memory_block_byte_size);
+            status = stdlib::memory::set_block(memory_block, 
+                                               MEMORY_NULL, 
+                                               memory_block_byte_size);
 
-                if (status != stdlib::Status::SUCCESS) [[unlikely]] {
-                    status = stdlib::Status::INTERNAL_ERROR;
-                }
+            if (status != stdlib::Status::SUCCESS) [[unlikely]] {
+                status = stdlib::Status::INTERNAL_ERROR;
             }
         }
 
@@ -769,14 +750,11 @@ namespace kernel::heap
     _status_t
     reallocate(_INOUT_ anyptr_t*& memory_block,
                _IN_    const uint32_t byte_size) noexcept {
-        _status_t status = stdlib::Status::SUCCESS;
-
         sys::disable_interrupts();
 
-        if (byte_size == 0) [[unlikely]] {
-            status = stdlib::Status::INVALID_PARAMETER;
-        }
-        else if (!memory_block) [[unlikely]] {
+        _status_t status = stdlib::Status::SUCCESS;
+
+        if (!memory_block) [[unlikely]] {
             sys::enable_interrupts();
 
             status = allocate(memory_block, byte_size);
@@ -826,34 +804,26 @@ namespace kernel::heap
 
         sys::disable_interrupts();
 
-        if (!memory_block) [[unlikely]] {
-            status = stdlib::Status::NULL_POINTER;
-        }
-        else [[likely]] {
-            status = get_allocation_info(memory_block_index, 
-                                         needed_memory_blocks, 
-                                         memory_block);
+        status = get_allocation_info(memory_block_index, 
+                                     needed_memory_blocks, 
+                                     memory_block);
 
-            if (status != stdlib::Status::SUCCESS) [[unlikely]] {
-                goto cleanup;
-            }
-
+        if (status == stdlib::Status::SUCCESS) [[unlikely]] {
             if (memory_block_index + needed_memory_blocks > all_memory_blocks) 
                 [[unlikely]] {
                 status = stdlib::Status::CORRUPTED;
-                goto cleanup;
             }
+            else [[likely]] {
+                for (size_t block = 0; block < needed_memory_blocks; block++) 
+                     [[likely]] {
+                    set_block_free(memory_block_index + block);
+                }
 
-            for (size_t block = 0; block < needed_memory_blocks; block++) 
-                 [[likely]] {
-                set_block_free(memory_block_index + block);
+                allocation_sizes[memory_block_index] = 0;
+                memory_block                         = nullptr;
             }
-
-            allocation_sizes[memory_block_index] = 0;
-            memory_block                         = nullptr;
         }
 
-    cleanup:
         sys::enable_interrupts();
 
         return status;
