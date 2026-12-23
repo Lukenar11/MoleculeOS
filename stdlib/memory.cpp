@@ -182,8 +182,9 @@ namespace stdlib::memory
                 status = stdlib::Status::SUCCESS;
             }
             else [[likely]] {
-                for (size_t byte = 0; byte < byte_size; byte++) [[likely]] {
-                    destination_byte[byte] = byte;
+                for (size_t memory = 0; memory < byte_size; memory++) 
+                     [[likely]] {
+                    destination_byte[memory] = byte;
                 }
             }
         }

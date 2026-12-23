@@ -20,7 +20,6 @@
 
 namespace
 {
-    _C_API_
     extern "C" { 
         extern uint8_t _heap_start_;
         extern uint8_t _heap_end_;

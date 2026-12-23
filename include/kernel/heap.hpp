@@ -27,19 +27,22 @@ namespace kernel::heap
      * @param memory_block pointer to the allocated memory block
      * @param byte_size    memory block byte size
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If `byte_size` is `0`.
+     * @retval `INVALID_PARAMETER`
+     *          If the byte-size is `0`.
      * 
-     * @retval `status::HEAP_EXHAUSTED`
-     *          If the memory pool doesn't have enough free space or 
-     *          `byte_size` is to large.
+     * @retval `FULL`
+     *          If the memory-pool doesn't have enough free space or the
+     *          byte-size is to large.
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `OUT_OF_MEMORY`
+     *          If the heap can't mark memory blocks as used.
+     * 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     allocate(_OUT_ anyptr_t*& memory_block, 
              _IN_  const uint32_t byte_size) noexcept;
 
@@ -54,25 +57,25 @@ namespace kernel::heap
      * @param memory_block pointer to the allocated memory block
      * @param byte_size    memory block byte size
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B`
-     *          If `byte_size` is `0`.
+     * @retval `INVALID_PARAMETER`
+     *          If the byte-size is `0`.
      * 
-     * @retval `status::HEAP_EXHAUSTED`
-     *          If the memory pool doesn't have enough free space or 
-     *          `byte_size` is to large.
+     * @retval `FULL`
+     *          If the memory-pool doesn't have enough free space or the 
+     *          byte-size is to large.
      * 
-     * @retval `status::OUT_OF_MEMORY`
+     * @retval `OUT_OF_MEMORY`
      *          If the heap can't mark memory blocks as used.
      * 
-     * @retval `status::FAIL` 
-     *          Unknown error.
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
      * 
-     * @retval `status::SUCCESS`
-     *          Default case.
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     clear_allocate(_OUT_ anyptr_t*& memory_block, 
                    _IN_  const uint32_t byte_size) noexcept;
 
@@ -87,37 +90,34 @@ namespace kernel::heap
      * @param memory_block Pointer to the allocated memory block. 
      * @param byte_size    New memory block byte size.
      * 
-     * @retval `status::NULL_POINTER | status::flags::PARAM_A`
-     *          If `memory_block` is a `nullptr`.
+     * @retval `NULL_POINTER`
+     *          If the memory-block pointer is a `nullptr` or the 
+     *          memory pool pointer inside the heap is empty.
      * 
-     * @retval `status::INVALID_PARAMETER | status::flags::PARAM_B` 
-     *          If `byte_size` is 0. 
+     * @retval `INVALID_PARAMETER`
+     *          If the new byte-size is `0`.
      * 
-     * @retval `status::NULL_POINTER` 
-     *          If the memory pool pointer inside the heap is empty.
+     * @retval `OUT_OF_MEMORY` 
+     *          If memory-block pointer is outside of the 
+     *          allocated memory block or the 
+     *          heap can't mark memory blocks as used.
+     *  
+     * @retval `FULL`
+     *          If the memory-pool doesn't have enough free space
+     *          or the new byte-size is to large.
      * 
-     * @retval `status::POINTER_OUT_OF_RANGE` 
-     *          If `memory_block` is outside if the allocated memory block.
-     * 
-     * @retval `status::HEAP_EXHAUSTED` 
-     *          If the memory pool does not have enough free space or
-     *          `byte_size` is too large. 
-     * 
-     * @retval `status::HEAP_CORRUPTED` 
+     * @retval `CORRUPTED` 
      *          If the allocated memory block is not align.
      * 
-     * @retval `status::OUT_OF_MEMORY`
-     *          If the heap can't mark memory blocks as used.
+     * @retval `INTERNAL_ERROR` 
+     *          unknown internal error
      * 
-     * @retval `status::FAIL` 
-     *          Unknown error.
-     * 
-     * @retval `status::SUCCESS` 
-     *          Default case. 
+     * @retval `SUCCESS`
+     *          default case
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     reallocate(_INOUT_ anyptr_t*& memory_block, 
                _IN_    const uint32_t byte_size) noexcept;
 
@@ -129,24 +129,24 @@ namespace kernel::heap
      * 
      * @param memory_block Pointer to the memory block to be deallocated.
      * 
-     * @retval `status::NULL_POINTER` 
-     *          If `memory_block` is a `nullptr` or the 
-     *          memory pool pointer inside the heap is empty. 
+     * @retval `NULL_POINTER`
+     *          If the memory-block pointer is a `nullptr` or the 
+     *          memory pool pointer inside the heap is empty.
      * 
-     * @retval `status::POINTER_OUT_OF_RANGE`
-     *         If memory_block is outside if the allocated memory block.
+     * @retval `OUT_OF_MEMORY`
+     *          If the memory-block is outside if the allocated memory block.
      * 
-     * @retval `status::HEAP_CORRUPTED` 
-     *          If a deallocation error has occurred. 
+     * @retval `CORRUPTED`
+     *          If the allocated memory block is not align.
      * 
-     * @retval `status::FAIL` 
-     *          Unknown error.
+     * @retval `INTERNAL_ERROR`
+     *          unknown error.
      * 
-     * @retval `status::SUCCESS` 
-     *          Default case. 
+     * @retval `SUCCESS`
+     *          default case.
      */
     _API_ 
     [[nodiscard]]
-    status_t 
+    _status_t 
     deallocate(_INOUT_ anyptr_t*& memory_block) noexcept;
 } // namespace kernel::heap

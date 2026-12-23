@@ -359,7 +359,7 @@ namespace stdlib::string
         uint32_t magnitude           = 0;
         const uint32_t ten           = 10;
         const uint32_t ascii_0       = '0';
-        const uint32_t int32_min_abs = stdlib::INT32_MAX + 1;
+        const uint32_t int32_min_abs = stdlib::INT32_MAX + 1u;
 
         value = 0;
 

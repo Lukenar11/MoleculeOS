@@ -6,7 +6,7 @@
  * @author    Lukenar11 (Luke Matthes)
  *
  * @note The heap needed the linker defined symbols, 
- *       `heap_start` and `heap_end` for the initialisation.
+ *       `_heap_start_` and `_heap_end_` for the initialisation.
  */
 
 
