@@ -106,7 +106,6 @@ namespace stdlib
         TIMEOUT   = 0x0000'0002,
         CORRUPTED = 0x0000'0003,
         FULL      = 0x0000'0004,
-        EXHAUSTED = 0x0000'0005,
 
         GREATER_THAN = 0x1000'0000,
         LESS_THAN    = 0x1000'0001,
