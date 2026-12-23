@@ -7,6 +7,12 @@ namespace kernel::sys
 {
     void_t 
     panic(const char_t* message) noexcept;
+
+    void_t 
+    disable_interrupts();
+
+    void_t 
+    enable_interrupts();
 } // namespace kernel::sys
 
 
@@ -197,6 +203,8 @@ namespace drivers::storage
     [[nodiscard]]
     _status_t
     Block_Device::load(_INOUT_ Block_Device_Operation& operation) noexcept {
+        kernel::sys::disable_interrupts();
+
         _status_t status = validate_transfer_request(operation.buffer,
                                                      operation.buffer_byte_size,
                                                      operation.block_offset,
@@ -205,6 +213,8 @@ namespace drivers::storage
         if (status == stdlib::Status::SUCCESS) [[likely]] {
             status = backend.load(operation);
         }
+
+        kernel::sys::enable_interrupts();
         
         return status;
     }
@@ -259,6 +269,8 @@ namespace drivers::storage
     [[nodiscard]]
     _status_t
     Block_Device::store(_INOUT_ Block_Device_Operation& operation) noexcept {
+        kernel::sys::disable_interrupts();
+
         _status_t status = validate_transfer_request(operation.buffer, 
                                                      operation.buffer_byte_size,
                                                      operation.block_offset,
@@ -267,6 +279,8 @@ namespace drivers::storage
         if (status == stdlib::Status::SUCCESS) [[likely]] {
             status = backend.store(operation);
         }
+
+        kernel::sys::enable_interrupts();
 
         return status;
     }
