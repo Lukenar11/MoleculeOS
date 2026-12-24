@@ -93,14 +93,14 @@ namespace stdlib
          *          Default Case.
          */
         _API_ 
-        status_t 
+        _status_t 
         push(_IN_ const T& item, 
              _IN_ const bool_t overwrite_last_item=false) noexcept {
-            status_t status = status::SUCCESS;
+            _status_t status = stdlib::Status::SUCCESS;
 
             if (buffer_is_full) [[unlikely]] {
                 if (!overwrite_last_item) [[unlikely]] {
-                    status = status::FULL;
+                    status = stdlib::Status::FULL;
                     goto cleanup;
                 }
 
@@ -128,20 +128,19 @@ namespace stdlib
          *          Default case.
          */
         _API_ 
-        status_t 
+        _status_t 
         pop(_OUT_ T& item) noexcept {
-            status_t status = status::SUCCESS;
+            _status_t status = stdlib::Status::SUCCESS;
 
             if (empty()) [[unlikely]] {
-                status = status::BUFFER_UNDERFLOW;
-                goto cleanup;
+                status = stdlib::Status::UNDERFLOW;
+            }
+            else [[likely]] {
+                item           = buffer[buffer_tail];
+                buffer_is_full = false;
+                buffer_tail    = increment_index(buffer_tail);
             }
 
-            item           = buffer[buffer_tail];
-            buffer_is_full = false;
-            buffer_tail    = increment_index(buffer_tail);
-        
-        cleanup:
             return status;
         }
 
@@ -158,18 +157,17 @@ namespace stdlib
          *          Default case.
          */
         _API_ 
-        status_t 
+        _status_t 
         peek(_OUT_ const T& item) const noexcept {
-            status_t status = status::SUCCESS;
+            _status_t status = stdlib::Status::SUCCESS;
 
             if (empty()) [[unlikely]] {
-                status = status::BUFFER_UNDERFLOW;
-                goto cleanup;
+                status = stdlib::Status::UNDERFLOW;
             }
-
-            item = buffer[buffer_tail];
+            else [[likely]] {
+                item = buffer[buffer_tail];
+            }
         
-        cleanup:
             return status;
         }
 

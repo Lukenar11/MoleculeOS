@@ -692,8 +692,8 @@ namespace kernel::heap
         sys::disable_interrupts();
 
         if (status == stdlib::Status::SUCCESS) [[unlikely]] {
-            memory_block_byte_size = align_up(byte_size, 
-                                              MEMORY_BLOCK_SIZE);
+            const uint32_t memory_block_byte_size = align_up(byte_size, 
+                                                             MEMORY_BLOCK_SIZE);
 
             status = stdlib::memory::set_block(memory_block, 
                                                MEMORY_NULL, 

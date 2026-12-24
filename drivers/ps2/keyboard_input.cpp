@@ -168,7 +168,7 @@ namespace drivers::ps2
     [[nodiscard]]
     status_t
     Keyboard_Input::pop_scancode_key(_OUT_ char_t& item) noexcept {
-        return scancode_buffer.pop(item);
+        return (status_t)scancode_buffer.pop(item);
     }
 
     
