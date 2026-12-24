@@ -14,7 +14,7 @@ NOTES:
 
 #include "sys/reboot.hpp"
 
-#include <include/drivers/keyboard_input.hpp>
+#include <include/drivers/keyboard/input.hpp>
 
 namespace kernel::sys
 {

@@ -18,7 +18,7 @@ NOTES:
 
 #include "terminal/include/terminal.hpp"
 
-#include <include/drivers/keyboard_input.hpp>
+#include <include/drivers/keyboard/input.hpp>
 #include <include/stdlib/console.hpp>
 
 namespace terminal 

@@ -196,7 +196,7 @@ HDD_IMAGE			  := $(BUILD_DIRECTORY)/HardDrive.img
 HDD_IMAGE_SECTOR_SIZE := 2048
 
 MODULE_MAKEFILES += drivers/storage
-MODULE_MAKEFILES += drivers/ps2
+MODULE_MAKEFILES += drivers/keyboard
 MODULE_MAKEFILES += drivers/textout
 MODULE_MAKEFILES += kernel/filesys
 MODULE_MAKEFILES += kernel/heap
